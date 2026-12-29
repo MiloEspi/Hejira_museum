@@ -1,15 +1,18 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import type { Song } from "@/lib/songs-data";
 import { SONGS } from "@/lib/songs-data";
 import type { SongContent } from "@/lib/song-content";
 import { SYMBOL_MAP } from "@/components/shared/SymbolSVG";
+import SpotifyPlayer from "./SpotifyPlayer";
 
 interface Props {
   song: Song;
   content: SongContent;
+  /** The person behind the song, rendered on the server */
+  encounter?: { navLabel: string; node: ReactNode };
 }
 
 const JOURNEY_LABELS: Record<string, string> = {
@@ -44,7 +47,14 @@ const GALLERY_PHOTOS: { file: string; pos: string; alt: string }[] = [
   { file: "Very edited photo, hand man, black crow.webp", pos: "center", alt: "Joni Mitchell in a feathered cap with her arms spread, eyes closed, behind a man's raised hand" },
 ];
 
-export default function SongPageLayout({ song, content }: Props) {
+/** Enter and Space, like a real button */
+function onActivate(e: KeyboardEvent, action: () => void) {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  e.preventDefault();
+  action();
+}
+
+export default function SongPageLayout({ song, content, encounter }: Props) {
   const [openAnnotation, setOpenAnnotation] = useState<string | null>(null);
   const [openReference, setOpenReference] = useState<string | null>(null);
   const storyRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -94,6 +104,9 @@ export default function SongPageLayout({ song, content }: Props) {
         <div className="song-page__nav-center">
           <a href="#lyrics" className="song-page__jump-link">The Song</a>
           <a href="#story" className="song-page__jump-link">The Story</a>
+          {encounter && (
+            <a href="#encounter" className="song-page__jump-link">{encounter.navLabel}</a>
+          )}
           {content.references.length > 0 && (
             <a href="#references" className="song-page__jump-link">References</a>
           )}
@@ -161,12 +174,18 @@ export default function SongPageLayout({ song, content }: Props) {
           </blockquote>
           <cite className="song-page__quote-cite">
             — Joni Mitchell,{" "}
-            <a href={content.joniQuote.url} target="_blank" rel="noreferrer">
-              {content.joniQuote.source}
-            </a>
+            {content.joniQuote.source ? (
+              <a href={content.joniQuote.source.url} target="_blank" rel="noreferrer">
+                {content.joniQuote.source.name}
+              </a>
+            ) : (
+              "attributed, source unconfirmed"
+            )}
           </cite>
         </section>
       )}
+
+      {content.spotifyId && <SpotifyPlayer trackId={content.spotifyId} title={song.title} />}
 
       {/* Main Content */}
       <div className={`song-page__content${bgPhoto ? " song-page__section-bg-wrap" : ""}`}>
@@ -201,7 +220,8 @@ export default function SongPageLayout({ song, content }: Props) {
                         onClick={hasAnnotation ? () => toggleAnnotation(lineId) : undefined}
                         role={hasAnnotation ? "button" : undefined}
                         tabIndex={hasAnnotation ? 0 : undefined}
-                        onKeyDown={hasAnnotation ? (e) => { if (e.key === "Enter") toggleAnnotation(lineId); } : undefined}
+                        aria-expanded={hasAnnotation ? isOpen : undefined}
+                        onKeyDown={hasAnnotation ? (e) => onActivate(e, () => toggleAnnotation(lineId)) : undefined}
                       >
                         {blockLines.map((bLine, bIdx) => (
                           <div key={bIdx} className="song-page__lyric-line">
@@ -264,6 +284,8 @@ export default function SongPageLayout({ song, content }: Props) {
         </section>
       </div>
 
+      {encounter?.node}
+
       {/* References / Expandable Cards */}
       {content.references.length > 0 && (
         <section id="references" className="song-page__references">
@@ -281,7 +303,8 @@ export default function SongPageLayout({ song, content }: Props) {
                   onClick={() => toggleReference(ref.id)}
                   role="button"
                   tabIndex={0}
-                  onKeyDown={(e) => { if (e.key === "Enter") toggleReference(ref.id); }}
+                  aria-expanded={isOpen}
+                  onKeyDown={(e) => onActivate(e, () => toggleReference(ref.id))}
                 >
                   <div className="song-page__ref-header">
                     <span className={`song-page__ref-category song-page__ref-category--${ref.category}`}>

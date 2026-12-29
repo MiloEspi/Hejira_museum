@@ -102,7 +102,7 @@ Sí, se puede. Los 9 temas están en Apple Music con preview de 30 segundos, y e
 ## Orden de trabajo
 
 1. **Base (hecho el 29/12/2026, rama `mejora/base`).** Commitear lo pendiente. Corregir créditos, contradicciones y citas. Arreglar títulos por página, 404, contenido en el servidor, salto de la intro y errores de lint. Borrar el código muerto.
-2. **Amelia completa, como piloto.** Texto nuevo en inglés, `Encounter` de Amelia Earhart con fotos y mapa del último vuelo, reproductor y ambiente. La revisás y ajustamos el estilo antes de repetirlo.
+2. **Amelia completa, como piloto (hecho el 29/12/2026, falta tu revisión).** Texto nuevo en inglés, `Encounter` de Amelia Earhart con fotos y mapa del último vuelo, reproductor y ambiente. La revisás y ajustamos el estilo antes de repetirlo.
 3. **Furry y Coyote.** Prueban que el formato sirve para historias muy distintas.
 4. **Las otras 6 canciones**, con sus personas, más la interfaz y el mapa todo en inglés.
 5. **Mapa y celular.** Primer tramo del viaje, canciones accesibles con teclado y toque, y una lista de canciones como alternativa en pantallas chicas.

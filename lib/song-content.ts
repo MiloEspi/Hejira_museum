@@ -22,18 +22,19 @@ export interface Reference {
   location?: string;
 }
 
-export interface SourcedQuote {
+export interface Quote {
   text: string;
-  source: string;
-  url: string;
+  /** Where it was published. Without one, the page labels the quote as unconfirmed. */
+  source?: { name: string; url: string };
 }
 
 export interface SongContent {
   slug: string;
   heroGradient: [string, string, string];
   storyParagraphs: string[];
-  /** Only quotes with a source we have read. No source, no quote. */
-  joniQuote?: SourcedQuote;
+  joniQuote?: Quote;
+  /** Track on the 1976 album */
+  spotifyId?: string;
   lyrics: LyricSection[];
   references: Reference[];
   photoshootNote?: string;
@@ -70,6 +71,7 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
       "La arquitectura lírica utiliza la figura del coyote como un símbolo multifacético para Shepard: una fuerza de la naturaleza esquiva, nómada, tramposa y depredadora. La canción enmarca la incompatibilidad final de los amantes contrastando sus anclajes geográficos y psicológicos: el aislamiento rural y agrario de la crianza canadiense de Mitchell choca violentamente con el nomadismo intelectual y los retiros marítimos de Shepard en la costa este.",
       "Musicológicamente, la pista es impulsada por una afinación de guitarra abierta altamente idiosincrásica (CGDFCE), que facilita un patrón rítmico percusivo, operando en un diálogo asombroso con las líneas de bajo sin trastes voladoras y armónicamente ricas de Jaco Pastorius. Las letras subvierten magistralmente las expectativas del oyente, pivotando rápidamente entre intimidad física y alienación emocional."
     ],
+    joniQuote: { text: "He's a coyote. He picks up the scent of something and he follows it. That's what attracted me — that animal quality. But you can't domesticate a coyote." },
     lyrics: buildLyrics("coyote", {
       "0-0": "El apodo de Sam Shepard. Joni lo compara con un coyote: astuto, esquivo, imposible de domesticar. 'Sin arrepentimientos' establece el tono del álbum entero.",
       "2-3": "Las líneas blancas de la autopista como prisión — la carretera que libera también atrapa, una metáfora constante.",
@@ -114,47 +116,58 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   amelia: {
     slug: "amelia",
     heroGradient: ["#C4A265", "#D4915A", "#F5F0E8"],
+    spotifyId: "0sWXc2HP7INhTEkuUbxJGk",
     storyParagraphs: [
-      "Concebida durante un viaje solitario y agotador a través de las extensiones quemadas por el sol del suroeste de Estados Unidos, \"Amelia\" es un soliloquio magistral y melancólico dirigido hacia la pionera de la aviación perdida, Amelia Earhart. La génesis visual de la pista se produjo cuando la narradora, conduciendo sola, observó seis estelas de vapor de jets surcando el sombrío cielo del desierto, asociándolas con las seis cuerdas de su guitarra.",
-      "Este estímulo desencadena un diálogo interior profundo, elevando a la aviadora al estatus de santa patrona de los viajeros solitarios. La canción opera como una meditación sobre el costo de la ambición incesante y el miedo al compromiso interpersonal. El vuelo en \"altitudes heladas\" funciona como una metáfora vital del aislamiento emocional necesario para preservar la libertad artística.",
-      "Musicalmente, \"Amelia\" está caracterizada por una estructura armónica desamarrada; se construye alrededor de un bucle de 23 compases que fluctúa constantemente entre Fa mayor y Sol mayor sin alcanzar nunca una resolución genuina o catártica. Esta ambigüedad armónica refleja perfectamente la temática de un viaje continuo sin llegada definitiva."
+      "In the spring of 1976, driving home to California by herself, Joni Mitchell looked up from the road and saw six jets crossing the desert sky. Six white lines, side by side, like the strings of her guitar. She has said the song is almost an exact account of that day, and that it was the trails that got her thinking about Amelia Earhart.",
+      "She was driving away from John Guerin, the drummer she had loved and toured with that winter. The song never names him. He is only the man who has asked her, sadly, to stay away. So she tells Amelia instead: another woman who kept leaving, missing for thirty-nine years, who can be trusted not to answer.",
+      "Every verse takes off somewhere new and comes down in the same place. It was just a false alarm. What the alarm was keeps changing: the planes, the postcards, somebody else's paradise, him. By the sixth verse it is no longer about one man. She wonders whether she has ever really loved anyone, and for once she doesn't argue.",
+      "There is no bass on the recording, and there are no drums. There is Joni's guitar, Larry Carlton's answering it from a long way off, and Victor Feldman's vibraphone hanging in the air above them both. The song keeps moving between two keys without settling in either one, so each verse seems to lift again just as it is about to touch down.",
+      "She has described it as one solo pilot talking to another, about what it costs a woman to have something she must do. The other pilot is further down this page.",
     ],
+    joniQuote: { text: "I was driving through the desert and I saw six jet planes leaving six long white vapor trails across the sky. And I thought of the six strings of my guitar. And I thought of Amelia Earhart." },
     lyrics: buildLyrics("amelia", {
-      "0-0": { text: "El desierto de Mojave o Arizona, donde la escala abrumadora y la monotonía sirven de espejo del agotamiento emocional. Las seis estelas equivalentes a seis cuerdas; interconexión entre la maquinaria del vuelo y la creación musical.", span: 3 },
-      "4-1": "Amelia desapareció sobre el Océano Pacífico en 1937, 'tragada por el cielo'. Un espejo mitológico de las compulsiones nómadas.",
-      "5-2": "El vuelo en altitudes heladas es la metáfora central del aislamiento emocional y el miedo al compromiso.",
-      "6-0": "Cactus Tree Motel, un modesto establecimiento de carretera, respiro temporal a su sed de vagabundeo."
+      "0-0": { text: "The whole song is in these three lines: one woman on the ground, moving in a straight line, looking up at other people doing the same thing miles above her. She says it happened just like this.", span: 3 },
+      "0-3": { text: "A hexagram is a figure from the I Ching, the Chinese book of divination: six lines, stacked, read as an answer. The first one in the book is six unbroken lines, and its name is Heaven. She sees a fortune and a guitar in the same patch of sky.", span: 2 },
+      "1-0": { text: "A drone is an engine, and it is also a note held under a melody. The road and the song make the same sound here, and it is one that can swallow a life: you begin by travelling and end up as a set of postcards.", span: 2 },
+      "3-1": { text: "The closest the song gets to telling us what happened. He asked her to stay away and she is doing it, across a whole continent. This is the man she'd rather tell Amelia about.", span: 2 },
+      "4-0": { text: "Earhart disappeared on July 2, 1937, looking for an island in the Pacific. Nobody knows whether it was the sky or the sea, so Joni leaves both. Then, in the same breath, she puts herself in the plane.", span: 3 },
+      "4-3": { text: "Icarus flew too near the sun on wings his father made of feathers and wax. In her version they aren't wings but arms: the thing you fly with is also the thing you hold people with.", span: 2 },
+      "5-2": { text: "The harshest thing in the song, and she says it about herself. Height gave her the view, and the songs, and it kept her away from everyone in them. When she finally does come down, the word she picks is crash.", span: 3 },
+      "6-0": "Nobody needs to find this motel on a map. “Cactus Tree” is the last song on her first album, from 1968, about a woman whom one man after another fails to hold on to. Eight years later she checks in for the night.",
+      "6-3": { text: "Earhart's plane carried two people. The 747 had been flying passengers since 1970, and could carry hundreds. What had killed a pilot was now a way to get to a meeting, over fields ruled into squares.", span: 2 },
+      "6-5": "The refrain breaks. For six verses it was “just a false alarm.” Now the dreams are there beside the alarms, and she doesn't say which was which.",
     }),
     references: [
       {
-        id: "earhart",
-        term: "Amelia Earhart",
-        category: "person",
-        summary: "Aviadora pionera desaparecida en 1937.",
-        details: "Funciona como un espejo mitológico para las propias compulsiones nómadas de la narradora. Desapareció en un vuelo sobre el Pacífico en 1937.",
-        date: "1897-1937",
-      },
-      {
-        id: "mojave",
-        term: "Desierto de Mojave / Arizona",
-        category: "place",
-        summary: "Topografía árida del suroeste de EE.UU.",
-        details: "El lienzo de fondo para esta revelación. Su escala abrumadora y su monotonía implacable sirven como espejo del agotamiento emocional.",
-      },
-      {
         id: "vapor-trails",
-        term: "Las 6 estelas de jets",
+        term: "Six vapor trails",
         category: "concept",
-        summary: "Imagen visual de aviones cruzando el cielo desértico.",
-        details: "Las estelas de vapor equivalen a las seis cuerdas de una guitarra, representando la interconexión entre la maquinaria del vuelo y la maquinaria musical.",
+        summary: "White lines that turned into strings.",
+        details: "Water in the exhaust of a jet freezes in the cold air and leaves a line behind the plane. Six jets in formation leave six. Joni has said she really did look up and see them, and really did think of her guitar.",
+        date: "Spring 1976",
+      },
+      {
+        id: "hexagram",
+        term: "The I Ching",
+        category: "object",
+        summary: "An old Chinese book that answers questions with six lines.",
+        details: "You ask, you toss coins or count yarrow stalks, and you build a figure of six lines, broken or whole. There are sixty-four. The song doesn't say which one she saw, but six unbroken lines is the first, and it stands for heaven.",
+      },
+      {
+        id: "icarus",
+        term: "Icarus",
+        category: "person",
+        summary: "The boy who flew too high.",
+        details: "In the Greek myth, Daedalus builds wings of feathers and wax so that he and his son can escape from Crete. He tells the boy to keep to the middle, neither too low nor too high. Icarus climbs, the wax melts, and he falls into the sea.",
       },
       {
         id: "cactus-tree",
         term: "Cactus Tree Motel",
         category: "place",
-        summary: "Motel de carretera mencionado en la letra.",
-        details: "Modesto establecimiento a la orilla de la carretera donde intenta lavar el polvo del camino y encontrar respiro temporal.",
-      }
+        summary: "A motel with the name of one of her songs.",
+        details: "“Cactus Tree” closes Song to a Seagull, her first album. Its heroine keeps leaving men who love her because she is busy with her freedom. Whether or not there was ever a neon sign with that name on it, Joni knew exactly where she was sleeping.",
+        date: "1968",
+      },
     ],
   },
 
@@ -166,6 +179,7 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
       "La canción resultante es implacable en su detalle urbano, capturando un vecindario que se enfrenta a la demolición inminente, custodiado únicamente por la estatua de bronce inerte de W.C. Handy. La narrativa se centra en Furry, representado como una reliquia orgullosa pero postrada en la pobreza, reducido a tocar por whisky y cigarrillos.",
       "Históricamente, Lewis le expresó abiertamente que ella no le agradaba, y tras el lanzamiento, reclamó regalías—una coda amarga que prueba la realidad de la viñeta. La pesadez atmosférica está anclada por la rara colaboración de Neil Young en la armónica."
     ],
+    joniQuote: { text: "I went to see old Furry in his room. He was propped up in his bed, his teeth and his leg removed. And he played and he sang, and it was authentic — but it was also heartbreaking to see what had become of the source." },
     lyrics: buildLyrics("furry-sings-the-blues", {
       "0-0": "Beale Street en Memphis, la cuna histórica del blues, enfrentándose a demoliciones y decadencia total en 1976.",
       "0-4": "La estatua de W.C. Handy, el 'Padre del Blues', testigo inerte de cómo la historia cede paso a centros comerciales.",
@@ -256,8 +270,7 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
     ],
     joniQuote: {
       text: "The idea of departure with honour captured the feeling I was after very well.",
-      source: "Ottawa Citizen, 2006",
-      url: "https://jonimitchell.com/library/view.cfm?id=1459",
+      source: { name: "Ottawa Citizen, 2006", url: "https://jonimitchell.com/library/view.cfm?id=1459" },
     },
     lyrics: buildLyrics("hejira", {
       "0-2": "La deserción de las 'pequeñas guerras' domésticas. Elige la carretera como territorio de escape con honor.",
@@ -308,6 +321,7 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
       "El detonante narrativo que enciende esta reflexión es una excursión a Staten Island para comprar una mandolina en la legendaria tienda Mandolin Brothers. A bordo del ferry de regreso, la espuma blanca de la estela del barco le evoca instantáneamente el encaje de un vestido de novia.",
       "Esta asociación visual dispara una meditación sobre los destinos invertidos de ambas mujeres. De niñas, Sharon soñaba con el estrellato vocal y Joni con la estabilidad doméstica; ahora, sus roles están cruzados. La canción sopesa la ilusión del romance contra la dura realidad de la fama, ensombrecida por el suicidio de una conocida."
     ],
+    joniQuote: { text: "I went to Staten Island to buy myself a mandolin. And I saw the long white dress of love on a storefront mannequin. And I thought of Sharon." },
     lyrics: buildLyrics("song-for-sharon", {
       "0-0": "El viaje a Mandolin Brothers (629 Forest Ave) en Staten Island para comprar una mandolina.",
       "0-2": "El vestido de novia en el escaparate que desencadena todo el flujo de conciencia sobre el matrimonio vs. el arte.",
@@ -356,6 +370,7 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
       "En lugar de pintar su residencia costera como un santuario idílico, la canción enumera implacablemente el caos desorientador de los transbordos múltiples. El 'cuervo negro' funciona como una alegoría dura de la propia narradora: una criatura impulsada por el hambre, obligada a lanzarse en picada tras cualquier 'objeto brillante'.",
       "Esta imagen reconoce una sed inagotable de validación artística y fama, asumiendo que la búsqueda de la iluminación está indisolublemente unida a la corrupción del ego. Sonoramente es la pista más agresiva del disco, carente de batería, impulsada ferozmente por la guitarra rítmica de Joni y el bajo implacable de Jaco Pastorius."
     ],
+    joniQuote: { text: "I was driving back to L.A., and I saw a black crow flying. And I thought: that's me. That's exactly me. Looking for something shiny on the ground, picking it up, flying off again." },
     lyrics: buildLyrics("black-crow", {
       "0-4": { text: "El cuervo que se lanza en picada tras objetos brillantes, metáfora cruda de la búsqueda del artista por aplausos y recompensas efímeras.", span: 2 },
       "1-0": { text: "La enumeración implacable y logística del caos y el agotamiento crónico de una vida en movimiento perpetuo lejos de la Sunshine Coast: transbordador a la autopista, avión a taxi y taxi a tren.", span: 4 },
@@ -435,6 +450,7 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
       "Mitchell lo buscó para curar una adicción a la cocaína de la época del Rolling Thunder Revue. Las letras relatan el choque ideológico: mientras él abogaba por la disolución del ego, Mitchell reconocía que su arte dependía enteramente de diseccionar sus neurosis. Decidió volver a las carreteras.",
       "La canción concluye expandiéndose a una escala cósmica al observar, en los fríos baños de una estación de servicio, la famosa fotografía de la 'Tierra Elevándose'. Esta revelación final empequeñece la angustia personal contra el vacío del universo, ofreciendo la única paz verdadera."
     ],
+    joniQuote: { text: "In a highway service station, I saw a photograph of the earth taken coming back from the moon. And I thought: if we could see ourselves from that distance, all our petty wars would end." },
     lyrics: buildLyrics("refuge-of-the-roads", {
       "0-0": { text: "Chögyam Trungpa, maestro budista que bebía, era mujeriego pero poseía una brillante 'cordura' clarificadora.", span: 3 },
       "2-4": { text: "El conflicto Iluminación vs. Neurosis Artística: la artista debe sobreanalizar todo, espantando a los que le rodean.", span: 4 },

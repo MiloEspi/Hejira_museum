@@ -1,0 +1,422 @@
+/* ============================================================
+   ENCOUNTER — a person on the song, told like a scrapbook
+   ============================================================ */
+
+.encounter {
+  border-top: 1px solid rgba(43, 29, 16, 0.12);
+  padding-top: clamp(56px, 9vw, 110px);
+  scroll-margin-top: 48px;
+}
+
+.encounter__header {
+  max-width: 680px;
+  margin: 0 auto clamp(48px, 8vw, 96px);
+  padding: 0 20px;
+  text-align: center;
+}
+
+.encounter__kicker,
+.encounter__date,
+.flight__date {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--ink-faded);
+}
+
+.encounter__name {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(44px, 8vw, 84px);
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--ink);
+  margin: 12px 0 20px;
+}
+
+.encounter__lead {
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* ─── CHAPTERS ─── */
+.encounter__chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) minmax(0, 520px);
+  justify-content: center;
+  align-items: start;
+  gap: clamp(32px, 6vw, 88px);
+  padding: 0 clamp(20px, 5vw, 60px);
+  margin-bottom: clamp(72px, 11vw, 140px);
+}
+
+/* Every other page of the scrapbook has the picture on the right */
+.encounter__chapter:nth-of-type(even) {
+  grid-template-columns: minmax(0, 520px) minmax(0, 460px);
+}
+.encounter__chapter:nth-of-type(even) .encounter__photos {
+  order: 2;
+}
+
+.encounter__photos {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.encounter__text {
+  position: sticky;
+  top: 110px;
+}
+
+.encounter__figure {
+  position: relative;
+  background: #f7f0e0;
+  padding: 12px 12px 14px;
+  box-shadow: 0 10px 30px rgba(43, 29, 16, 0.18);
+  transform: rotate(-1.4deg);
+}
+.encounter__chapter:nth-of-type(even) .encounter__figure {
+  transform: rotate(1.1deg);
+}
+.encounter__figure + .encounter__figure {
+  transform: rotate(1.8deg);
+  margin-left: 24px;
+}
+
+/* Tape */
+.encounter__figure::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 92px;
+  height: 24px;
+  background: rgba(196, 162, 101, 0.42);
+  transform: translateX(-50%) rotate(-2deg);
+}
+
+.encounter__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: sepia(0.18) contrast(1.02);
+}
+
+.encounter__caption {
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #4a3520;
+  padding-top: 10px;
+}
+
+.encounter__credit {
+  display: block;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 11px;
+  color: #7a6246;
+  margin-top: 4px;
+}
+
+.encounter__title {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 6px 0 18px;
+}
+
+.encounter__paragraph {
+  font-family: var(--font-im-fell-english), serif;
+  font-size: clamp(17px, 1.6vw, 19px);
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+.encounter__paragraph + .encounter__paragraph {
+  margin-top: 18px;
+}
+
+.encounter__closing {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: clamp(56px, 9vw, 110px) 20px;
+}
+
+.encounter__sources {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-faded);
+  margin-top: 32px;
+}
+
+/* ─── THE LAST FLIGHT ─── */
+.flight {
+  background: #22323c;
+  color: #e9dfc9;
+  padding: clamp(40px, 6vw, 72px) 0;
+  transition: background 4s ease;
+}
+.flight--lost {
+  background: #10191f;
+}
+
+.flight__intro,
+.flight__controls,
+.flight__stop-info,
+.flight__all {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.flight__heading {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+.flight__intro p {
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 19px;
+  color: #c9bda4;
+}
+
+.flight__map {
+  max-width: 1300px;
+  margin: 24px auto;
+  overflow: hidden;
+}
+.flight__map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.flight__land {
+  fill: #33464f;
+  transition: opacity 4s ease;
+}
+.flight--lost .flight__land {
+  opacity: 0.45;
+}
+
+.flight__leg {
+  fill: none;
+  stroke: #d9a45f;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: flight-draw 0.8s linear;
+}
+.flight__leg--lost {
+  stroke-dasharray: 0.012 0.018;
+  opacity: 0.55;
+  animation: none;
+}
+@keyframes flight-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.flight__stop {
+  fill: #5c717b;
+}
+.flight__stop--flown {
+  fill: #d9a45f;
+}
+.flight__stop--howland {
+  fill: none;
+  stroke: #e9dfc9;
+  stroke-width: 1.2;
+}
+
+.flight__plane {
+  fill: #f3ead6;
+  transition: transform 0.8s linear, opacity 2.5s ease;
+}
+.flight--lost .flight__plane {
+  opacity: 0;
+}
+
+.flight__controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.flight__button {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 14px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid rgba(233, 223, 201, 0.4);
+  border-radius: 4px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  cursor: pointer;
+}
+.flight__button:hover:not(:disabled) {
+  background: rgba(233, 223, 201, 0.12);
+}
+.flight__button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.flight__slider {
+  flex: 1 1 200px;
+  min-width: 120px;
+  height: 44px;
+  accent-color: #d9a45f;
+  cursor: pointer;
+}
+
+.flight :is(button, input, summary, a):focus-visible {
+  outline: 2px solid #f3ead6;
+  outline-offset: 3px;
+}
+
+/* Tall enough for a note, so the page doesn't jump at every stop */
+.flight__stop-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 48px;
+  min-height: 230px;
+  padding-top: 28px;
+}
+.flight__stop-text {
+  flex: 1 1 300px;
+}
+.flight__date {
+  color: #c9bda4;
+}
+.flight__city {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(32px, 5vw, 46px);
+  line-height: 1.15;
+  margin: 6px 0 10px;
+}
+.flight__place {
+  display: block;
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 18px;
+  font-style: italic;
+  color: #c9bda4;
+}
+.flight__note {
+  font-family: var(--font-im-fell-english), serif;
+  font-size: 19px;
+  line-height: 1.6;
+  max-width: 440px;
+}
+
+.flight__figure {
+  flex: 0 1 320px;
+  background: #f7f0e0;
+  padding: 10px 10px 12px;
+  transform: rotate(1.2deg);
+}
+
+.flight__radio {
+  flex: 1 1 380px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: 18px;
+  line-height: 1.55;
+}
+.flight__radio li {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(233, 223, 201, 0.16);
+  animation: flight-hear 1.2s ease both;
+}
+.flight__radio li:nth-child(2) { animation-delay: 1.2s; }
+.flight__radio li:nth-child(3) { animation-delay: 2.4s; }
+.flight__radio li:nth-child(4) { animation-delay: 3.6s; }
+.flight__radio li:nth-child(5) { animation-delay: 4.8s; }
+.flight__radio li:nth-child(6) { animation-delay: 7s; }
+@keyframes flight-hear {
+  from { opacity: 0; }
+}
+.flight__radio-time {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 13px;
+  line-height: 2.1;
+  color: #d9a45f;
+}
+.flight__silence {
+  color: #a59b86;
+}
+
+.flight__all {
+  margin-top: 28px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #c9bda4;
+}
+.flight__all summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.flight__all ol {
+  columns: 2 300px;
+  padding-left: 0;
+  list-style: none;
+}
+
+/* ─── MOBILE ─── */
+@media (max-width: 768px) {
+  .encounter__chapter,
+  .encounter__chapter:nth-of-type(even) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .encounter__chapter:nth-of-type(even) .encounter__photos {
+    order: 0;
+  }
+  .encounter__text {
+    position: static;
+  }
+  .encounter__figure + .encounter__figure {
+    margin-left: 0;
+  }
+
+  /* The world is too wide for a phone: zoom in and follow the plane */
+  .flight__map svg {
+    height: 260px;
+    overflow: visible;
+  }
+  .flight__camera {
+    transform: translate(var(--cx), var(--cy)) scale(2.6) translate(var(--x), var(--y));
+    transition: transform 0.8s linear;
+  }
+  .flight__leg { stroke-width: 1.1; }
+  .flight__plane path { transform: scale(0.8); }
+  .flight__slider { order: 5; flex-basis: 100%; }
+  .flight__radio li { grid-template-columns: 1fr; gap: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flight,
+  .flight__land,
+  .flight__plane,
+  .flight__camera {
+    transition: none;
+  }
+  .flight__leg,
+  .flight__radio li {
+    animation: none;
+  }
+}

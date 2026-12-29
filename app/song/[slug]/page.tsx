@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SongPageLayout from "@/components/song/SongPageLayout";
+import Encounter from "@/components/encounter/Encounter";
+import LastFlight from "@/components/encounter/LastFlight";
 import { SONGS, getSongBySlug } from "@/lib/songs-data";
 import { getSongContent } from "@/lib/song-content";
+import { ENCOUNTERS } from "@/lib/encounters";
+import { buildLastFlight, MAP_HEIGHT, MAP_WIDTH, RADIO_LOG } from "@/lib/last-flight";
 import "@/styles/song-page.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -32,6 +36,18 @@ export default async function SongPage({ params }: Props) {
   const content = getSongContent(slug);
   if (!song || !content) notFound();
 
+  const person = ENCOUNTERS[slug];
+  const encounter = person && {
+    navLabel: person.navLabel,
+    node: (
+      <Encounter data={person}>
+        {slug === "amelia" && (
+          <LastFlight {...buildLastFlight()} radioLog={RADIO_LOG} width={MAP_WIDTH} height={MAP_HEIGHT} />
+        )}
+      </Encounter>
+    ),
+  };
+
   // Keyed by song so open annotations and reveals reset between songs.
-  return <SongPageLayout key={slug} song={song} content={content} />;
+  return <SongPageLayout key={slug} song={song} content={content} encounter={encounter} />;
 }
