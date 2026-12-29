@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import Image from "next/image";
 import type { EncounterData, EncounterPhoto } from "@/lib/encounters";
+import Prose from "@/components/shared/Prose";
 import "@/styles/encounter.css";
 
 export function PhotoCredit({ photo }: { photo: EncounterPhoto }) {
@@ -56,7 +57,7 @@ export default function Encounter({ data, children }: Props) {
             <p className="encounter__date">{chapter.date}</p>
             <h3 className="encounter__title">{chapter.title}</h3>
             {chapter.paragraphs.map((text) => (
-              <p key={text} className="encounter__paragraph">{text}</p>
+              <p key={text} className="encounter__paragraph"><Prose text={text} /></p>
             ))}
           </div>
         </article>
@@ -67,7 +68,7 @@ export default function Encounter({ data, children }: Props) {
       <div className="encounter__closing">
         <h3 className="encounter__title">{data.closing.title}</h3>
         {data.closing.paragraphs.map((text) => (
-          <p key={text} className="encounter__paragraph">{text}</p>
+          <p key={text} className="encounter__paragraph"><Prose text={text} /></p>
         ))}
         <p className="encounter__sources">
           Sources:{" "}

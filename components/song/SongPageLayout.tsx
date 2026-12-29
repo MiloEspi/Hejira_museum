@@ -7,9 +7,12 @@ import type { Song } from "@/lib/songs-data";
 import { SONGS } from "@/lib/songs-data";
 import type { SongContent } from "@/lib/song-content";
 import { SYMBOL_MAP } from "@/components/shared/SymbolSVG";
-import SpotifyPlayer from "./SpotifyPlayer";
+import SpotifyPlayer, { type Playback, type PlayerHandle } from "./SpotifyPlayer";
+import { LYRIC_TIMINGS } from "@/lib/lyric-timings";
+import NowPlaying, { clock, type NowPlayingHandle } from "./NowPlaying";
 import LyricNote from "./LyricNote";
 import Marked from "./Marked";
+import Prose from "@/components/shared/Prose";
 import ReferencePlate from "./ReferencePlate";
 
 interface Props {
@@ -66,6 +69,22 @@ function onActivate(e: KeyboardEvent, action: () => void) {
 
 export default function SongPageLayout({ song, content, encounter }: Props) {
   const [openAnnotation, setOpenAnnotation] = useState<string | null>(null);
+  // The line being sung; it stays marked while the song is paused
+  const [live, setLive] = useState<{ line: number; playing: boolean } | null>(null);
+  const timings = LYRIC_TIMINGS[content.slug];
+  const nowPlaying = useRef<NowPlayingHandle>(null);
+  const followPlayback = useCallback((playback: Playback | null) => {
+    const line = playback && !playback.preview
+      ? (timings?.findIndex(([start, end]) => playback.position >= start && playback.position < end) ?? -1)
+      : -1;
+    const words = line < 0 ? undefined : content.lyrics.flatMap((section) => section.lines)[line]?.text;
+    nowPlaying.current?.update(playback, words);
+    const next = line < 0 ? null : { line, playing: playback!.playing };
+    setLive((prev) => (prev?.line === next?.line && prev?.playing === next?.playing ? prev : next));
+  }, [timings, content.lyrics]);
+  const player = useRef<PlayerHandle>(null);
+  // With only the short clip there is no minute to jump to
+  const [previewOnly, setPreviewOnly] = useState(false);
   const storyRefs = useRef<(HTMLDivElement | null)[]>([]);
   const bgPhoto = SONG_BG_PHOTOS[song.slug];
 
@@ -132,6 +151,15 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
             </Link>
           ) : <span className="song-page__arrow song-page__arrow--disabled">→</span>}
         </div>
+        {content.spotifyId && (
+          <NowPlaying
+            title={song.title}
+            playerId="listen"
+            onToggle={() => player.current?.toggle()}
+            onSeek={(seconds) => player.current?.seek(seconds)}
+            ref={nowPlaying}
+          />
+        )}
       </nav>
 
       {/* Hero Section */}
@@ -196,7 +224,7 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
         </section>
       )}
 
-      {content.spotifyId && <SpotifyPlayer trackId={content.spotifyId} title={song.title} />}
+      {content.spotifyId && <SpotifyPlayer id="listen" trackId={content.spotifyId} title={song.title} onPlayback={followPlayback} onPreview={setPreviewOnly} ref={player} />}
 
       {/* Main Content */}
       <div className={`song-page__content${bgPhoto ? " song-page__section-bg-wrap" : ""}`}>
@@ -210,11 +238,13 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
         {/* Lyrics Column */}
         <section id="lyrics" className="song-page__lyrics">
           <h2 className="song-page__section-title">The Song</h2>
-          {content.lyrics.map((section) => (
+          {content.lyrics.map((section, sectionIndex) => (
             <div key={section.id} className="song-page__lyric-section">
               <div className="song-page__lyric-label">{section.label}</div>
               {(() => {
                 const elements = [];
+                // Timings run through the whole song, not stanza by stanza
+                const before = content.lyrics.slice(0, sectionIndex).reduce((n, s) => n + s.lines.length, 0);
                 let i = 0;
                 while (i < section.lines.length) {
                   const line = section.lines[i];
@@ -234,14 +264,43 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
                         aria-expanded={hasAnnotation ? isOpen : undefined}
                         onKeyDown={hasAnnotation ? (e) => onActivate(e, () => toggleAnnotation(lineId)) : undefined}
                       >
-                        {blockLines.map((bLine, bIdx) => (
-                          <div key={bIdx} className="song-page__lyric-line">
-                            <Marked text={bLine.text} marks={bLine.marks} />
-                            {hasAnnotation && bIdx === 0 && (
-                              <span className="song-page__annotation-indicator">↗</span>
-                            )}
-                          </div>
-                        ))}
+                        {blockLines.map((bLine, bIdx) => {
+                          const n = before + i + bIdx;
+                          const time = timings?.[n];
+                          const isLive = live?.line === n;
+                          return (
+                            <div
+                              key={bIdx}
+                              className={`song-page__lyric-line${time ? " song-page__lyric-line--timed" : ""}${isLive ? " song-page__lyric-line--live" : ""}`}
+                              aria-current={isLive ? "true" : undefined}
+                            >
+                              {time && (previewOnly || !content.spotifyId ? (
+                                <span className="song-page__lyric-time">{clock(time[0])}</span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="song-page__lyric-time song-page__lyric-time--play"
+                                  aria-label={`Play from ${clock(time[0])}`}
+                                  title={`Play from ${clock(time[0])}`}
+                                  // The block around it opens its note on the same click and keys
+                                  onClick={(e) => { e.stopPropagation(); nowPlaying.current?.wait(); player.current?.playFrom(time[0]); }}
+                                  onKeyDown={(e) => e.stopPropagation()}
+                                >
+                                  {clock(time[0])}
+                                </button>
+                              ))}
+                              {isLive && (
+                                <span className={`song-page__lyric-playing${live.playing ? "" : " song-page__lyric-playing--paused"}`} aria-hidden="true">
+                                  <i /><i /><i />
+                                </span>
+                              )}
+                              <Marked text={bLine.text} marks={bLine.marks} />
+                              {hasAnnotation && bIdx === 0 && (
+                                <span className="song-page__annotation-indicator">↗</span>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                       {line.note && (
                         <div className={`song-page__annotation ${isOpen ? "song-page__annotation--open" : ""}`}>
@@ -276,7 +335,10 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
                 transition: `opacity 0.6s ease ${i * 0.1}s, transform 0.6s ease ${i * 0.1}s`,
               }}
             >
-              {para}
+              {content.storyTitles?.[i] && (
+                <h3 className="song-page__story-heading">{content.storyTitles[i]}</h3>
+              )}
+              <p><Prose text={para} /></p>
             </div>
           ))}
 

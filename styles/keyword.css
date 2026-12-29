@@ -1,0 +1,98 @@
+/* ─── KEYWORDS IN THE STORY ─── */
+.keyword {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--ink, #2b1d10);
+  /* A highlighter pen, over the lower half of the words */
+  background: linear-gradient(transparent 52%, rgba(226, 172, 62, 0.42) 52%, rgba(226, 172, 62, 0.42) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.keyword--more {
+  border-bottom: 2px dotted #a8641f;
+  cursor: help;
+}
+.keyword--picture {
+  border-bottom-style: solid;
+  cursor: zoom-in;
+}
+/* A small picture frame says there is something to see */
+.keyword--picture::after {
+  content: "";
+  display: inline-block;
+  width: 0.72em;
+  height: 0.6em;
+  margin-left: 0.24em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Crect x='1.5' y='1.5' width='21' height='17' rx='2' fill='none' stroke='%23a8641f' stroke-width='3'/%3E%3Cpath d='M4 16l6-7 4 4 2-2 4 5z' fill='%23a8641f'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.keyword--more:hover { background: rgba(226, 172, 62, 0.5); }
+.keyword--more:focus-visible { outline: 2px solid #2b1d10; outline-offset: 3px; }
+
+.keyword-card {
+  position: fixed;
+  z-index: 60;
+  padding: 10px;
+  background: #fbf5e7;
+  box-shadow: 0 12px 40px rgba(43, 29, 16, 0.4);
+  pointer-events: none;
+}
+.keyword-card p {
+  margin: 0;
+  padding: 6px 6px 4px;
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #2b1d10;
+}
+.keyword-card .keyword-picture,
+.keyword-card .ref__drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  box-shadow: none;
+}
+
+.keyword-dialog {
+  width: min(92vw, 900px);
+  max-height: 94vh;
+  margin: auto;
+  padding: 16px;
+  color: #2b1d10;
+  background: #f7f0e0;
+  border: 0;
+}
+.keyword-dialog::backdrop { background: rgba(23, 18, 12, 0.78); }
+.keyword-dialog .keyword-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 72vh;
+  object-fit: contain;
+}
+.keyword-dialog figcaption {
+  margin-top: 12px;
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 20px;
+  line-height: 1.4;
+}
+.keyword-dialog figcaption a {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 13px;
+  color: inherit;
+}
+.keyword-dialog__close {
+  display: block;
+  min-height: 44px;
+  margin: 12px auto 0;
+  padding: 0 24px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 15px;
+  color: #f7f0e0;
+  background: #2b1d10;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}

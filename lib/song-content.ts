@@ -52,6 +52,8 @@ export interface SongContent {
   slug: string;
   heroGradient: [string, string, string];
   storyParagraphs: string[];
+  /** A heading for each story paragraph, in the same order */
+  storyTitles?: string[];
   joniQuote?: Quote;
   /** Track on the 1976 album */
   spotifyId?: string;
@@ -123,11 +125,17 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
     slug: "coyote",
     heroGradient: ["#8B7355", "#C4A265", "#F5F0E8"],
     spotifyId: "5fdjxHzBILxMXRrbbOVupJ",
+    storyTitles: [
+      "One night that became a tour",
+      "Written as it happened",
+      "A man at full speed",
+      "Enter Jaco",
+    ],
     storyParagraphs: [
-      "In November 1975 Joni Mitchell went to New Haven to play one night of Bob Dylan’s Rolling Thunder Revue. She stayed until it was over. Somewhere among the buses and the hotels there was Sam Shepard, a playwright with a ranch in California, a wife, and the kind of eyes that take notes.",
-      "She wrote the song while it was happening. The first time she sang it, in Augusta, Maine, it had two verses and she told the crowd it had been written the day before. Then came a third, and a fourth. People who saw more than one show heard the affair move forward.",
-      "It opens Hejira, and it starts at a run. The words come faster than you can take them in, which is how he must have seemed: a ranch at sunrise, a burning farmhouse, a dance floor, a pair of dark glasses. In the middle, for one verse, she is back on a road near home, looking at a real coyote in a field of wheat. After that she can’t tell the animal from the man.",
-      "This is the song where Jaco Pastorius comes in. He was twenty-four, he had taken the frets off his bass, and she had been looking for him without knowing his name. Other players had put a floor under her. He jumps around beside her, like the hawk in the third verse, and never once gets in the way.",
+      "In November 1975 Joni Mitchell went to New Haven to play one night of Bob Dylan’s {Rolling Thunder Revue|rolling-thunder}. She stayed until it was over. Somewhere among the buses and the hotels there was {Sam Shepard|shepard}, a playwright with a ranch in California, a wife, and the kind of eyes that take notes.",
+      "She wrote the song while it was happening. The first time she sang it, in Augusta, Maine, it had two verses and she told the crowd it had been {written the day before}. Then came a third, and a fourth. People who saw more than one show heard the affair move forward.",
+      "It opens Hejira, and it starts at a run. The words come faster than you can take them in, which is how he must have seemed: a ranch at sunrise, {a burning farmhouse|farmhouse}, a dance floor, a pair of dark glasses. In the middle, for one verse, she is back on a road near home, looking at {a real coyote|real-coyote} in a field of wheat. After that {she can’t tell the animal from the man}.",
+      "This is the song where {Jaco Pastorius|jaco} comes in. He was twenty-four, he had taken {the frets|fretless} off his bass, and she had been looking for him without knowing his name. Other players had put a floor under her. He jumps around beside her, like the hawk in the third verse, and never once gets in the way.",
     ],
     joniQuote: { text: "He's a coyote. He picks up the scent of something and he follows it. That's what attracted me — that animal quality. But you can't domesticate a coyote." },
     lyrics: buildLyrics("coyote", {
@@ -245,12 +253,19 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
     slug: "amelia",
     heroGradient: ["#C4A265", "#D4915A", "#F5F0E8"],
     spotifyId: "0sWXc2HP7INhTEkuUbxJGk",
+    storyTitles: [
+      "Six white lines",
+      "Why she tells Amelia",
+      "The false alarm",
+      "No bass, no drums",
+      "Two solo pilots",
+    ],
     storyParagraphs: [
-      "In the spring of 1976, driving home to California by herself, Joni Mitchell looked up from the road and saw six jets crossing the desert sky. Six white lines, side by side, like the strings of her guitar. She has said the song is almost an exact account of that day, and that it was the trails that got her thinking about Amelia Earhart.",
-      "She was driving away from John Guerin, the drummer she had loved and toured with that winter. The song never names him. He is only the man who has asked her, sadly, to stay away. So she tells Amelia instead: another woman who kept leaving, missing for thirty-nine years, who can be trusted not to answer.",
-      "Every verse takes off somewhere new and comes down in the same place. It was just a false alarm. What the alarm was keeps changing: the planes, the postcards, somebody else's paradise, him. By the sixth verse it is no longer about one man. She wonders whether she has ever really loved anyone, and for once she doesn't argue.",
-      "There is no bass on the recording, and there are no drums. There is Joni's guitar, Larry Carlton's answering it from a long way off, and Victor Feldman's vibraphone hanging in the air above them both. The song keeps moving between two keys without settling in either one, so each verse seems to lift again just as it is about to touch down.",
-      "She has described it as one solo pilot talking to another, about what it costs a woman to have something she must do. The other pilot is further down this page.",
+      "In the spring of 1976, driving home to California by herself, Joni Mitchell looked up from the road and saw {six jets|six-jets} crossing the desert sky. Six white lines, side by side, like the strings of her guitar. She has said the song is almost an exact account of that day, and that it was the trails that got her thinking about {Amelia Earhart|earhart}.",
+      "She was driving away from {John Guerin|guerin}, the drummer she had loved and toured with that winter. The song never names him. He is only the man who has asked her, sadly, to stay away. So she tells Amelia instead: another woman who kept leaving, {missing for thirty-nine years}, who can be trusted not to answer.",
+      "Every verse takes off somewhere new and comes down in the same place. It was just a {false alarm|false-alarm}. What the alarm was keeps changing: the planes, the postcards, somebody else's paradise, him. By the sixth verse it is no longer about one man. She wonders {whether she has ever really loved anyone}, and for once she doesn't argue.",
+      "There is {no bass on the recording}, and there are no drums. There is Joni's guitar, Larry Carlton's answering it from a long way off, and Victor Feldman's {vibraphone|vibraphone} hanging in the air above them both. The song keeps moving between two keys without settling in either one, so each verse seems to lift again just as it is about to touch down.",
+      "She has described it as {one solo pilot talking to another}, about what it costs a woman to have something she must do. The other pilot is further down this page.",
     ],
     joniQuote: { text: "I was driving through the desert and I saw six jet planes leaving six long white vapor trails across the sky. And I thought of the six strings of my guitar. And I thought of Amelia Earhart." },
     lyrics: buildLyrics("amelia", {
@@ -344,11 +359,17 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
     slug: "furry-sings-the-blues",
     heroGradient: ["#6B8FA3", "#8B7355", "#F5F0E8"],
     spotifyId: "2fCvO4vU4LLEzHLsKKrVr7",
+    storyTitles: [
+      "A visit to Furry",
+      "What was left of Beale Street",
+      "People come to look",
+      "Room in the sound",
+    ],
     storyParagraphs: [
-      "On February 5, 1976, the day after a concert in Memphis, Joni Mitchell went to see an old man in his bedroom. Walter “Furry” Lewis had made his first records almost fifty years earlier. He had also swept the city’s streets for some forty years. He was in bed, with the guitar and the bourbon, and that was where he received people.",
-      "On the way there was Beale Street, or what remained of it. The street where the blues had found its audience was boarded up, and the blocks around it had been flattened. W. C. Handy stood in his little park, in bronze, with nobody to play to.",
-      "The song puts the two of them side by side, the street and the man, and says the same thing about both: people come to look. She doesn’t pretend she was any different. She arrived in a limousine, she brought what you were supposed to bring, and he told her to her face that he didn’t like her.",
-      "It is slow, and the band leaves a lot of air in it. Neil Young’s harmonica comes and goes at the edges like somebody on the other side of a wall. Joni sings the verses about the street in her own voice. When Furry speaks, she does his voice as well.",
+      "On February 5, 1976, the day after a concert in Memphis, Joni Mitchell went to see an old man in his bedroom. {Walter “Furry” Lewis|furry} had made his first records almost fifty years earlier. He had also {swept the city’s streets} for some forty years. He was in bed, with the guitar and the bourbon, and that was where he received people.",
+      "On the way there was {Beale Street|beale}, or what remained of it. The street where the blues had found its audience was boarded up, and the blocks around it had been flattened. {W. C. Handy|handy-statue} stood in his little park, in bronze, with nobody to play to.",
+      "The song puts the two of them side by side, the street and the man, and says the same thing about both: {people come to look}. She doesn’t pretend she was any different. She arrived in {a limousine|limousine}, she brought what you were supposed to bring, and he told her to her face that he didn’t like her.",
+      "It is slow, and the band leaves a lot of air in it. Neil Young’s {harmonica|harmonica} comes and goes at the edges like somebody on the other side of a wall. Joni sings the verses about the street in her own voice. When Furry speaks, {she does his voice as well}.",
     ],
     joniQuote: { text: "I went to see old Furry in his room. He was propped up in his bed, his teeth and his leg removed. And he played and he sang, and it was authentic — but it was also heartbreaking to see what had become of the source." },
     lyrics: buildLyrics("furry-sings-the-blues", {
@@ -459,6 +480,11 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   "strange-boy": {
     slug: "a-strange-boy",
     heroGradient: ["#6B8FA3", "#8B9A7A", "#F5F0E8"],
+    storyTitles: [
+      "Un enredo en el camino",
+      "El chico que no crece",
+      "El amor, la droga más fuerte",
+    ],
     storyParagraphs: [
       "\"A Strange Boy\" relata un enredo romántico pasajero y psicológicamente complejo con un auxiliar de vuelo masculino. Este episodio se desarrolló en la primavera de 1976, en el viaje en auto de Los Ángeles a Nueva Inglaterra que Joni hizo con dos amigos, antes de seguir sola. El entorno es un estricto Bed & Breakfast en Maine.",
       "El 'chico extraño' es examinado con una mezcla de afecto maternal y escrutinio clínico. Es descrito como un hombre en sus treintas que aún vive con sus padres, poseedor de una 'sabiduría loca' pero obstaculizado por una negativa adolescente a madurar.",
@@ -498,6 +524,11 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   hejira: {
     slug: "hejira",
     heroGradient: ["#6B8FA3", "#A0B8C8", "#F5F0E8"],
+    storyTitles: [
+      "Un viaje llamado Hejira",
+      "Escapar con honor",
+      "Sobre el lago helado",
+    ],
     storyParagraphs: [
       "La extensa pista que da título al álbum sirve como la tesis filosófica de todo el proyecto: una meditación inquebrantable, lúgubre y profunda sobre el movimiento geográfico, la melancolía y la compulsión humana por huir. El título es una transliteración inusual de la palabra árabe Hijra.",
       "Para Mitchell, el término representaba un concepto profundamente específico: 'escapar con honor', una noción que resonó en ella mientras navegaba por las secuelas de una vida doméstica y relacional fracturada con el baterista John Guerin.",
@@ -551,6 +582,11 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   sharon: {
     slug: "song-for-sharon",
     heroGradient: ["#8B7355", "#9A7A50", "#F5F0E8"],
+    storyTitles: [
+      "Una carta a Sharon",
+      "Un vestido de novia",
+      "Destinos cruzados",
+    ],
     storyParagraphs: [
       "Alcanzando más de ocho minutos de duración sin un estribillo tradicional, \"Song for Sharon\" es una epopeya epistolar; una carta extensa de flujo de conciencia dirigida a Sharon Bell, su íntima amiga de la infancia en la agraria Saskatchewan.",
       "El detonante narrativo que enciende esta reflexión es una excursión a Staten Island para comprar una mandolina en la legendaria tienda Mandolin Brothers. A bordo del ferry de regreso, la espuma blanca de la estela del barco le evoca instantáneamente el encaje de un vestido de novia.",
@@ -600,6 +636,11 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   "black-crow": {
     slug: "black-crow",
     heroGradient: ["#2C2416", "#4A3520", "#F5F0E8"],
+    storyTitles: [
+      "El regreso a las giras",
+      "Un cuervo tras lo que brilla",
+      "El precio y el sonido",
+    ],
     storyParagraphs: [
       "\"Black Crow\" es una exploración profundamente ansiosa y cinética de la pesadilla logística que implica salir de un refugio remoto en la Sunshine Coast para volver a la maquinaria corporativa de las giras.",
       "En lugar de pintar su residencia costera como un santuario idílico, la canción enumera implacablemente el caos desorientador de los transbordos múltiples. El 'cuervo negro' funciona como una alegoría dura de la propia narradora: una criatura impulsada por el hambre, obligada a lanzarse en picada tras cualquier 'objeto brillante'.",
@@ -640,6 +681,11 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   "blue-motel": {
     slug: "blue-motel-room",
     heroGradient: ["#6B8FA3", "#7A9A8A", "#F5F0E8"],
+    storyTitles: [
+      "Una habitación en Savannah",
+      "La Guerra Fría en pareja",
+      "El contrabajo de la tregua",
+    ],
     storyParagraphs: [
       "Operando deliberadamente como la gran anomalía estilística del álbum, \"Blue Motel Room\" introduce una estética de jazz-blues polvorienta a un disco lúgubre. Joni la escribió en un par de noches en un viejo motel costero de Savannah, Georgia, mientras bajaba sola por la costa.",
       "El omnipresente azul de la habitación se convierte en una metáfora tangible de la melancolía de la narradora. Sin embargo, respira con un tono pragmático y sarcástico. Dirigiéndose a una pareja intermitente en Los Ángeles (presumiblemente John Guerin), compara sus luchas de poder de pareja con el choque geopolítico de la Guerra Fría.",
@@ -680,6 +726,11 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   refuge: {
     slug: "refuge-of-the-roads",
     heroGradient: ["#8B7355", "#96785A", "#F5F0E8"],
+    storyTitles: [
+      "El maestro de Boulder",
+      "De vuelta a la carretera",
+      "La Tierra desde la Luna",
+    ],
     storyParagraphs: [
       "Sirviendo como el cierre magistral y filosófico del álbum, \"Refuge of the Roads\" sintetiza los temas de escape, neurosis y vastedad continental. La narrativa está firmemente anclada en un encuentro de tres días con Chögyam Trungpa, un influyente y controversial maestro budista en Boulder, Colorado.",
       "Mitchell lo buscó para curar una adicción a la cocaína de la época del Rolling Thunder Revue. Las letras relatan el choque ideológico: mientras él abogaba por la disolución del ego, Mitchell reconocía que su arte dependía enteramente de diseccionar sus neurosis. Decidió volver a las carreteras.",

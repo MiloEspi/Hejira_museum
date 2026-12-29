@@ -58,8 +58,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
         date: "1897 – 1921",
         title: "The girl in brown",
         paragraphs: [
-          "She was born in Atchison, Kansas. At ten she saw her first aeroplane, at the Iowa State Fair, and asked to go back to the merry-go-round. What she kept was a scrapbook of newspaper clippings about women who had got into jobs that belonged to men. A school yearbook gave her a single line: “the girl in brown who walks alone.”",
-          "Then, in the last days of 1920, ten minutes in the air over Los Angeles, at ten dollars, settled it. She took lessons from another woman, Neta Snook, and covered them by working as a photographer, a truck driver and a stenographer. To reach the airfield she rode a bus and walked the last four miles. Six months later she owned a second-hand yellow biplane. She named it the Canary.",
+          "She was born in Atchison, Kansas. At ten she saw her first aeroplane, at the Iowa State Fair, and asked to go back to the merry-go-round. What she kept was a {scrapbook|scrapbook} of newspaper clippings about women who had got into jobs that belonged to men. A school yearbook gave her a single line: “{the girl in brown who walks alone}.”",
+          "Then, in the last days of 1920, ten minutes in the air over Los Angeles, at ten dollars, settled it. She took lessons from another woman, Neta Snook, and covered them by working as a photographer, a truck driver and a {stenographer|stenographer}. To reach the airfield she rode a bus and walked the last four miles. Six months later she owned a second-hand yellow {biplane|biplane}. She named it the Canary.",
         ],
         photos: [
           {
@@ -78,8 +78,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
         date: "June 1928",
         title: "A sack of potatoes",
         paragraphs: [
-          "She was working at Denison House, a settlement house in Boston, when a stranger telephoned and asked how she would like to be the first woman to cross the Atlantic by air. The sponsor wanted a woman aboard. She was given the title of commander, and she never touched the controls: they ran into fog and cloud early on, and she had not been trained to fly on instruments.",
-          "After nearly twenty-one hours the Friendship came down off Burry Port, in Wales. The crowd wanted her, not the two men who had done the work, and she would not play along. “I was just baggage, like a sack of potatoes,” she said. Maybe some day, she added, she would try it alone.",
+          "She was working at Denison House, a {settlement house|settlement-house} in Boston, when a stranger telephoned and asked how she would like to be the first woman to cross the Atlantic by air. The sponsor wanted a woman aboard. She was given the title of commander, and {she never touched the controls}: they ran into fog and cloud early on, and she had not been trained to {fly on instruments|instruments}.",
+          "After nearly twenty-one hours the Friendship came down off Burry Port, in Wales. The crowd wanted her, not the two men who had done the work, and she would not play along. “{I was just baggage}, like a sack of potatoes,” she said. Maybe some day, she added, she would try it alone.",
         ],
         photos: [
           {
@@ -108,8 +108,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
         date: "February 1931",
         title: "Dual control",
         paragraphs: [
-          "George Putnam, the publisher who had helped choose her for the Friendship, proposed six times before she said yes. On the day of the wedding she handed him a letter. She would not hold him to any medieval code of faithfulness, and she would not be held to one. She might need somewhere to go and be by herself now and then, because she could not promise to put up with even an attractive cage.",
-          "She kept her own name, and described the marriage as a partnership with dual control. Forty-five years later, in the sixth verse, Joni is arguing with the same clause.",
+          "George Putnam, the publisher who had helped choose her for the Friendship, proposed six times before she said yes. On the day of the wedding she handed him a letter. She would not hold him to any medieval code of faithfulness, and she would not be held to one. She might need somewhere to go and be by herself now and then, because she could not promise to put up with even {an attractive cage}.",
+          "She kept her own name, and described the marriage as a partnership with {dual control|dual-control}. Forty-five years later, in the sixth verse, Joni is arguing with the same clause.",
         ],
         photos: [
           {
@@ -128,8 +128,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
         date: "May 1932",
         title: "“From America”",
         paragraphs: [
-          "She tried it alone. On May 20, 1932, she left Harbour Grace, Newfoundland, in a red Lockheed Vega, the little plane that marks this song on the map. She flew for almost fifteen hours, through ice, north wind and mechanical trouble, and she was aiming for Paris.",
-          "She came down in a pasture outside Derry, in Northern Ireland. A farmhand asked whether she had flown far. “From America,” she said. No woman had ever crossed the Atlantic alone in an aeroplane before.",
+          "She tried it alone. On May 20, 1932, she left Harbour Grace, Newfoundland, in a red {Lockheed Vega|vega}, the little plane that marks this song on the map. She flew for almost fifteen hours, through ice, north wind and mechanical trouble, and she was aiming for Paris.",
+          "She came down in a pasture outside Derry, in Northern Ireland. A farmhand asked whether she had flown far. “{From America},” she said. No woman had ever crossed the Atlantic alone in an aeroplane before.",
         ],
         photos: [
           {
@@ -148,8 +148,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
         date: "1935 – 1937",
         title: "One flight left",
         paragraphs: [
-          "In 1935 she flew alone from Honolulu to Oakland, from Los Angeles to Mexico City, and from Mexico City to Newark. Nobody, man or woman, had done any of the three. What she wanted now was the whole globe, as close to the equator as she could manage: 29,000 miles. Purdue University set up a fund that paid for a twin-engined Lockheed Electra, and she called it her flying laboratory.",
-          "The first attempt, heading west in March 1937, ended with the Electra on its belly on a runway in Hawaii. While it was being repaired she turned the route around. The crew was now two: Earhart, and a navigator named Fred Noonan who had charted Pan Am’s routes across the Pacific. The one skilled radio operator had left the crew.",
+          "In 1935 she flew alone from Honolulu to Oakland, from Los Angeles to Mexico City, and from Mexico City to Newark. Nobody, man or woman, had done any of the three. What she wanted now was the whole globe, as close to the equator as she could manage: 29,000 miles. Purdue University set up a fund that paid for a twin-engined Lockheed Electra, and she called it {her flying laboratory}.",
+          "The first attempt, heading west in March 1937, ended with the Electra on its belly on a runway in Hawaii. While it was being repaired she turned the route around. The crew was now two: Earhart, and a navigator named {Fred Noonan|noonan} who had charted Pan Am’s routes across the Pacific. {The one skilled radio operator had left the crew}.",
         ],
         photos: [
           {
@@ -167,8 +167,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
     closing: {
       title: "What Joni was asking her",
       paragraphs: [
-        "The Itasca began to search about an hour after the last message. The Navy joined in. They looked until July 19, and it was the most expensive search the United States had ever made. They found nothing: no plane, no Noonan, no Earhart. People were still going out to look in 2024.",
-        "The song isn’t curious about any of that. Thirty-nine years on, a woman alone in a car looks up at six planes and starts talking to a pilot who can’t answer. She doesn’t ask what happened. She asks what it costs to be the one who leaves, whether a person can live at that height and still love somebody on the ground, and each time she gets close to an answer she takes it back.",
+        "{The Itasca|itasca} began to search about an hour after the last message. The Navy joined in. They looked until July 19, and it was the most expensive search the United States had ever made. They found nothing: {no plane, no Noonan, no Earhart}. People were still going out to look in 2024.",
+        "The song isn’t curious about any of that. Thirty-nine years on, a woman alone in a car looks up at six planes and starts talking to a pilot who can’t answer. She doesn’t ask what happened. She asks {what it costs to be the one who leaves}, whether a person can live at that height and still love somebody on the ground, and each time she gets close to an answer she takes it back.",
       ],
     },
     sources: [
@@ -196,8 +196,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
         date: "1893 – 1916",
         title: "A cigar box and screen wire",
         paragraphs: [
-          "Walter Lewis was born in Greenwood, Mississippi, in 1893, or perhaps in 1899: the records disagree. The family moved to Memphis when he was about seven, and it was the children he played with there who started calling him Furry. He made his first guitar from a cigar box and a length of two-by-four, with wire pulled out of a screen door for strings and bent nails to hold it tight.",
-          "The first real one was a Martin. W. C. Handy, the most famous musician in town, had a hand in giving it to him, and Furry was so proud he cried for a week. He kept it for twenty years. When a writer asked what had become of it, he said it died.",
+          "Walter Lewis was born in Greenwood, Mississippi, in 1893, or perhaps in 1899: the records disagree. The family moved to Memphis when he was about seven, and it was the children he played with there who started calling him Furry. He made his first guitar from {a cigar box|cigar-box} and a length of two-by-four, with wire pulled out of a screen door for strings and bent nails to hold it tight.",
+          "The first real one was {a Martin|martin}. W. C. Handy, the most famous musician in town, had a hand in giving it to him, and Furry was so proud he cried for a week. He kept it for twenty years. When a writer asked what had become of it, he said {it died}.",
         ],
         photos: [
           {
@@ -216,8 +216,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
         date: "1916 – 1928",
         title: "The price of a ticket",
         paragraphs: [
-          "He travelled by freight train. In 1916, on a downhill grade outside Du Quoin, Illinois, his foot caught in a coupling between two cars. He had a few hundred dollars in his pocket that day. He just hadn’t felt like paying for a seat. They took the leg off at a hospital in Carbondale, and what he remembered was the view from the window: an ice-cream factory.",
-          "He went on playing, for medicine shows and on riverboats, at fish fries and house parties, with a small metal cylinder on his little finger to make the strings slide. In 1927 the Vocalion label brought him to Chicago to record, and in 1928 Victor recorded him in Memphis. His “Kassie Jones” runs over both sides of a disc. It is about a railroad man who doesn’t survive the train.",
+          "He travelled by {freight train|freight-train}. In 1916, on a downhill grade outside Du Quoin, Illinois, his foot caught in {a coupling|coupling} between two cars. He had a few hundred dollars in his pocket that day. He just hadn’t felt like paying for a seat. They took the leg off at a hospital in Carbondale, and what he remembered was the view from the window: an ice-cream factory.",
+          "He went on playing, for {medicine shows|medicine-show} and on riverboats, at {fish fries|fish-fry} and house parties, with {a small metal cylinder|slide} on his little finger to make the strings slide. In 1927 the Vocalion label brought him to Chicago to record, and in 1928 Victor recorded him in Memphis. His “Kassie Jones” runs over both sides of a disc. It is about a railroad man who doesn’t survive the train.",
         ],
         photos: [
           {
@@ -236,8 +236,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
         date: "The 1920s – 1966",
         title: "Two in the morning",
         paragraphs: [
-          "The records didn’t sell enough to live on, and then the Depression came. For some forty years Furry Lewis worked for the city of Memphis, sweeping its streets.",
-          "The writer Stanley Booth followed him through one of those days. Furry got up a little after two, strapped on his leg, drank his coffee with yesterday’s paper while his wife Versie slept, and walked out into the dark. His route took him along Beale Street. He had played there when the street was full. Now he pushed a broom down it before anyone was awake.",
+          "The records didn’t sell enough to live on, and then {the Depression|depression} came. For some forty years Furry Lewis worked for the city of Memphis, sweeping its streets.",
+          "The writer Stanley Booth followed him through one of those days. Furry got up a little after two, strapped on his leg, drank his coffee with yesterday’s paper while his wife Versie slept, and walked out into the dark. His route took him along Beale Street. {He had played there when the street was full}. Now he pushed a broom down it before anyone was awake.",
         ],
         photos: [
           {
@@ -256,8 +256,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
         date: "1959 – 1975",
         title: "Found, though he was never lost",
         paragraphs: [
-          "In 1959 a researcher named Sam Charters came looking for the men on the old records and found one of them at home. There was a new album, then festivals, then a whole new public. He opened for the Rolling Stones, twice. He sat on the Tonight Show. Burt Reynolds put him in a film.",
-          "None of it made him rich. But by his eighties he had turned his bedroom into a theatre: he sat up in bed with the guitar, the bourbon within reach, a teddy bear, and a cigar box marked “Business.” People came from everywhere to sit at the foot of it, and he told them stories. They knew what to bring.",
+          "In 1959 a researcher named Sam Charters came looking for the men on the old records and found one of them at home. There was a new album, then festivals, then a whole new public. He {opened for|opened} the Rolling Stones, twice. He sat on the Tonight Show. Burt Reynolds put him in a film.",
+          "{None of it made him rich}. But by his eighties he had turned his bedroom into a theatre: he sat up in bed with the guitar, the bourbon within reach, a teddy bear, and a cigar box marked “Business.” People came from everywhere to sit at the foot of it, and he told them stories. They knew what to bring.",
         ],
         photos: [
           {
@@ -276,8 +276,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
         date: "February 5, 1976",
         title: "Whiskey and Pall Malls",
         paragraphs: [
-          "Joni had played Memphis the night before. She arrived with a bottle of Jack Daniel’s and a carton of cigarettes. He was in bed, and the artificial leg was standing in the corner. He played for her, and at some point he pointed at her and said he didn’t like her. Everybody laughed. She didn’t think it was a joke, and she put that in the song too.",
-          "To get there she had seen what was left of Beale Street. The city had been knocking down the blocks around it for years, in the name of renewal. The law had declared it a historic landmark in 1966, and that hadn’t slowed the machines very much.",
+          "Joni had played Memphis the night before. She arrived with a bottle of Jack Daniel’s and a carton of cigarettes. He was in bed, and the artificial leg was standing in the corner. He played for her, and at some point he pointed at her and said {he didn’t like her}. Everybody laughed. She didn’t think it was a joke, and she put that in the song too.",
+          "To get there she had seen what was left of Beale Street. The city had been knocking down the blocks around it for years, in the name of {renewal|renewal}. The law had declared it a {historic landmark|landmark} in 1966, and that hadn’t slowed the machines very much.",
         ],
         photos: [
           {
@@ -295,9 +295,9 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
     closing: {
       title: "Whose name is it?",
       paragraphs: [
-        "A year later a reporter from Rolling Stone sat at the foot of the same bed. Furry had heard the record. He had treated her well, he said, and told her about the old days because she’d said it was only for herself. Anybody could sing about Beale Street, because the street belongs to everybody. But the name Furry belonged to him, and she had used it and given him nothing. Her manager answered that the song never mentions his last name.",
-        "What makes it hard to take sides is that the song already knows. She calls herself rich. She leaves her limousine shining in his street. She asks why an old man should give her anything true, and says she was only welcome for the drink and the smoke. She saw all of it, wrote it down with great care, and went home with the song.",
-        "In 1977 Congress named Beale Street the Home of the Blues. The next year they began to rebuild it, for visitors. Furry Lewis died in September 1981. He has two headstones. The bigger one was paid for by his fans.",
+        "A year later a reporter from Rolling Stone sat at the foot of the same bed. Furry had heard the record. He had treated her well, he said, and told her about the old days because she’d said it was only for herself. Anybody could sing about Beale Street, because the street belongs to everybody. But {the name Furry belonged to him}, and she had used it and given him nothing. Her manager answered that the song never mentions his last name.",
+        "What makes it hard to take sides is that {the song already knows}. She calls herself rich. She leaves her limousine shining in his street. She asks why an old man should give her anything true, and says she was only welcome for the drink and the smoke. She saw all of it, wrote it down with great care, and went home with the song.",
+        "In 1977 Congress named Beale Street the Home of the Blues. The next year they began to rebuild it, for visitors. Furry Lewis died in September 1981. He has two {headstones|headstone}. The bigger one was paid for by his fans.",
       ],
     },
     sources: [
@@ -327,8 +327,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
         date: "1943 – 1971",
         title: "A boy called Steve",
         paragraphs: [
-          "He was Samuel Shepard Rogers III, and at home they called him Steve. His father had flown bombers in the war and came back a teacher, a farmer and a drinker. The boy grew up in southern California and worked on a ranch. He tried college for a while, to learn about livestock, found Samuel Beckett and jazz there instead, and left with a travelling theatre company.",
-          "New York, 1963: he cleared tables at the Village Gate, and the head waiter turned out to be starting a theatre. The next year it put on two of his plays, Cowboys and The Rock Garden. He was twenty, and he had a new name. The plays kept coming, short and loud, full of men who talk as if stopping would kill them.",
+          "He was Samuel Shepard Rogers III, and at home they called him Steve. His father had flown bombers in the war and came back a teacher, a farmer and a drinker. The boy grew up in southern California and worked on a ranch. He tried college for a while, to learn about livestock, found {Samuel Beckett|beckett} and jazz there instead, and left with a travelling theatre company.",
+          "New York, 1963: he cleared tables at {the Village Gate|village-gate}, and the head waiter turned out to be starting a theatre. The next year it put on two of his plays, Cowboys and The Rock Garden. He was twenty, and {he had a new name}. The plays kept coming, short and loud, full of men who talk as if stopping would kill them.",
         ],
         photos: [
           {
@@ -347,8 +347,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
         date: "1971 – 1975",
         title: "The place he ran to",
         paragraphs: [
-          "In 1971 he wrote a play with Patti Smith, his lover at the time, and they acted in it themselves. It was about the two of them. He was married to somebody else. He did opening night, and then he was gone.",
-          "Where he went, for two summers, was a cottage at West Advocate, Nova Scotia, on the Bay of Fundy, where the tide climbs higher than anywhere else on earth. By 1975 he was on a small ranch in Mill Valley, California, with a colt named Drum and an appaloosa named Cody that he rode double with his little son. When Joni sings about the bay and the horses, she isn’t making up a landscape for him. Those are the things he was missing.",
+          "In 1971 he wrote a play with Patti Smith, his lover at the time, and they acted in it themselves. It was about the two of them. He was married to somebody else. He did opening night, and {then he was gone}.",
+          "Where he went, for two summers, was a cottage at West Advocate, Nova Scotia, on the Bay of Fundy, where the tide climbs higher than anywhere else on earth. By 1975 he was on a small ranch in Mill Valley, California, with a {colt|colt} named Drum and an {appaloosa|appaloosa} named Cody that he rode double with his little son. When Joni sings about the bay and the horses, she isn’t making up a landscape for him. Those are {the things he was missing}.",
         ],
         photos: [
           {
@@ -367,8 +367,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
         date: "November 1975",
         title: "Running away with the circus",
         paragraphs: [
-          "Bob Dylan was taking a tour through the small halls of New England with whoever felt like coming: Joan Baez, Allen Ginsberg, Roger McGuinn, a film crew. He hired Shepard to write the film. There was very little to write, because everybody was making it up as they went along. So he kept a notebook, and it became a book.",
-          "Joni came on November 13, in New Haven, to play one show. She stayed until the end. She later compared it to leaving home to join the circus. She was in one hotel after another with a man who had a wife in California and somebody else on the tour, and who watched people for a living. So did she.",
+          "Bob Dylan was taking a tour through the small halls of New England with whoever felt like coming: Joan Baez, Allen Ginsberg, Roger McGuinn, a film crew. He hired Shepard to write the film. There was very little to write, because everybody was {making it up as they went along}. So he kept a notebook, and it became a book.",
+          "Joni came on November 13, in New Haven, to play one show. She stayed until the end. She later compared it to {leaving home to join the circus}. She was in one hotel after another with a man who had a wife in California and somebody else on the tour, and who watched people for a living. {So did she}.",
         ],
         photos: [
           {
@@ -387,8 +387,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
         date: "1976 – 2017",
         title: "The one who got away with it",
         paragraphs: [
-          "Shepard won the Pulitzer Prize in 1979 for Buried Child. He had started acting in films too, and the camera liked him for the same reason she had: he looked as if he might leave at any moment. In The Right Stuff he played Chuck Yeager, the pilot who broke the sound barrier, and was nominated for an Academy Award.",
-          "He died at home in Kentucky in 2017. By then he had written fifty-eight plays. For a good many people who never saw one, he is the man in the first song on Hejira, staring at his eggs.",
+          "Shepard won the {Pulitzer Prize|pulitzer} in 1979 for Buried Child. He had started acting in films too, and the camera liked him for the same reason she had: he looked as if he might leave at any moment. In The Right Stuff he played {Chuck Yeager|yeager}, the pilot who broke {the sound barrier|sound-barrier}, and was nominated for an Academy Award.",
+          "He died at home in Kentucky in 2017. By then he had written fifty-eight plays. For a good many people who never saw one, he is the man in the first song on Hejira, {staring at his eggs|breakfast}.",
         ],
         photos: [
           {
@@ -406,8 +406,8 @@ export const ENCOUNTERS: Record<string, EncounterData> = {
     closing: {
       title: "Two of a kind",
       paragraphs: [
-        "She has said that they were like twins, and that it was a flirtation more than anything. It is a strange thing to say about a man you compare to a predator, until you listen to the end. Coyote has two choices, to stand and fight or to take off. Then she admits that she has just been trying the second one herself.",
-        "So it isn’t a song about a man who can’t be tamed and the woman who tried. She is the one with her thumb out. She gets in, she looks at him very closely, she gets off a little way up the road, and she tells him at the start and near the end that she doesn’t regret it. When people found the song aggressive, she noticed that what bothered them was hearing it from a woman.",
+        "She has said that {they were like twins}, and that it was a flirtation more than anything. It is a strange thing to say about a man you compare to a {predator|predator}, until you listen to the end. Coyote has two choices, to stand and fight or to take off. Then she admits that she has just been trying the second one herself.",
+        "So it isn’t a song about a man who can’t be tamed and the woman who tried. She is the one with {her thumb out|thumb}. She gets in, she looks at him very closely, she gets off a little way up the road, and she tells him at the start and near the end that {she doesn’t regret it}. When people found the song aggressive, she noticed that what bothered them was hearing it from a woman.",
       ],
     },
     sources: [
