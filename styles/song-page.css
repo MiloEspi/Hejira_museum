@@ -435,28 +435,116 @@
   50% { transform: scale(1.35) translateY(-1px); opacity: 1; }
 }
 
+/* The rows go from 0 to 1fr so a note opens to its own height, however long */
 .song-page__annotation {
-  overflow: hidden;
-  transition: max-height 0.5s ease, opacity 0.4s ease, padding 0.4s ease;
-  max-height: 0;
+  display: grid;
+  grid-template-rows: 0fr;
   opacity: 0;
-  padding: 0 0 0 16px;
-  border-left: 2px solid var(--accent-border, rgba(196, 162, 101, 0.4));
-  margin: 0 0 0 4px;
+  visibility: hidden;
+  transition: grid-template-rows 0.4s ease, opacity 0.3s ease, visibility 0.4s;
 }
 
 .song-page__annotation--open {
-  max-height: 300px;
+  grid-template-rows: 1fr;
   opacity: 1;
-  padding: 12px 0 12px 16px;
+  visibility: visible;
 }
 
 .song-page__annotation-text {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.song-page__annotation-text p {
+  max-width: 34em;
+  margin: 10px 0 26px;
+  padding: 20px 24px 22px;
   font-family: var(--font-cormorant-garamond), serif;
-  font-size: clamp(15px, 1.8vw, 18px);
+  font-size: clamp(21px, 1.7vw, 24px);
+  font-weight: 500;
+  line-height: 1.5;
+  color: #2b1d10;
+  background: #fbf5e7;
+  box-shadow: 0 4px 18px rgba(43, 29, 16, 0.12);
+}
+
+/* ─── SKIP LINKS ─── */
+.song-page__skip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 22px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 15px;
+  color: #f7f0e0;
+  text-decoration: none;
+  background: #2b1d10;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+.song-page__skip:hover { background: #4a3520; }
+.song-page__skip:focus-visible { outline: 2px solid #2b1d10; outline-offset: 3px; }
+.song-page__skip--phone { display: none; }
+
+.song-page__hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.song-page__onward {
+  position: sticky;
+  top: 110px;
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  margin-top: 56px;
+  color: inherit;
+  text-decoration: none;
+}
+.song-page__onward-photo {
+  flex: 0 0 auto;
+  width: clamp(130px, 15vw, 210px);
+  height: auto;
+  max-height: 60vh;
+  object-fit: cover;
+  padding: 10px 10px 12px;
+  background: #f7f0e0;
+  box-shadow: 0 10px 30px rgba(43, 29, 16, 0.18);
+  transform: rotate(-1.6deg);
+  filter: sepia(0.18);
+}
+.song-page__onward-photo--wide { width: clamp(180px, 20vw, 290px); }
+.song-page__onward-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+.song-page__onward-lead {
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: clamp(20px, 1.7vw, 24px);
   font-style: italic;
-  line-height: 1.7;
-  color: #5a4225;
+  line-height: 1.4;
+}
+.song-page__onward:hover .song-page__skip { background: #4a3520; }
+.song-page__onward:focus-visible { outline: 2px solid #2b1d10; outline-offset: 8px; }
+
+#lyrics, #story, #references, #gallery { scroll-margin-top: 72px; }
+
+@media (max-width: 768px) {
+  .song-page__skip--phone {
+    display: flex;
+    position: sticky;
+    bottom: 20px;
+    z-index: 2;
+    width: fit-content;
+    margin: 24px auto 0;
+  }
+  .song-page__onward { position: static; }
+  #lyrics, #story, #references, #gallery { scroll-margin-top: 110px; }
 }
 
 /* ─── STORY ─── */
@@ -481,158 +569,148 @@
   color: var(--ink-soft);
 }
 
-/* ─── REFERENCES / EXPANDABLE CARDS ─── */
+/* ─── REFERENCES ─── */
 .song-page__references {
-  max-width: 1100px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 40px 40px 60px;
+  padding: 72px clamp(20px, 4vw, 48px) 0;
   border-top: 1px solid rgba(43, 29, 16, 0.08);
-}
-
-.song-page__references-intro {
-  font-family: var(--font-cormorant-garamond), serif;
-  font-size: 14px;
-  font-style: italic;
-  color: var(--ink-faded);
-  margin-bottom: 24px;
 }
 
 .song-page__references-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(32px, 5vw, 72px);
+  margin-top: 36px;
 }
 
-@media (max-width: 640px) {
-  .song-page__references-grid {
-    grid-template-columns: 1fr;
-  }
+/* Picture and text share rows with their neighbour, so the titles line up */
+.ref {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  margin-bottom: clamp(56px, 7vw, 88px);
 }
+.ref > :last-child { grid-row: 2; }
 
-.song-page__ref-card {
-  background: rgba(43, 29, 16, 0.03);
-  border: 1px solid rgba(43, 29, 16, 0.1);
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background 0.3s, box-shadow 0.3s, transform 0.2s;
-  overflow: hidden;
-}
-
-.song-page__ref-card:hover {
-  background: var(--accent-soft, rgba(196, 162, 101, 0.07));
-  box-shadow: 0 4px 24px var(--accent-glow, rgba(196, 162, 101, 0.18)), 0 0 0 1px var(--accent-border, rgba(196, 162, 101, 0.25));
-  transform: translateY(-1px);
-}
-
-.song-page__ref-card--open {
-  background: rgba(43, 29, 16, 0.06);
-}
-
-.song-page__ref-header {
-  padding: 16px 20px;
+.ref__plate {
   position: relative;
+  margin: 0 0 24px;
 }
 
-.song-page__ref-category {
-  display: inline-block;
-  font-family: var(--font-courier-prime), monospace;
-  font-size: 9px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  padding: 2px 8px;
-  border-radius: 10px;
-  margin-bottom: 8px;
+.ref__photo,
+.ref__drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  box-shadow: 0 10px 30px rgba(43, 29, 16, 0.2);
 }
 
-.song-page__ref-category--person {
-  background: rgba(196, 162, 101, 0.15);
-  color: #8B7355;
-}
-
-.song-page__ref-category--place {
-  background: rgba(107, 143, 163, 0.15);
-  color: #6B8FA3;
-}
-
-.song-page__ref-category--object {
-  background: rgba(139, 115, 85, 0.15);
-  color: #8B7355;
-}
-
-.song-page__ref-category--event {
-  background: rgba(107, 31, 42, 0.12);
-  color: #6b1f2a;
-}
-
-.song-page__ref-category--concept {
-  background: rgba(138, 90, 43, 0.12);
-  color: #8a5a2b;
-}
-
-.song-page__ref-term {
-  font-family: var(--font-italiana), serif;
-  font-size: 18px;
-  color: var(--ink);
-  margin-bottom: 4px;
-}
-
-.song-page__ref-summary {
+.ref__caption {
   font-family: var(--font-cormorant-garamond), serif;
-  font-size: 14px;
-  color: var(--ink-faded);
-  font-style: italic;
-}
-
-.song-page__ref-toggle {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: rgba(43, 29, 16, 0.06);
-  color: var(--ink-faded);
   font-size: 16px;
+  line-height: 1.4;
+  color: #4a3520;
+  padding-top: 10px;
+}
+.ref__caption a {
   font-family: var(--font-courier-prime), monospace;
+  font-size: 12px;
+  color: #7a6246;
 }
 
-.song-page__ref-details {
-  overflow: hidden;
-  max-height: 0;
-  opacity: 0;
-  transition: max-height 0.5s ease, opacity 0.4s ease;
+.ref__term {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(30px, 3.4vw, 40px);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ink);
 }
 
-.song-page__ref-details--open {
-  max-height: 400px;
-  opacity: 1;
+.ref__where {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 13px;
+  color: #7a6246;
+  margin-top: 8px;
 }
 
-.song-page__ref-details-inner {
-  padding: 0 20px 20px;
-  border-top: 1px solid rgba(43, 29, 16, 0.08);
-  padding-top: 16px;
+.ref__summary {
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: clamp(21px, 1.8vw, 24px);
+  font-style: italic;
+  line-height: 1.35;
+  color: #4a3520;
+  margin: 8px 0 12px;
 }
 
-.song-page__ref-details-inner p {
+.ref__details {
   font-family: var(--font-im-fell-english), serif;
-  font-size: 15px;
-  line-height: 1.75;
+  font-size: clamp(18px, 1.5vw, 20px);
+  line-height: 1.7;
   color: var(--ink-soft);
-  margin-bottom: 12px;
 }
 
-.song-page__ref-meta {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
+/* Drawings with strings you can play */
+.strings__line {
+  stroke: #fffaf0;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.86;
+}
+.strings__target {
+  stroke: transparent;
+  stroke-width: 15;
+  cursor: pointer;
+}
+.strings__string:hover .strings__line {
+  opacity: 1;
+  stroke-width: 3.4;
+}
+.strings__string--ringing .strings__line {
+  opacity: 1;
+  stroke: #ffd98e;
+  stroke-width: 4;
+  animation: string-ring 0.08s linear 8 alternate;
+}
+@keyframes string-ring {
+  from { transform: translateY(-1.6px); }
+  to { transform: translateY(1.6px); }
+}
+.strings__button {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  min-height: 44px;
+  padding: 0 18px;
   font-family: var(--font-courier-prime), monospace;
-  font-size: 10px;
-  color: var(--ink-faded);
-  letter-spacing: 0.05em;
+  font-size: 14px;
+  color: #2b1d10;
+  background: #f7f0e0;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.strings__button:hover { background: #fff; }
+
+/* The motel sign */
+.neon text { font-family: var(--font-cormorant-garamond), serif; font-size: 34px; font-style: italic; text-anchor: middle; stroke: none; }
+.neon__green { stroke: #8be0a8; filter: drop-shadow(0 0 5px #46c27a); }
+.neon .neon__pink { fill: #ff9db0; filter: drop-shadow(0 0 5px #ff4f74); }
+.neon .neon__amber { fill: #ffd489; filter: drop-shadow(0 0 5px #f59b2f); font-size: 27px; font-style: normal; letter-spacing: 0.14em; }
+.neon__vacancy { fill: #ff8a7a; font-family: var(--font-courier-prime), monospace; font-size: 14px; text-anchor: middle; animation: vacancy 5s steps(1) infinite; }
+@keyframes vacancy {
+  0%, 84%, 90%, 100% { opacity: 1; }
+  82%, 88% { opacity: 0.35; }
+}
+
+@media (max-width: 768px) {
+  .song-page__references-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strings__string--ringing .strings__line,
+  .neon__vacancy { animation: none; }
 }
 
 /* ─── PERSONNEL ─── */
@@ -830,7 +908,8 @@
 /* ─── SECTION BACKGROUND PHOTO ─── */
 .song-page__section-bg-wrap {
   position: relative;
-  overflow: hidden;
+  /* clip, not hidden, so the links inside can stick */
+  overflow: clip;
 }
 
 .song-page__section-bg-img {

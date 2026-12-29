@@ -1,18 +1,26 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, type KeyboardEvent, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import type { Song } from "@/lib/songs-data";
 import { SONGS } from "@/lib/songs-data";
 import type { SongContent } from "@/lib/song-content";
 import { SYMBOL_MAP } from "@/components/shared/SymbolSVG";
 import SpotifyPlayer from "./SpotifyPlayer";
+import ReferencePlate from "./ReferencePlate";
 
 interface Props {
   song: Song;
   content: SongContent;
   /** The person behind the song, rendered on the server */
-  encounter?: { navLabel: string; node: ReactNode };
+  encounter?: {
+    navLabel: string;
+    name: string;
+    lead: string;
+    portrait: { src: string; width: number; height: number; alt: string };
+    node: ReactNode;
+  };
 }
 
 const JOURNEY_LABELS: Record<string, string> = {
@@ -56,7 +64,6 @@ function onActivate(e: KeyboardEvent, action: () => void) {
 
 export default function SongPageLayout({ song, content, encounter }: Props) {
   const [openAnnotation, setOpenAnnotation] = useState<string | null>(null);
-  const [openReference, setOpenReference] = useState<string | null>(null);
   const storyRefs = useRef<(HTMLDivElement | null)[]>([]);
   const bgPhoto = SONG_BG_PHOTOS[song.slug];
 
@@ -88,10 +95,6 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
 
   const toggleAnnotation = useCallback((id: string) => {
     setOpenAnnotation((prev) => (prev === id ? null : id));
-  }, []);
-
-  const toggleReference = useCallback((id: string) => {
-    setOpenReference((prev) => (prev === id ? null : id));
   }, []);
 
   return (
@@ -162,6 +165,12 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
             <span>{song.duration}</span>
             <span className="song-page__dot">·</span>
             <span>{song.personnel[0]?.instrument}</span>
+          </div>
+          <div className="song-page__hero-links">
+            <a href="#story" className="song-page__skip">The story ↓</a>
+            {encounter && (
+              <a href="#encounter" className="song-page__skip">Meet {encounter.name} ↓</a>
+            )}
           </div>
         </div>
       </header>
@@ -235,7 +244,7 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
                       {hasAnnotation && (
                         <div className={`song-page__annotation ${isOpen ? "song-page__annotation--open" : ""}`}>
                           <div className="song-page__annotation-text">
-                            {line.annotation}
+                            <p>{line.annotation}</p>
                           </div>
                         </div>
                       )}
@@ -247,6 +256,8 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
               })()}
             </div>
           ))}
+          {/* On a phone the story comes after the lyrics, so the way there stays at hand */}
+          <a href="#story" className="song-page__skip song-page__skip--phone">Skip to the story ↓</a>
         </section>
 
         {/* Story Column */}
@@ -281,55 +292,37 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
               <p>{content.photoshootNote}</p>
             </div>
           )}
+
+          {/* The lyrics run on after the story ends: this keeps them company, and is the way past them */}
+          <a href={encounter ? "#encounter" : "#references"} className="song-page__onward">
+            {encounter && (
+              <Image
+                src={encounter.portrait.src}
+                width={encounter.portrait.width}
+                height={encounter.portrait.height}
+                alt={encounter.portrait.alt}
+                sizes="220px"
+                className={`song-page__onward-photo${encounter.portrait.width > encounter.portrait.height ? " song-page__onward-photo--wide" : ""}`}
+              />
+            )}
+            <span className="song-page__onward-text">
+              {encounter && <span className="song-page__onward-lead">{encounter.lead}</span>}
+              <span className="song-page__skip">{encounter ? `Meet ${encounter.name}` : "Skip the lyrics"} ↓</span>
+            </span>
+          </a>
         </section>
       </div>
 
       {encounter?.node}
 
-      {/* References / Expandable Cards */}
+      {/* References */}
       {content.references.length > 0 && (
         <section id="references" className="song-page__references">
           <h2 className="song-page__section-title">References</h2>
-          <p className="song-page__references-intro">
-            Click on any reference to expand its details.
-          </p>
           <div className="song-page__references-grid">
-            {content.references.map((ref) => {
-              const isOpen = openReference === ref.id;
-              return (
-                <div
-                  key={ref.id}
-                  className={`song-page__ref-card ${isOpen ? "song-page__ref-card--open" : ""}`}
-                  onClick={() => toggleReference(ref.id)}
-                  role="button"
-                  tabIndex={0}
-                  aria-expanded={isOpen}
-                  onKeyDown={(e) => onActivate(e, () => toggleReference(ref.id))}
-                >
-                  <div className="song-page__ref-header">
-                    <span className={`song-page__ref-category song-page__ref-category--${ref.category}`}>
-                      {ref.category}
-                    </span>
-                    <h3 className="song-page__ref-term">{ref.term}</h3>
-                    <p className="song-page__ref-summary">{ref.summary}</p>
-                    <span className="song-page__ref-toggle">
-                      {isOpen ? "−" : "+"}
-                    </span>
-                  </div>
-                  <div className={`song-page__ref-details ${isOpen ? "song-page__ref-details--open" : ""}`}>
-                    <div className="song-page__ref-details-inner">
-                      <p>{ref.details}</p>
-                      {(ref.location || ref.date) && (
-                        <div className="song-page__ref-meta">
-                          {ref.location && <span>📍 {ref.location}</span>}
-                          {ref.date && <span>📅 {ref.date}</span>}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            {content.references.map((ref) => (
+              <ReferencePlate key={ref.id} reference={ref} />
+            ))}
           </div>
         </section>
       )}

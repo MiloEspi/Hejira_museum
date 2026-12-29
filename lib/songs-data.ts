@@ -43,7 +43,7 @@ export const SONGS: Song[] = [
     symbolDescription:
       "A coyote sitting in a roadside diner, staring out the window",
     inspiredBy:
-      "Sam Shepard, playwright and actor, with whom Joni had a brief romance during Bob Dylan's Rolling Thunder Revue in late 1975. The lyrics reference 'on the road to Baljennie near my old home town' — Baljennie is a hamlet near Maidstone, Saskatchewan, where Joni grew up.",
+      "Sam Shepard, playwright and actor, with whom Joni had a brief romance during Bob Dylan's Rolling Thunder Revue in late 1975. The lyrics reference 'on the road to Baljennie near my old home town' — Baljennie was a hamlet in Saskatchewan, the province where Joni grew up.",
     highlightQuote:
       "No regrets, Coyote / we just come from such different sets of circumstance",
     personnel: [
@@ -111,7 +111,7 @@ export const SONGS: Song[] = [
     symbolDescription:
       "An old acoustic guitar leaning at an angle, with a red Beale Street neon sign in the background",
     inspiredBy:
-      'Walter "Furry" Lewis, Memphis bluesman born in 1893, whom Joni visited on Beale Street during the February 1976 tour. Furry had lost a leg in a train accident and lived in poverty in Memphis. Joni wrote the song reflecting on how original blues had been stripped and commodified.',
+      'Walter "Furry" Lewis, Memphis bluesman born in 1893, whom Joni visited at home during the February 1976 tour. Furry had lost a leg in a train accident and lived in poverty in Memphis. Joni wrote the song reflecting on how original blues had been stripped and commodified.',
     highlightQuote:
       "Old Furry sings the blues / propped up in his bed / with his dentures and his leg removed",
     personnel: [

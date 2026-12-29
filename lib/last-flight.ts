@@ -1,14 +1,11 @@
 /**
  * Earhart's 1937 flight, leg by leg, projected to SVG at build time.
- * Import only from server components: it pulls in d3-geo and the world map,
- * and the browser needs neither.
+ * Import only from server components: it pulls in d3-geo, which the browser doesn't need.
+ * The coastlines are drawn by scripts/build-flight-land.mjs with the same projection.
  *
  * Dates and distances: https://en.wikipedia.org/wiki/Amelia_Earhart (Second attempt)
  */
-import { geoMercator, geoPath } from "d3-geo";
-import { feature } from "topojson-client";
-import type { GeometryCollection, Topology } from "topojson-specification";
-import land110 from "world-atlas/land-110m.json";
+import { geoGraticule, geoMercator, geoPath } from "d3-geo";
 import type { EncounterPhoto } from "./encounters";
 
 export const MAP_WIDTH = 1000;
@@ -35,6 +32,7 @@ export interface FlightStep extends Omit<Stop, "coords" | "nm"> {
   path: string | null;
   /** Heading of the plane on screen, in degrees */
   angle: number;
+  label?: "above" | "below" | "left";
 }
 
 const COMMONS = "https://commons.wikimedia.org/wiki/File:";
@@ -106,9 +104,20 @@ export const RADIO_LOG: { time: string; text: string }[] = [
 const NM_TO_MILES = 1.15078;
 
 export interface LastFlightData {
-  land: string;
   steps: FlightStep[];
+  /** Meridians and parallels, every 15 degrees */
+  grid: string;
+  equatorY: number;
+  dateLine: string;
+  dateLineX: number;
 }
+
+/** Cities named on the map from the start, and which side their name goes */
+const LABELS: Record<string, FlightStep["label"]> = {
+  Oakland: "above", Miami: "above", Natal: "below", Dakar: "left", Khartoum: "above",
+  Karachi: "above", Calcutta: "above", Singapore: "left", Darwin: "below", Lae: "above",
+  "Howland Island": "below",
+};
 
 export function buildLastFlight(): LastFlightData {
   // Centred on Africa so the route never crosses the edge of the map
@@ -120,9 +129,6 @@ export function buildLastFlight(): LastFlightData {
     .clipExtent([[-40, -40], [MAP_WIDTH + 40, MAP_HEIGHT + 40]]);
   const toPath = geoPath(projection).digits(1);
 
-  const topology = land110 as unknown as Topology<{ land: GeometryCollection }>;
-  const land = toPath(feature(topology, topology.objects.land)) ?? "";
-
   let nmSoFar = 0;
   const steps = STOPS.map(({ coords, nm, ...stop }, i): FlightStep => {
     nmSoFar += nm;
@@ -131,6 +137,7 @@ export function buildLastFlight(): LastFlightData {
     const [px, py] = projection(from ?? coords)!;
     return {
       ...stop,
+      label: LABELS[stop.city],
       miles: Math.round(nmSoFar * NM_TO_MILES),
       x: Math.round(x * 10) / 10,
       y: Math.round(y * 10) / 10,
@@ -139,5 +146,14 @@ export function buildLastFlight(): LastFlightData {
     };
   });
 
-  return { land, steps };
+  const line = (from: [number, number], to: [number, number]) =>
+    toPath({ type: "LineString", coordinates: [from, to] }) ?? "";
+
+  return {
+    steps,
+    grid: toPath(geoGraticule().step([15, 15])()) ?? "",
+    equatorY: Math.round(projection([0, 0])![1]),
+    dateLine: line([180, -45], [180, 60]),
+    dateLineX: Math.round(projection([180, 0])![0]),
+  };
 }

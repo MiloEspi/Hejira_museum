@@ -188,9 +188,12 @@
 }
 
 .flight__map {
-  max-width: 1300px;
-  margin: 24px auto;
+  position: relative;
+  max-width: 1720px;
+  margin: 28px auto;
   overflow: hidden;
+  background: #1c2b35;
+  border-block: 1px solid rgba(233, 223, 201, 0.16);
 }
 .flight__map svg {
   display: block;
@@ -198,48 +201,128 @@
   height: auto;
 }
 
+/* Zoomed in, the camera keeps the plane in the middle but never leaves the map */
+.flight__map--follow .flight__camera {
+  --label: 6.2px;
+  transform: translate(var(--cx), var(--cy)) scale(2.2)
+    translate(calc(-1 * clamp(228px, var(--x), 772px)), calc(-1 * clamp(89px, var(--y), 301px)));
+}
+.flight__camera {
+  --label: 11.5px;
+  transition: transform 0.8s linear;
+}
+
+.flight__zoom {
+  position: absolute;
+  right: 20px;
+  top: 16px;
+}
+.flight .flight__zoom { background: #1c2b35; }
+
+.flight__grid {
+  fill: none;
+  stroke: #e9dfc9;
+  stroke-width: 0.4;
+  opacity: 0.13;
+}
+.flight__meridian {
+  fill: none;
+  stroke: #e9dfc9;
+  stroke-width: 0.6;
+  stroke-dasharray: 5 4;
+  opacity: 0.42;
+}
+.flight__line-name {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 8px;
+  fill: #c9bda4;
+}
+.flight__ocean {
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 16px;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  text-anchor: middle;
+  fill: #8ba9b5;
+}
+
 .flight__land {
-  fill: #33464f;
+  pointer-events: none;
   transition: opacity 4s ease;
 }
 .flight--lost .flight__land {
-  opacity: 0.45;
+  opacity: 0.4;
 }
 
-.flight__leg {
+.flight__leg path {
   fill: none;
-  stroke: #d9a45f;
-  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-dasharray: 1;
   animation: flight-draw 0.8s linear;
 }
-.flight__leg--lost {
-  stroke-dasharray: 0.012 0.018;
-  opacity: 0.55;
+.flight__line { stroke: #f0b765; stroke-width: 1.7; }
+.flight__glow { stroke: #f0b765; stroke-width: 6; opacity: 0.2; }
+.flight__leg--lost .flight__line {
+  stroke-dasharray: 0.016 0.03;
+  opacity: 0.75;
   animation: none;
 }
+.flight__leg--lost .flight__glow { display: none; }
 @keyframes flight-draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
 
-.flight__stop {
-  fill: #5c717b;
+.flight__stop { cursor: pointer; }
+.flight__stop-target { fill: transparent; }
+.flight__dot { fill: #a9bcc0; }
+.flight__stop:hover .flight__dot { fill: #fff; }
+.flight__dot--flown { fill: #f0b765; }
+.flight__dot--howland {
+  fill: #1c2b35;
+  stroke: #f3ead6;
+  stroke-width: 1.4;
 }
-.flight__stop--flown {
-  fill: #d9a45f;
+
+.flight__label {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: var(--label);
+  fill: #e9dfc9;
+  /* An outline in the colour of the sea keeps names readable over lines */
+  stroke: #1c2b35;
+  stroke-width: 3px;
+  paint-order: stroke;
+  pointer-events: none;
 }
-.flight__stop--howland {
+.flight__label--here {
+  font-size: calc(var(--label) * 1.3);
+  font-weight: 700;
+  text-anchor: middle;
+  fill: #fff3d9;
+}
+
+/* The Itasca, sending into the dark */
+.flight__signal {
   fill: none;
-  stroke: #e9dfc9;
-  stroke-width: 1.2;
+  stroke: #f3ead6;
+  stroke-width: 0.8;
+  opacity: 0.3;
+  animation: flight-signal 3.6s ease-out infinite;
+}
+.flight__signal:nth-of-type(2n) { animation-delay: 1.2s; }
+@keyframes flight-signal {
+  0% { opacity: 0; }
+  40% { opacity: 0.55; }
+  100% { opacity: 0; }
 }
 
 .flight__plane {
-  fill: #f3ead6;
+  fill: #fff8e8;
+  pointer-events: none;
   transition: transform 0.8s linear, opacity 2.5s ease;
 }
+.flight__plane path { transform: scale(1.35); }
+.flight__map--follow .flight__plane path { transform: scale(0.85); }
 .flight--lost .flight__plane {
   opacity: 0;
 }
@@ -377,6 +460,203 @@
   list-style: none;
 }
 
+/* ─── BEALE STREET, THEN OVER NOW ─── */
+.ghosts {
+  background: #17150f;
+  color: #e9dfc9;
+  padding: clamp(40px, 6vw, 72px) 20px;
+}
+.ghosts > *,
+.tour > * {
+  max-width: 1060px;
+  margin-inline: auto;
+}
+.ghosts__heading,
+.tour__heading {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.ghosts__intro p,
+.tour__intro p {
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: clamp(20px, 1.7vw, 23px);
+  line-height: 1.45;
+  max-width: 36em;
+}
+.ghosts__stage {
+  position: relative;
+  margin-top: 28px;
+  overflow: hidden;
+}
+.ghosts__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ghosts__photo--then {
+  position: absolute;
+  inset: 0;
+}
+.ghosts__control {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+.ghosts__control input {
+  flex: 1 1 auto;
+  min-width: 80px;
+  height: 44px;
+  accent-color: #d9a45f;
+  cursor: pointer;
+}
+.ghosts__end {
+  min-height: 44px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 15px;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.ghosts__end:hover { color: #fff; text-decoration: underline; }
+.ghosts__credits {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #b8ab90;
+  margin-top: 16px;
+}
+.ghosts :is(button, input, a):focus-visible,
+.tour button:focus-visible {
+  outline: 2px solid #f3ead6;
+  outline-offset: 3px;
+}
+
+/* ─── A SONG WRITTEN ON TOUR ─── */
+.tour {
+  background: #4a2417;
+  color: #f3e6cf;
+  padding: clamp(40px, 6vw, 72px) 20px;
+}
+.tour__nights {
+  display: flex;
+  gap: 8px;
+  margin-top: 32px;
+  padding: 4px;
+  overflow-x: auto;
+}
+.tour__night {
+  flex: 1 0 132px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 64px;
+  padding: 12px 14px;
+  text-align: left;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 13px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid rgba(243, 230, 207, 0.35);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.tour__night:hover { background: rgba(243, 230, 207, 0.1); }
+.tour__night[aria-pressed="true"] {
+  color: #2b1d10;
+  background: #f3e6cf;
+}
+.tour__date {
+  font-family: var(--font-italiana), serif;
+  font-size: 25px;
+  line-height: 1;
+}
+/* Room for the longest text, so the verses don't jump */
+.tour__text {
+  font-family: var(--font-im-fell-english), serif;
+  font-size: clamp(19px, 1.7vw, 22px);
+  line-height: 1.6;
+  min-height: 6.4em;
+  padding-top: 26px;
+}
+.tour__verses {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 8px;
+  padding: 0;
+  list-style: none;
+}
+.tour__verse {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 268px;
+  padding: 26px 18px 20px;
+  border: 1px dashed rgba(243, 230, 207, 0.4);
+}
+.tour__verse--written {
+  color: #2b1d10;
+  background: #f7f0e0;
+  border-color: transparent;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+  transform: rotate(-0.8deg);
+}
+.tour__verse--written:nth-child(even) { transform: rotate(0.9deg); }
+.tour__blank {
+  margin: auto;
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 19px;
+  font-style: italic;
+  color: #dcc7a6;
+}
+.tour__new {
+  position: absolute;
+  top: -13px;
+  left: 14px;
+  padding: 3px 10px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 13px;
+  color: #2b1d10;
+  background: #f0b765;
+}
+.tour__verse-title {
+  font-family: var(--font-italiana), serif;
+  font-size: 26px;
+  line-height: 1.15;
+}
+.tour__gist {
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 19px;
+  line-height: 1.35;
+  margin-top: 8px;
+}
+.tour__scrawl {
+  display: grid;
+  gap: 13px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.tour__scrawl i {
+  height: 1.5px;
+  background: #2b1d10;
+  opacity: 0.42;
+}
+
+@media (max-width: 860px) {
+  .tour__verses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .tour__verse { min-height: 220px; padding: 24px 14px 16px; }
+  .tour__verse-title { font-size: 23px; }
+  .ghosts__control { flex-wrap: wrap; justify-content: space-between; }
+  .ghosts__control input { order: -1; flex-basis: 100%; }
+}
+
 /* ─── MOBILE ─── */
 @media (max-width: 768px) {
   .encounter__chapter,
@@ -393,17 +673,19 @@
     margin-left: 0;
   }
 
-  /* The world is too wide for a phone: zoom in and follow the plane */
+  /* The world is too wide for a phone: always zoom in and follow the plane */
+  .flight__zoom { display: none; }
   .flight__map svg {
-    height: 260px;
+    height: 300px;
     overflow: visible;
   }
-  .flight__camera {
-    transform: translate(var(--cx), var(--cy)) scale(2.6) translate(var(--x), var(--y));
-    transition: transform 0.8s linear;
+  .flight__camera,
+  .flight__map--follow .flight__camera {
+    --label: 13px;
+    transform: translate(var(--cx), var(--cy)) scale(2.6)
+      translate(calc(-1 * clamp(192px, var(--x), 808px)), calc(-1 * clamp(150px, var(--y), 240px)));
   }
-  .flight__leg { stroke-width: 1.1; }
-  .flight__plane path { transform: scale(0.8); }
+  .flight__plane path { transform: scale(1); }
   .flight__slider { order: 5; flex-basis: 100%; }
   .flight__radio li { grid-template-columns: 1fr; gap: 0; }
 }
@@ -415,7 +697,8 @@
   .flight__camera {
     transition: none;
   }
-  .flight__leg,
+  .flight__leg path,
+  .flight__signal,
   .flight__radio li {
     animation: none;
   }

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SongPageLayout from "@/components/song/SongPageLayout";
 import Encounter from "@/components/encounter/Encounter";
+import GhostStreet from "@/components/encounter/GhostStreet";
 import LastFlight from "@/components/encounter/LastFlight";
+import WrittenOnTour from "@/components/encounter/WrittenOnTour";
 import { SONGS, getSongBySlug } from "@/lib/songs-data";
 import { getSongContent } from "@/lib/song-content";
 import { ENCOUNTERS } from "@/lib/encounters";
@@ -39,11 +41,16 @@ export default async function SongPage({ params }: Props) {
   const person = ENCOUNTERS[slug];
   const encounter = person && {
     navLabel: person.navLabel,
+    name: person.name,
+    lead: person.lead,
+    portrait: person.portrait,
     node: (
       <Encounter data={person}>
         {slug === "amelia" && (
           <LastFlight {...buildLastFlight()} radioLog={RADIO_LOG} width={MAP_WIDTH} height={MAP_HEIGHT} />
         )}
+        {slug === "furry" && <GhostStreet />}
+        {slug === "coyote" && <WrittenOnTour />}
       </Encounter>
     ),
   };

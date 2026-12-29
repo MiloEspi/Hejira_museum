@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Image from "next/image";
 import type { EncounterData, EncounterPhoto } from "@/lib/encounters";
 import "@/styles/encounter.css";
@@ -16,12 +16,14 @@ export function PhotoCredit({ photo }: { photo: EncounterPhoto }) {
 
 interface Props {
   data: EncounterData;
-  /** Anything that belongs between the last chapter and the closing text */
+  /** The interactive piece of the story, placed after data.interludeAfter */
   children?: ReactNode;
 }
 
 /** A person on the song, told in full: chapters with photographs, like a scrapbook. */
 export default function Encounter({ data, children }: Props) {
+  const interludeAfter = data.interludeAfter ?? data.chapters.at(-1)?.id;
+
   return (
     <section id="encounter" className="encounter" aria-labelledby="encounter-name">
       <header className="encounter__header">
@@ -33,7 +35,8 @@ export default function Encounter({ data, children }: Props) {
       </header>
 
       {data.chapters.map((chapter) => (
-        <article key={chapter.id} className="encounter__chapter">
+        <Fragment key={chapter.id}>
+        <article className="encounter__chapter">
           <div className="encounter__photos">
             {chapter.photos.map((photo) => (
               <figure key={photo.src} className="encounter__figure">
@@ -57,9 +60,9 @@ export default function Encounter({ data, children }: Props) {
             ))}
           </div>
         </article>
+        {chapter.id === interludeAfter && children}
+        </Fragment>
       ))}
-
-      {children}
 
       <div className="encounter__closing">
         <h3 className="encounter__title">{data.closing.title}</h3>
