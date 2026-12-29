@@ -141,7 +141,7 @@ export const SONGS: Song[] = [
     slug: "strange-boy",
     title: "A Strange Boy",
     trackNumber: 4,
-    duration: "4:15",
+    duration: "4:19",
     journey: "solo",
     city: "Damariscotta, ME",
     coords: [-69.519, 44.033],
@@ -174,7 +174,7 @@ export const SONGS: Song[] = [
     slug: "hejira",
     title: "Hejira",
     trackNumber: 5,
-    duration: "6:35",
+    duration: "6:42",
     // Already in the set as "Traveling" at Duke University on Feb 7, 1976 (Archives, Vol. 4)
     journey: "guerin",
     city: "Lake Mendota, Madison, WI",
@@ -248,14 +248,14 @@ export const SONGS: Song[] = [
     slug: "black-crow",
     title: "Black Crow",
     trackNumber: 7,
-    duration: "4:20",
+    duration: "4:22",
     journey: "solo",
     city: "Sunshine Coast, BC",
     coords: [-123.833, 49.5],
     symbolDescription:
       "A crow in flight with wings fully extended, golden eye",
     inspiredBy:
-      "Black Crow addresses the logistical nightmare of leaving Joni's remote second home on the Sunshine Coast of British Columbia. The song details a chaotic sequence of transport modes: 'I took a ferry to the highway / Then I drove to a seaside bar / I took a plane to a taxi / And a taxi to a train.' Looking out the window, sleep-deprived, Joni compares herself to the region's black crows diving for shiny objects — an allegory for her own hunger for fame and applause.",
+      "The difficulty of leaving Joni's second home, on the Sunshine Coast of British Columbia: a ferry, a highway, a plane that lands on water, a taxi and a train. She said the idea came from watching a crow dive for something shiny.",
     highlightQuote:
       "In search of love and music / my whole life has been / illumination, corruption / and diving, diving, diving, diving",
     personnel: [
@@ -264,7 +264,7 @@ export const SONGS: Song[] = [
       { name: "Jaco Pastorius", instrument: "fretless bass" },
     ],
     emotionalNote:
-      "No drums at all: the drive comes from Joni's guitar and Jaco's bass. Jaco removed his bass frets with a butter knife. Without Jaco this song would be folk; with Jaco it's something that in 1976 didn't yet have a name.",
+      "No drums at all: the drive comes from Joni's guitar and Jaco's bass. Without Jaco this song would be folk; with Jaco it's something that in 1976 didn't yet have a name.",
     photoshootConnection:
       "Joel Bernstein photographed Joni skating on Lake Mendota, Madison, Wisconsin, wearing a black cape that the wind inflated like a sail. The open cape is 'the attitude of a crow in flight'. That photo is the album gatefold.",
     threads: [
@@ -282,7 +282,7 @@ export const SONGS: Song[] = [
     slug: "blue-motel",
     title: "Blue Motel Room",
     trackNumber: 8,
-    duration: "5:03",
+    duration: "5:04",
     journey: "solo",
     city: "DeSoto Beach Motel, Savannah, GA",
     coords: [-80.85, 32.0],
@@ -316,14 +316,14 @@ export const SONGS: Song[] = [
     slug: "refuge",
     title: "Refuge of the Roads",
     trackNumber: 9,
-    duration: "6:37",
+    duration: "6:42",
     journey: "solo",
     city: "Boulder, CO",
     coords: [-105.27, 40.015],
     symbolDescription:
       'A photograph of Earth from space (Earthrise / Blue Marble style), or a lone phone booth on an empty road',
     inspiredBy:
-      "Joni visited Chögyam Trungpa, the Tibetan Buddhist teacher, in Boulder, Colorado for three days during her cross-country trip. The song narrates cosmic perspective: in a highway service station she saw a photograph of Earth taken from the moon, putting personal anguish in scale. It's the philosophical closing of the album.",
+      "Joni visited Chögyam Trungpa, the Tibetan Buddhist teacher, in Boulder, Colorado during her trip across the country in the spring of 1976. The song goes back over the whole journey and ends in a highway service station, in front of a photograph of the Earth from space.",
     highlightQuote:
       "In a highway service station / over the month of June / was a photograph of the Earth / taken coming back from the moon",
     personnel: [

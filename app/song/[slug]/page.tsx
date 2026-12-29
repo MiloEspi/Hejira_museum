@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SongPageLayout from "@/components/song/SongPageLayout";
 import Encounter from "@/components/encounter/Encounter";
+import CapeWings from "@/components/encounter/CapeWings";
+import FretlessNeck from "@/components/encounter/FretlessNeck";
 import GhostStreet from "@/components/encounter/GhostStreet";
 import LastFlight from "@/components/encounter/LastFlight";
+import Perspective from "@/components/encounter/Perspective";
+import TwoLives from "@/components/encounter/TwoLives";
+import WhereHePlays from "@/components/encounter/WhereHePlays";
 import WrittenOnTour from "@/components/encounter/WrittenOnTour";
 import { SONGS, getSongBySlug } from "@/lib/songs-data";
 import { getSongContent } from "@/lib/song-content";
@@ -51,6 +56,11 @@ export default async function SongPage({ params }: Props) {
         )}
         {slug === "furry" && <GhostStreet />}
         {slug === "coyote" && <WrittenOnTour />}
+        {slug === "hejira" && <FretlessNeck />}
+        {slug === "sharon" && <TwoLives />}
+        {slug === "black-crow" && <CapeWings />}
+        {slug === "blue-motel" && <WhereHePlays />}
+        {slug === "refuge" && <Perspective />}
       </Encounter>
     ),
   };

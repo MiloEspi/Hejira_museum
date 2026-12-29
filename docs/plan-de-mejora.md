@@ -104,7 +104,7 @@ Sí, se puede. Los 9 temas están en Apple Music con preview de 30 segundos, y e
 1. **Base (hecho el 29/12/2026, rama `mejora/base`).** Commitear lo pendiente. Corregir créditos, contradicciones y citas. Arreglar títulos por página, 404, contenido en el servidor, salto de la intro y errores de lint. Borrar el código muerto.
 2. **Amelia completa, como piloto (hecho y revisado el 29/12/2026).** Texto nuevo en inglés, `Encounter` de Amelia Earhart con fotos y mapa del último vuelo, reproductor y ambiente. La revisás y ajustamos el estilo antes de repetirlo.
 3. **Furry y Coyote (hecho el 29/12/2026, falta tu revisión).** Incluye los ajustes pedidos en Amelia: mapa, saltos a la historia, notas más grandes y referencias con imágenes. Prueban que el formato sirve para historias muy distintas.
-4. **Las otras 6 canciones**, con sus personas, más la interfaz y el mapa todo en inglés.
+4. **Las otras 6 canciones (hecho el 29/12/2026, falta tu revisión).** Historia, notas, referencias, canción y tiempos de la letra en cada una. Personas: Jaco Pastorius, Sharon Bell, John Guerin, Chögyam Trungpa y el cuervo, cada una con una pieza interactiva; "A Strange Boy" tiene un piano para tocar, porque el protagonista nunca fue identificado. El mapa y la interfaz ya no muestran español. Pendiente: `lib/capsule-data.ts` sigue en español, pero no lo usa ninguna página.
 5. **Mapa y celular.** Primer tramo del viaje, canciones accesibles con teclado y toque, y una lista de canciones como alternativa en pantallas chicas.
 6. **Epílogo.** El cierre del recorrido, con Earthrise y el regreso.
 7. **Publicación.** Letras, permisos, créditos, imagen para compartir y rendimiento.

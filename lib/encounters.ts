@@ -3,6 +3,8 @@
  * One entry per song slug, rendered by components/encounter/Encounter.tsx.
  */
 
+import { SOLO_ENCOUNTERS } from "./encounters-solo";
+
 export interface EncounterPhoto {
   src: string;
   width: number;
@@ -40,6 +42,7 @@ export interface EncounterData {
 const COMMONS = "https://commons.wikimedia.org/wiki/File:";
 
 export const ENCOUNTERS: Record<string, EncounterData> = {
+  ...SOLO_ENCOUNTERS,
   amelia: {
     navLabel: "The Pilot",
     name: "Amelia Earhart",

@@ -21,9 +21,14 @@ function stringBuffer(audio: AudioContext, frequency: number): AudioBuffer {
 }
 
 /** Call the first time from a click or a key press: browsers block sound before that. */
-export function pluck(frequency: number, delay = 0) {
+export function audioContext(): AudioContext {
   ctx ??= new AudioContext();
   void ctx.resume();
+  return ctx;
+}
+
+export function pluck(frequency: number, delay = 0) {
+  const ctx = audioContext();
   const at = ctx.currentTime + delay;
 
   const source = ctx.createBufferSource();

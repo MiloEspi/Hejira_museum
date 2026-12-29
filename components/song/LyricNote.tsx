@@ -23,7 +23,7 @@ export default function LyricNote({ note }: { note: Note }) {
   const large = photo ? (
     <Image src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} sizes="(max-width: 768px) 92vw, 640px" className="note__large" />
   ) : (
-    drawing && <ReferenceDrawing name={drawing} still={drawing !== "trails"} />
+    drawing && <ReferenceDrawing name={drawing} still={drawing !== "trails" && drawing !== "cellar-piano"} />
   );
 
   return (

@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { SOLO_DRAWINGS } from "./SoloDrawings";
 import PlayableStrings, { type PlayableString } from "./PlayableStrings";
 
 interface DrawingProps {
@@ -268,6 +269,7 @@ const DRAWINGS = {
   motel: Motel,
   harmonica: Harmonica,
   "white-lines": WhiteLines,
+  ...SOLO_DRAWINGS,
 };
 
 export type DrawingName = keyof typeof DRAWINGS;
