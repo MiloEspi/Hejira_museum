@@ -54,7 +54,6 @@ export const SONGS: Song[] = [
     ],
     emotionalNote:
       "First time Jaco Pastorius appeared on a Joni record; his fretless bass doesn't keep time — it swims underneath",
-    // TODO: verify exact Joni citation source
     threads: [
       {
         slug: "amelia",
@@ -118,6 +117,7 @@ export const SONGS: Song[] = [
     personnel: [
       { name: "Joni Mitchell", instrument: "guitar, vocals" },
       { name: "Max Bennett", instrument: "bass" },
+      { name: "John Guerin", instrument: "drums" },
       {
         name: "Neil Young",
         instrument: "harmonica",
@@ -129,11 +129,11 @@ export const SONGS: Song[] = [
     threads: [
       {
         slug: "blue-motel",
-        reason: "Both from the Guerin tour, both about places that hold ghosts",
+        reason: "Two worn-out rooms in the South, and the blues in both",
       },
       {
         slug: "hejira",
-        reason: "The road that led away from Guerin",
+        reason: "Two songs from the same winter tour, the last one with Guerin",
       },
     ],
   },
@@ -148,7 +148,7 @@ export const SONGS: Song[] = [
     symbolDescription:
       "A 1970s skateboard on sand, with a seagull above",
     inspiredBy:
-      "A romance with a younger man (a skater from the northeast coast, as the lyrics suggest). Joni examines the age difference and emotional asymmetry.",
+      "One of the two men Joni drove with from Los Angeles to New England in the spring of 1976: an airline steward in his thirties who still lived with his parents.",
     highlightQuote:
       "A strange boy is weaving / a course of grace and havoc / on a yellow skateboard / thru midday sidewalk traffic",
     personnel: [
@@ -175,13 +175,14 @@ export const SONGS: Song[] = [
     title: "Hejira",
     trackNumber: 5,
     duration: "6:35",
-    journey: "solo",
+    // Already in the set as "Traveling" at Duke University on Feb 7, 1976 (Archives, Vol. 4)
+    journey: "guerin",
     city: "Lake Mendota, Madison, WI",
     coords: [-89.416, 43.1],
     symbolDescription:
       'A detailed snowflake superimposed over a lace pattern ("snow gathers like bolts of lace")',
     inspiredBy:
-      'The title track. Joni driving alone through snowy routes reflects on the breakup with John Guerin. She described it as the hardest song to write — no chorus, each verse is a mini-essay.',
+      'The title track, about her reasons for running from John Guerin. She was already singing it on the February 1976 tour under the title "Traveling", weeks before the drive across the country. She recalled it as probably the hardest song on the album to write.',
     highlightQuote:
       "I'm porous with travel fever / but you know I'm so glad to be on my own / still somehow the slightest touch of a stranger / can set up trembling in my bones",
     personnel: [
@@ -261,10 +262,9 @@ export const SONGS: Song[] = [
       { name: "Joni Mitchell", instrument: "vocals, guitar" },
       { name: "Larry Carlton", instrument: "lead guitar" },
       { name: "Jaco Pastorius", instrument: "fretless bass" },
-      { name: "John Guerin", instrument: "drums" },
     ],
     emotionalNote:
-      "Jaco removed his bass frets with a butter knife. Without Jaco this song would be folk; with Jaco it's something that in 1976 didn't yet have a name.",
+      "No drums at all: the drive comes from Joni's guitar and Jaco's bass. Jaco removed his bass frets with a butter knife. Without Jaco this song would be folk; with Jaco it's something that in 1976 didn't yet have a name.",
     photoshootConnection:
       "Joel Bernstein photographed Joni skating on Lake Mendota, Madison, Wisconsin, wearing a black cape that the wind inflated like a sail. The open cape is 'the attitude of a crow in flight'. That photo is the album gatefold.",
     threads: [
@@ -287,14 +287,14 @@ export const SONGS: Song[] = [
     city: "DeSoto Beach Motel, Savannah, GA",
     coords: [-80.85, 32.0],
     symbolDescription:
-      "A blue neon motel sign with a palm tree beside it (Florida)",
+      "A blue neon motel sign with a palm tree beside it (Savannah, Georgia)",
     inspiredBy:
-      "The DeSoto Beach Motel in Savannah, Georgia — a modest, slightly run-down place sitting directly on the beach. Joni stayed there between tour cities during the Guerin tour. The most jazz-oriented song on the album, almost a torch song.",
+      "The DeSoto Beach Motel in Savannah, Georgia — a modest, slightly run-down place sitting directly on the beach. Joni wrote it there over a couple of nights while driving down the coast alone in the spring of 1976. The most jazz-oriented song on the album, almost a torch song.",
     highlightQuote:
       "I've got a blue motel room / with a blue bedspread / I've got the blues inside and outside my head",
     personnel: [
-      { name: "Joni Mitchell", instrument: "vocals, guitar" },
-      { name: "Larry Carlton", instrument: "lead guitar" },
+      { name: "Joni Mitchell", instrument: "vocals, electric guitar" },
+      { name: "Larry Carlton", instrument: "acoustic guitar" },
       { name: "Chuck Domanico", instrument: "double bass" },
       { name: "John Guerin", instrument: "drums" },
     ],
@@ -304,7 +304,7 @@ export const SONGS: Song[] = [
       {
         slug: "furry",
         reason:
-          "Both from the Guerin tour — Memphis blues meets Florida jazz",
+          "Two songs that borrow the blues — one in Memphis, one in Savannah",
       },
       {
         slug: "hejira",

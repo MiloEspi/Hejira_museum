@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { JourneySlug } from "@/lib/songs-data";
 import { JOURNEYS } from "@/lib/journey-data";
-import { SONGS, getSongsByJourney } from "@/lib/songs-data";
+import { getSongsByJourney } from "@/lib/songs-data";
 import { ROUTES } from "@/lib/routes-coords";
 
 interface Props {

@@ -161,7 +161,7 @@ export default function Cuaderno({ children }: { children: ReactNode }) {
           <Scribble
             className="top-[95px] right-[40px]"
             rotation={2}
-            text={`written mostly in the car\nbetween Maine and L.A.`}
+            text={`nine songs, written during\nand after three journeys`}
             align="right"
           />
 

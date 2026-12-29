@@ -16,38 +16,38 @@ export const JOURNEYS: Journey[] = [
   {
     slug: "thunder",
     name: "Rolling Thunder Revue",
-    dateRange: "Oct–Dec 1975",
+    dateRange: "Nov–Dec 1975",
     colorToken: "var(--thunder)",
     glowToken: "var(--thunder-glow)",
     strokeDasharray: "2,3",
     fontFamily: "var(--font-italiana), serif",
     vibe: "Bohemian, electric, nocturnal",
     description:
-      "El carnaval itinerante de músicos de Bob Dylan recorrió el noreste en el otoño de 1975. Joni se unió a la gira por Nueva Inglaterra —desde Montreal hasta los pequeños pueblos de Maine— rodeada de poetas, pintores y viejos amigos. Las noches eran eléctricas y caóticas, los días borrosos. Sam Shepard estaba allí. También lo estaban las máscaras, la espontaneidad y las últimas brasas de los años sesenta.",
+      "Bob Dylan's travelling carnival was already on the road when Joni joined it in November 1975, in New Haven. She stayed to the end: through New England and Maine, up to Quebec, Toronto and Montreal, and down to the benefit at Madison Square Garden. Sam Shepard was along to write. There was a great deal of cocaine, and there was the affair that became \"Coyote\".",
   },
   {
     slug: "guerin",
     name: "Tour with Guerin",
-    dateRange: "Feb 1976",
+    dateRange: "Jan–Feb 1976",
     colorToken: "var(--guerin)",
     glowToken: "var(--guerin-glow)",
     strokeDasharray: "6,5",
     fontFamily: "var(--font-cormorant-garamond), serif",
     vibe: "Breakup, grey cities, farewell",
     description:
-      "Una gira por el sur de los Estados Unidos con el baterista John Guerin —su amante y colaborador— que poco a poco se desmoronó. La ruta serpenteaba desde Los Ángeles a través de ciudades desérticas hasta el sur profundo. Para cuando llegaron a Nashville, la gira fue cancelada. Joni siguió adelante sola. Las canciones escritas en este tramo cargan el peso particular de un final que también era un comienzo.",
+      "Six weeks of concerts with the L.A. Express, and with their drummer, John Guerin, as the two of them came apart. The tour opened in Minneapolis in January 1976 and wound through Texas and the South. The day after playing Memphis, Joni went to find Furry Lewis off Beale Street. It ended in Madison, Wisconsin, on February 29, in the middle of an ice storm. She had called off the rest. She went out on frozen Lake Mendota in a black cape and let the wind push her.",
   },
   {
     slug: "solo",
     name: "Cross-country solo",
-    dateRange: "Mar 1976",
+    dateRange: "Spring 1976",
     colorToken: "var(--solo)",
     glowToken: "var(--solo-glow)",
     strokeDasharray: "none",
     fontFamily: "var(--font-courier-prime), monospace",
     vibe: "Luminous solitude, contemplation",
     description:
-      "Después de que la gira con Guerin se deshiciera, Joni condujo sola desde la costa de Maine hasta Los Ángeles, cruzando el ancho entero del país. Se detuvo en Staten Island para comprar una mandolina, visitó a Chögyam Trungpa en Boulder, condujo por el desierto de Arizona viendo las estelas de vapor de los aviones. La soledad no era vacío; era el punto de todo. Hejira es esta carretera.",
+      "She had only been home a few days when two friends proposed driving to New England. Joni left them in Maine and turned back alone, without a driver's licence: down the coast to Florida, around the Gulf of Mexico and across the southwest to California. She drove by daylight, stayed behind the truckers, and gave a false name when she needed one. On the way she spent three days with Chögyam Trungpa in Colorado.",
   },
 ];
 

@@ -49,6 +49,12 @@ Revisión del 29/12/2026. El último commit es del 29/05/2026.
 - Las letras completas de las 9 canciones están en el sitio y tienen copyright. Recomiendo mostrar solo los versos anotados y enlazar a jonimitchell.com para el resto.
 - Las fotos de Joni de Seeff y Bernstein también tienen dueño. Conviene acreditarlas siempre y pedir permiso o reemplazarlas si el sitio va a ser público.
 
+### Encontrado al hacer la base
+
+- Las rutas del mapa de las dos giras no coincidían con las fechas reales. La de Guerin pasaba por Las Vegas, Phoenix y Nashville; en realidad fue de Minneapolis a Madison, del 16/1 al 29/2 de 1976. Corregidas con la [cronología de jonimitchell.com](https://www.jonimitchell.com/chronology/byyear.cfm?year=1976).
+- Joni tocó en Memphis el 4/2/1976, lo que respalda el 5/2 como fecha del encuentro con Furry.
+- `lib/capsule-data.ts` no se usa, pero tiene textos propios sobre "Black Crow". Se conserva hasta reescribir esa canción.
+
 ## Propuesta
 
 ### 1. Personajes vivos
@@ -95,7 +101,7 @@ Sí, se puede. Los 9 temas están en Apple Music con preview de 30 segundos, y e
 
 ## Orden de trabajo
 
-1. **Base.** Commitear lo pendiente. Corregir créditos, contradicciones y citas. Arreglar títulos por página, 404, contenido en el servidor, salto de la intro y errores de lint. Borrar el código muerto.
+1. **Base (hecho el 29/12/2026, rama `mejora/base`).** Commitear lo pendiente. Corregir créditos, contradicciones y citas. Arreglar títulos por página, 404, contenido en el servidor, salto de la intro y errores de lint. Borrar el código muerto.
 2. **Amelia completa, como piloto.** Texto nuevo en inglés, `Encounter` de Amelia Earhart con fotos y mapa del último vuelo, reproductor y ambiente. La revisás y ajustamos el estilo antes de repetirlo.
 3. **Furry y Coyote.** Prueban que el formato sirve para historias muy distintas.
 4. **Las otras 6 canciones**, con sus personas, más la interfaz y el mapa todo en inglés.

@@ -71,7 +71,6 @@ const JOURNEY_STYLES: Record<string, {
   width: number;
   glow: string;
   opacity: number;
-  fadeEnd?: boolean;
 }> = {
   thunder: {
     color: "#6b1f2a",
@@ -86,7 +85,6 @@ const JOURNEY_STYLES: Record<string, {
     width: 2.2,
     glow: "rgba(31,58,74,0.3)",
     opacity: 0.75,
-    fadeEnd: true,
   },
   solo: {
     color: "#8a5a2b",
@@ -121,9 +119,9 @@ function catmullRomSpline(points: [number, number][], tension = 0.5): string {
 
 const JOURNEY_ZOOMS: Record<string, { coordinates: [number, number]; zoom: number }> = {
   // Offset to the east so the Northeast is positioned on the left, not under the panel
-  thunder: { coordinates: [-66, 41], zoom: 2.2 },
-  // Fits Los Angeles (-118) and Nashville (-86)
-  guerin: { coordinates: [-96, 35], zoom: 1.4 },
+  thunder: { coordinates: [-68, 43], zoom: 2.2 },
+  // Fits Austin (-98) to Boston (-71), shifted east to clear the side panel
+  guerin: { coordinates: [-79, 37.5], zoom: 1.5 },
   // Fits the entire country alongside the 400px side panel by slightly zooming out and shifting center
   solo: { coordinates: [-85, 39], zoom: 0.85 },
 };
@@ -220,13 +218,6 @@ export default function HejiraMap() {
             <stop offset="55%" stopColor="var(--paper)" stopOpacity="0.5" />
             <stop offset="100%" stopColor="var(--paper)" stopOpacity="0" />
           </radialGradient>
-          {/* Guerin fade gradient — fades out at the end (tour cancelled) */}
-          <linearGradient id="guerin-fade" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#1f3a4a" stopOpacity="0.9" />
-            <stop offset="70%" stopColor="#1f3a4a" stopOpacity="0.7" />
-            <stop offset="95%" stopColor="#1f3a4a" stopOpacity="0.15" />
-            <stop offset="100%" stopColor="#1f3a4a" stopOpacity="0" />
-          </linearGradient>
         </defs>
 
         <ZoomableGroup
@@ -466,7 +457,7 @@ export default function HejiraMap() {
               {/* Main route line */}
               <path
                 d={d}
-                stroke={journey === "guerin" ? "url(#guerin-fade)" : style.color}
+                stroke={style.color}
                 strokeWidth={isSelected ? 4.5 : isActive ? 3.5 : style.width}
                 strokeDasharray={style.dasharray}
                 strokeLinecap="round"

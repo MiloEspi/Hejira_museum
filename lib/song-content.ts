@@ -22,11 +22,18 @@ export interface Reference {
   location?: string;
 }
 
+export interface SourcedQuote {
+  text: string;
+  source: string;
+  url: string;
+}
+
 export interface SongContent {
   slug: string;
   heroGradient: [string, string, string];
   storyParagraphs: string[];
-  joniQuote?: string;
+  /** Only quotes with a source we have read. No source, no quote. */
+  joniQuote?: SourcedQuote;
   lyrics: LyricSection[];
   references: Reference[];
   photoshootNote?: string;
@@ -63,7 +70,6 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
       "La arquitectura lírica utiliza la figura del coyote como un símbolo multifacético para Shepard: una fuerza de la naturaleza esquiva, nómada, tramposa y depredadora. La canción enmarca la incompatibilidad final de los amantes contrastando sus anclajes geográficos y psicológicos: el aislamiento rural y agrario de la crianza canadiense de Mitchell choca violentamente con el nomadismo intelectual y los retiros marítimos de Shepard en la costa este.",
       "Musicológicamente, la pista es impulsada por una afinación de guitarra abierta altamente idiosincrásica (CGDFCE), que facilita un patrón rítmico percusivo, operando en un diálogo asombroso con las líneas de bajo sin trastes voladoras y armónicamente ricas de Jaco Pastorius. Las letras subvierten magistralmente las expectativas del oyente, pivotando rápidamente entre intimidad física y alienación emocional."
     ],
-    joniQuote: "He's a coyote. He picks up the scent of something and he follows it. That's what attracted me — that animal quality. But you can't domesticate a coyote.",
     lyrics: buildLyrics("coyote", {
       "0-0": "El apodo de Sam Shepard. Joni lo compara con un coyote: astuto, esquivo, imposible de domesticar. 'Sin arrepentimientos' establece el tono del álbum entero.",
       "2-3": "Las líneas blancas de la autopista como prisión — la carretera que libera también atrapa, una metáfora constante.",
@@ -113,7 +119,6 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
       "Este estímulo desencadena un diálogo interior profundo, elevando a la aviadora al estatus de santa patrona de los viajeros solitarios. La canción opera como una meditación sobre el costo de la ambición incesante y el miedo al compromiso interpersonal. El vuelo en \"altitudes heladas\" funciona como una metáfora vital del aislamiento emocional necesario para preservar la libertad artística.",
       "Musicalmente, \"Amelia\" está caracterizada por una estructura armónica desamarrada; se construye alrededor de un bucle de 23 compases que fluctúa constantemente entre Fa mayor y Sol mayor sin alcanzar nunca una resolución genuina o catártica. Esta ambigüedad armónica refleja perfectamente la temática de un viaje continuo sin llegada definitiva."
     ],
-    joniQuote: "I was driving through the desert and I saw six jet planes leaving six long white vapor trails across the sky. And I thought of the six strings of my guitar. And I thought of Amelia Earhart.",
     lyrics: buildLyrics("amelia", {
       "0-0": { text: "El desierto de Mojave o Arizona, donde la escala abrumadora y la monotonía sirven de espejo del agotamiento emocional. Las seis estelas equivalentes a seis cuerdas; interconexión entre la maquinaria del vuelo y la creación musical.", span: 3 },
       "4-1": "Amelia desapareció sobre el Océano Pacífico en 1937, 'tragada por el cielo'. Un espejo mitológico de las compulsiones nómadas.",
@@ -157,11 +162,10 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
     slug: "furry-sings-the-blues",
     heroGradient: ["#6B8FA3", "#8B7355", "#F5F0E8"],
     storyParagraphs: [
-      "Funcionando como una pieza de periodismo documental sonoro crudo, \"Furry Sings the Blues\" registra la decadencia física y cultural de Beale Street en Memphis. El 5 de febrero de 1976, aprovechando un hueco en la gira de The Hissing of Summer Lawns, Mitchell se desvió para visitar a la luminaria del blues, Walter E. 'Furry' Lewis.",
+      "Funcionando como una pieza de periodismo documental sonoro crudo, \"Furry Sings the Blues\" registra la decadencia física y cultural de Beale Street en Memphis. El 5 de febrero de 1976, aprovechando un hueco en la gira de The Hissing of Summer Lawns, Mitchell se desvió para visitar a la luminaria del blues, Walter E. 'Furry' Lewis. Había tocado en Memphis la noche anterior.",
       "La canción resultante es implacable en su detalle urbano, capturando un vecindario que se enfrenta a la demolición inminente, custodiado únicamente por la estatua de bronce inerte de W.C. Handy. La narrativa se centra en Furry, representado como una reliquia orgullosa pero postrada en la pobreza, reducido a tocar por whisky y cigarrillos.",
       "Históricamente, Lewis le expresó abiertamente que ella no le agradaba, y tras el lanzamiento, reclamó regalías—una coda amarga que prueba la realidad de la viñeta. La pesadez atmosférica está anclada por la rara colaboración de Neil Young en la armónica."
     ],
-    joniQuote: "I went to see old Furry in his room. He was propped up in his bed, his teeth and his leg removed. And he played and he sang, and it was authentic — but it was also heartbreaking to see what had become of the source.",
     lyrics: buildLyrics("furry-sings-the-blues", {
       "0-0": "Beale Street en Memphis, la cuna histórica del blues, enfrentándose a demoliciones y decadencia total en 1976.",
       "0-4": "La estatua de W.C. Handy, el 'Padre del Blues', testigo inerte de cómo la historia cede paso a centros comerciales.",
@@ -207,7 +211,7 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
     slug: "a-strange-boy",
     heroGradient: ["#6B8FA3", "#8B9A7A", "#F5F0E8"],
     storyParagraphs: [
-      "\"A Strange Boy\" relata un enredo romántico pasajero y psicológicamente complejo con un auxiliar de vuelo masculino. Este episodio se desarrolló durante la primera etapa del viaje en solitario hacia la costa este, tras abandonar Los Ángeles. El entorno es un estricto Bed & Breakfast en Maine.",
+      "\"A Strange Boy\" relata un enredo romántico pasajero y psicológicamente complejo con un auxiliar de vuelo masculino. Este episodio se desarrolló en la primavera de 1976, en el viaje en auto de Los Ángeles a Nueva Inglaterra que Joni hizo con dos amigos, antes de seguir sola. El entorno es un estricto Bed & Breakfast en Maine.",
       "El 'chico extraño' es examinado con una mezcla de afecto maternal y escrutinio clínico. Es descrito como un hombre en sus treintas que aún vive con sus padres, poseedor de una 'sabiduría loca' pero obstaculizado por una negativa adolescente a madurar.",
       "La estructura lírica expone un giro dialéctico brillante: primero se drogan con viajes, luego con alcohol, para concluir que el amor es el veneno y la medicina más fuerte de todos. Esta narrativa cristaliza la tensión de desafiar las reglas rígidas de una posada puritana mientras se entrega a una pasión condenada."
     ],
@@ -250,7 +254,11 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
       "Para Mitchell, el término representaba un concepto profundamente específico: 'escapar con honor', una noción que resonó en ella mientras navegaba por las secuelas de una vida doméstica y relacional fracturada con el baterista John Guerin.",
       "La génesis física de la canción y del álbum visual está íntimamente ligada a un período desolador en Madison, Wisconsin. Tras una severa tormenta de hielo, la artista se aventuró sobre el congelado Lago Mendota, permitiendo que los vientos cortantes la impulsaran sobre el vacío blanco 'con la actitud de un cuervo'."
     ],
-    joniQuote: "I found the word 'hejira' in the dictionary. It said: 'running away, with honor.' I thought, that's perfect. That's exactly what I'm doing.",
+    joniQuote: {
+      text: "The idea of departure with honour captured the feeling I was after very well.",
+      source: "Ottawa Citizen, 2006",
+      url: "https://jonimitchell.com/library/view.cfm?id=1459",
+    },
     lyrics: buildLyrics("hejira", {
       "0-2": "La deserción de las 'pequeñas guerras' domésticas. Elige la carretera como territorio de escape con honor.",
       "3-7": "Entre los fórceps del parto y la lápida de piedra — la inmensidad y superficialidad del arco de la vida humana resumida en una línea.",
@@ -300,7 +308,6 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
       "El detonante narrativo que enciende esta reflexión es una excursión a Staten Island para comprar una mandolina en la legendaria tienda Mandolin Brothers. A bordo del ferry de regreso, la espuma blanca de la estela del barco le evoca instantáneamente el encaje de un vestido de novia.",
       "Esta asociación visual dispara una meditación sobre los destinos invertidos de ambas mujeres. De niñas, Sharon soñaba con el estrellato vocal y Joni con la estabilidad doméstica; ahora, sus roles están cruzados. La canción sopesa la ilusión del romance contra la dura realidad de la fama, ensombrecida por el suicidio de una conocida."
     ],
-    joniQuote: "I went to Staten Island to buy myself a mandolin. And I saw the long white dress of love on a storefront mannequin. And I thought of Sharon.",
     lyrics: buildLyrics("song-for-sharon", {
       "0-0": "El viaje a Mandolin Brothers (629 Forest Ave) en Staten Island para comprar una mandolina.",
       "0-2": "El vestido de novia en el escaparate que desencadena todo el flujo de conciencia sobre el matrimonio vs. el arte.",
@@ -349,7 +356,6 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
       "En lugar de pintar su residencia costera como un santuario idílico, la canción enumera implacablemente el caos desorientador de los transbordos múltiples. El 'cuervo negro' funciona como una alegoría dura de la propia narradora: una criatura impulsada por el hambre, obligada a lanzarse en picada tras cualquier 'objeto brillante'.",
       "Esta imagen reconoce una sed inagotable de validación artística y fama, asumiendo que la búsqueda de la iluminación está indisolublemente unida a la corrupción del ego. Sonoramente es la pista más agresiva del disco, carente de batería, impulsada ferozmente por la guitarra rítmica de Joni y el bajo implacable de Jaco Pastorius."
     ],
-    joniQuote: "I was driving back to L.A., and I saw a black crow flying. And I thought: that's me. That's exactly me. Looking for something shiny on the ground, picking it up, flying off again.",
     lyrics: buildLyrics("black-crow", {
       "0-4": { text: "El cuervo que se lanza en picada tras objetos brillantes, metáfora cruda de la búsqueda del artista por aplausos y recompensas efímeras.", span: 2 },
       "1-0": { text: "La enumeración implacable y logística del caos y el agotamiento crónico de una vida en movimiento perpetuo lejos de la Sunshine Coast: transbordador a la autopista, avión a taxi y taxi a tren.", span: 4 },
@@ -385,13 +391,13 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
     slug: "blue-motel-room",
     heroGradient: ["#6B8FA3", "#7A9A8A", "#F5F0E8"],
     storyParagraphs: [
-      "Operando deliberadamente como la gran anomalía estilística del álbum, \"Blue Motel Room\" introduce una estética de jazz-blues polvorienta a un disco lúgubre. Se desarrolla durante una convalecencia en un viejo motel costero en Savannah, Georgia.",
+      "Operando deliberadamente como la gran anomalía estilística del álbum, \"Blue Motel Room\" introduce una estética de jazz-blues polvorienta a un disco lúgubre. Joni la escribió en un par de noches en un viejo motel costero de Savannah, Georgia, mientras bajaba sola por la costa.",
       "El omnipresente azul de la habitación se convierte en una metáfora tangible de la melancolía de la narradora. Sin embargo, respira con un tono pragmático y sarcástico. Dirigiéndose a una pareja intermitente en Los Ángeles (presumiblemente John Guerin), compara sus luchas de poder de pareja con el choque geopolítico de la Guerra Fría.",
       "Musicalmente se destaca por el contrabajo acústico de Chuck Domanico, que reemplaza al fretless de Pastorius, brindando una textura tradicional de club de posguerra que ancla las armonías irónicas de la oferta de tregua."
     ],
     lyrics: buildLyrics("blue-motel-room", {
       "0-0": { text: "El DeSoto Beach Motel en Savannah, Georgia. El color físico de la decoración refuerza la depresión emocional.", span: 2 },
-      "1-0": "Savannah, la geografía de cuarentena y limbo durante la gira.",
+      "1-0": "Savannah, una pausa en el viaje que hacía sola por la costa.",
       "6-0": { text: "Metáfora de la Guerra Fría: comparando el puntaje y los egos de la pareja con la tensión nuclear entre EE.UU. y la URSS.", span: 2 },
       "7-0": { text: "La Oferta de Tregua: un pacto condicionado de dejar el 'refugio de las carreteras' si él abandona las trampas en la ciudad.", span: 4 }
     }),
@@ -429,7 +435,6 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
       "Mitchell lo buscó para curar una adicción a la cocaína de la época del Rolling Thunder Revue. Las letras relatan el choque ideológico: mientras él abogaba por la disolución del ego, Mitchell reconocía que su arte dependía enteramente de diseccionar sus neurosis. Decidió volver a las carreteras.",
       "La canción concluye expandiéndose a una escala cósmica al observar, en los fríos baños de una estación de servicio, la famosa fotografía de la 'Tierra Elevándose'. Esta revelación final empequeñece la angustia personal contra el vacío del universo, ofreciendo la única paz verdadera."
     ],
-    joniQuote: "In a highway service station, I saw a photograph of the earth taken coming back from the moon. And I thought: if we could see ourselves from that distance, all our petty wars would end.",
     lyrics: buildLyrics("refuge-of-the-roads", {
       "0-0": { text: "Chögyam Trungpa, maestro budista que bebía, era mujeriego pero poseía una brillante 'cordura' clarificadora.", span: 3 },
       "2-4": { text: "El conflicto Iluminación vs. Neurosis Artística: la artista debe sobreanalizar todo, espantando a los que le rodean.", span: 4 },
