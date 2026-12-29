@@ -103,11 +103,7 @@ export default function Cuaderno({ children }: { children: ReactNode }) {
             }}
           />
 
-          {/* Burnt edges */}
-          <BurntEdge className="top-[-10px] left-[-10px] w-[200px] h-[120px]" />
-          <BurntEdge className="top-[-10px] right-[-10px] w-[180px] h-[100px]" />
-          <BurntEdge className="bottom-[-10px] left-[-10px] w-[220px] h-[140px]" />
-          <BurntEdge className="bottom-[-10px] right-[-10px] w-[200px] h-[130px]" />
+
 
           {/* Coffee stains */}
           <CoffeeStain className="top-[200px] right-[200px]" size={80} rotation={20} />
@@ -169,16 +165,26 @@ export default function Cuaderno({ children }: { children: ReactNode }) {
             align="right"
           />
 
-          {/* Decorative crow feather — bottom right of paper */}
-          <div className="absolute bottom-[60px] right-[50px] z-[2] pointer-events-none opacity-[0.2]">
-            <svg width="40" height="80" viewBox="0 0 40 80">
-              <g transform="translate(20, 40) rotate(15)">
-                <path d="M 0 -35 Q 1 0 0 35" stroke="#0a0a0a" strokeWidth="1" fill="none" />
-                <path d="M 0 -30 Q -8 -20 -10 -5 Q -8 10 0 25 Q 8 10 10 -5 Q 8 -20 0 -30 Z" fill="#0a0a0a" opacity="0.12" />
-                <path d="M 0 -25 Q -5 -15 -7 0" stroke="#0a0a0a" strokeWidth="0.3" fill="none" />
-                <path d="M 0 -20 Q -4 -10 -6 5" stroke="#0a0a0a" strokeWidth="0.3" fill="none" />
-                <path d="M 0 -25 Q 5 -15 7 0" stroke="#0a0a0a" strokeWidth="0.3" fill="none" />
-                <path d="M 0 -20 Q 4 -10 6 5" stroke="#0a0a0a" strokeWidth="0.3" fill="none" />
+          {/* Decorative crow feather (1800s writing quill) — bottom right of paper */}
+          <div className="absolute bottom-[40px] right-[40px] z-[2] pointer-events-none opacity-[0.7]">
+            <svg width="100" height="200" viewBox="0 0 60 120">
+              <g transform="translate(30, 60) rotate(-20)">
+                {/* Main feather shape (vane) */}
+                <path d="M 0 -50 C -20 -30, -25 10, -2 30 C -1 35, 0 40, 0 40 C 0 40, 1 35, 2 30 C 25 10, 20 -30, 0 -50 Z" fill="#1a1a1a" opacity="0.85" />
+                {/* Feather splits/cuts for realistic worn look */}
+                <path d="M -2 10 L -18 -5 L -5 5 Z" fill="var(--paper)" opacity="0.6" />
+                <path d="M 2 0 L 16 -15 L 6 -5 Z" fill="var(--paper)" opacity="0.6" />
+                <path d="M -1 -20 L -15 -30 L -4 -22 Z" fill="var(--paper)" opacity="0.6" />
+                
+                {/* Shaft and Nib */}
+                <path d="M 0 -50 Q 2 0 0 45 L -1 52 L 1 52 Z" fill="#0a0a0a" />
+                {/* Nib split */}
+                <line x1="0" y1="45" x2="0" y2="52" stroke="var(--paper)" strokeWidth="0.5" />
+                
+                {/* Ink stains near the nib */}
+                <circle cx="-1" cy="54" r="1.5" fill="#1a1208" opacity="0.8" />
+                <circle cx="2" cy="56" r="0.8" fill="#1a1208" opacity="0.6" />
+                <circle cx="-3" cy="50" r="0.5" fill="#1a1208" opacity="0.4" />
               </g>
             </svg>
           </div>
@@ -191,16 +197,6 @@ export default function Cuaderno({ children }: { children: ReactNode }) {
   );
 }
 
-function BurntEdge({ className }: { className: string }) {
-  return (
-    <div
-      className={`absolute pointer-events-none z-[5] ${className}`}
-      style={{
-        background: "radial-gradient(ellipse at center, transparent 40%, rgba(60, 35, 15, 0.4) 100%)",
-      }}
-    />
-  );
-}
 
 function CoffeeStain({ className, size, rotation }: { className: string; size: number; rotation: number }) {
   return (
@@ -232,10 +228,10 @@ function Scribble({
       className={`absolute pointer-events-none z-[3] ${className}`}
       style={{
         fontFamily: "var(--font-reenie-beanie), cursive",
-        color: "var(--ink-faded)",
-        fontSize: "14px",
+        color: "var(--ink)",
+        fontSize: "20px",
         fontStyle: "italic",
-        opacity: 0.65,
+        opacity: 0.85,
         lineHeight: 1.3,
         maxWidth: "200px",
         transform: `rotate(${rotation}deg)`,

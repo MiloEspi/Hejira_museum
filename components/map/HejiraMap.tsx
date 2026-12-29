@@ -185,7 +185,7 @@ export default function HejiraMap() {
   }, [projection]);
 
   return (
-    <div className="absolute inset-0">
+    <div className="absolute inset-0 z-[10]">
       <ComposableMap
         projection="geoAlbers"
         projectionConfig={{
@@ -531,7 +531,13 @@ export default function HejiraMap() {
         })}
 
         {/* Layer 5: Song markers */}
-        {SONGS.map((song) => (
+        {[...SONGS]
+          .sort((a, b) => {
+            if (hoveredSong === a.slug) return 1;
+            if (hoveredSong === b.slug) return -1;
+            return 0;
+          })
+          .map((song) => (
           <Marker key={song.slug} coordinates={song.coords}>
             <SongMarker
               song={song}
@@ -563,27 +569,27 @@ export default function HejiraMap() {
       )}
 
       {/* Compass rose */}
-      <div className="absolute bottom-[30px] right-[30px] z-[3] opacity-40 pointer-events-none">
-        <svg width="70" height="70" viewBox="-40 -40 80 80">
-          <circle cx="0" cy="0" r="26" stroke="#3d2818" strokeWidth="1" fill="var(--paper)" fillOpacity="0.85" />
-          <circle cx="0" cy="0" r="20" stroke="#3d2818" strokeWidth="0.4" fill="none" opacity="0.5" />
+      <div className="absolute bottom-[30px] right-[30px] z-[3] opacity-80 pointer-events-none">
+        <svg width="100" height="100" viewBox="-40 -40 80 80">
+          <circle cx="0" cy="0" r="26" stroke="#3d2818" strokeWidth="1.5" fill="var(--paper)" fillOpacity="0.95" />
+          <circle cx="0" cy="0" r="20" stroke="#3d2818" strokeWidth="0.8" fill="none" opacity="0.8" />
           <path d="M 0 -22 L 5 0 L 0 22 L -5 0 Z" fill="#6e5235" />
           <path d="M 0 -22 L 5 0 L 0 0 Z" fill="#2b1d10" />
-          <text x="0" y="-32" textAnchor="middle" fontFamily="var(--font-italiana), serif" fontSize="14" fill="#2b1d10">N</text>
-          <text x="0" y="40" textAnchor="middle" fontFamily="var(--font-italiana), serif" fontSize="11" fill="#2b1d10" opacity="0.6">S</text>
-          <text x="-32" y="3" textAnchor="middle" fontFamily="var(--font-italiana), serif" fontSize="11" fill="#2b1d10" opacity="0.6">W</text>
-          <text x="32" y="3" textAnchor="middle" fontFamily="var(--font-italiana), serif" fontSize="11" fill="#2b1d10" opacity="0.6">E</text>
+          <text x="0" y="-31" textAnchor="middle" fontFamily="var(--font-italiana), serif" fontSize="16" fill="#1a1208" fontWeight="bold">N</text>
+          <text x="0" y="41" textAnchor="middle" fontFamily="var(--font-italiana), serif" fontSize="13" fill="#1a1208" fontWeight="bold" opacity="0.9">S</text>
+          <text x="-32" y="4" textAnchor="middle" fontFamily="var(--font-italiana), serif" fontSize="14" fill="#1a1208" fontWeight="bold" opacity="0.9">W</text>
+          <text x="32" y="4" textAnchor="middle" fontFamily="var(--font-italiana), serif" fontSize="14" fill="#1a1208" fontWeight="bold" opacity="0.9">E</text>
         </svg>
       </div>
 
       {/* Scale bar */}
-      <div className="absolute bottom-[30px] left-[40px] z-[3] opacity-[0.55] pointer-events-none">
-        <svg width="120" height="30" viewBox="0 0 120 30">
-          <line x1="0" y1="15" x2="100" y2="15" stroke="#3d2818" strokeWidth="1.2" />
-          <line x1="0" y1="10" x2="0" y2="20" stroke="#3d2818" strokeWidth="1.2" />
-          <line x1="50" y1="12" x2="50" y2="18" stroke="#3d2818" strokeWidth="0.8" />
-          <line x1="100" y1="10" x2="100" y2="20" stroke="#3d2818" strokeWidth="1.2" />
-          <text x="50" y="8" textAnchor="middle" fontFamily="var(--font-courier-prime), monospace" fontSize="9" fill="#3d2818">
+      <div className="absolute bottom-[30px] left-[40px] z-[3] opacity-[0.85] pointer-events-none">
+        <svg width="150" height="40" viewBox="0 0 120 30">
+          <line x1="0" y1="15" x2="100" y2="15" stroke="#3d2818" strokeWidth="1.8" />
+          <line x1="0" y1="10" x2="0" y2="20" stroke="#3d2818" strokeWidth="1.8" />
+          <line x1="50" y1="12" x2="50" y2="18" stroke="#3d2818" strokeWidth="1.2" />
+          <line x1="100" y1="10" x2="100" y2="20" stroke="#3d2818" strokeWidth="1.8" />
+          <text x="50" y="8" textAnchor="middle" fontFamily="var(--font-courier-prime), monospace" fontSize="11" fill="#3d2818" fontWeight="bold">
             1,000 miles
           </text>
         </svg>

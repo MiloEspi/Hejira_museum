@@ -38,7 +38,7 @@ const COLOR_MAP: Record<string, string> = {
 export default function MapLegend({ visible, selectedJourney, onSelectJourney }: MapLegendProps) {
   return (
     <div
-      className="absolute top-[80px] right-[36px] z-[7]"
+      className="absolute top-[115px] right-[36px] z-[7]"
       style={{
         background: "rgba(237, 225, 200, 0.88)",
         border: "1px solid rgba(46, 29, 16, 0.4)",
@@ -54,11 +54,12 @@ export default function MapLegend({ visible, selectedJourney, onSelectJourney }:
       <div
         style={{
           fontFamily: "var(--font-courier-prime), monospace",
-          fontSize: "9px",
-          letterSpacing: "0.3em",
-          color: "var(--ink-faded)",
+          fontSize: "12px",
+          fontWeight: "bold",
+          letterSpacing: "0.25em",
+          color: "var(--ink)",
           textTransform: "uppercase",
-          marginBottom: "10px",
+          marginBottom: "14px",
         }}
       >
         the three journeys
@@ -90,7 +91,7 @@ export default function MapLegend({ visible, selectedJourney, onSelectJourney }:
               <div
                 style={{
                   fontFamily: "var(--font-im-fell-english), serif",
-                  fontSize: "13px",
+                  fontSize: "16px",
                   color: isSelected ? color : "var(--ink)",
                   fontStyle: "italic",
                   transition: "color 0.25s",
@@ -101,9 +102,10 @@ export default function MapLegend({ visible, selectedJourney, onSelectJourney }:
               <div
                 style={{
                   fontFamily: "var(--font-courier-prime), monospace",
-                  fontSize: "9px",
+                  fontSize: "11px",
                   color: "var(--ink-faded)",
                   letterSpacing: "0.15em",
+                  marginTop: "2px",
                 }}
               >
                 {j.dateRange.toUpperCase()}
@@ -114,7 +116,7 @@ export default function MapLegend({ visible, selectedJourney, onSelectJourney }:
                 style={{
                   marginLeft: "auto",
                   fontFamily: "var(--font-courier-prime), monospace",
-                  fontSize: "9px",
+                  fontSize: "14px",
                   color: color,
                   letterSpacing: "0.1em",
                 }}
@@ -129,11 +131,11 @@ export default function MapLegend({ visible, selectedJourney, onSelectJourney }:
       <div
         style={{
           fontFamily: "var(--font-courier-prime), monospace",
-          fontSize: "8px",
+          fontSize: "11px",
           color: "var(--ink-faded)",
-          marginTop: "10px",
-          letterSpacing: "0.08em",
-          opacity: 0.7,
+          marginTop: "16px",
+          letterSpacing: "0.1em",
+          opacity: 0.8,
         }}
       >
         click journey to explore

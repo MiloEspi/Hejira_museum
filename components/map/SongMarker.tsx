@@ -51,6 +51,10 @@ export default function SongMarker({
     );
   }
 
+  // Shift popup downwards for markers near the top edge
+  const isTopMarker = song.slug === "coyote" || song.slug === "black-crow";
+  const popupY = isTopMarker ? -20 : -75;
+
   return (
     <motion.g
       style={{ cursor: "pointer", pointerEvents: "auto" }}
@@ -97,7 +101,7 @@ export default function SongMarker({
       {/* Hover preview panel */}
       <foreignObject
         x="36"
-        y="-75"
+        y={popupY}
         width="220"
         height="180"
         style={{
