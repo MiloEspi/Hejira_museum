@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 interface Snowflake {
   id: number;
@@ -29,15 +29,12 @@ function generateSnowflakes(count: number): Snowflake[] {
   return flakes;
 }
 
+/** Random by design, so load it client-side only (see UmbralScene). */
 export default function SnowField() {
-  const [mounted, setMounted] = useState(false);
-  const snowflakes = useMemo(() => generateSnowflakes(50), []);
+  const [snowflakes] = useState(() => generateSnowflakes(50));
+  const reducedMotion = useReducedMotion();
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
+  if (reducedMotion) return null;
 
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden">

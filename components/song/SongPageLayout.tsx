@@ -2,10 +2,9 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type { Song } from "@/lib/songs-data";
 import { SONGS } from "@/lib/songs-data";
-import type { SongContent, Reference } from "@/lib/song-content";
+import type { SongContent } from "@/lib/song-content";
 import { SYMBOL_MAP } from "@/components/shared/SymbolSVG";
 
 interface Props {
@@ -35,10 +34,17 @@ const SONG_BG_PHOTOS: Record<string, { file: string; pos: string }> = {
   "refuge":      { file: "Very edited photo, hand man, black crow.webp", pos: "center" },
 };
 
-/* Gallery removed — photos now serve as subtle section backgrounds */
+/* Only photos with enough resolution to be shown at gallery size */
+const GALLERY_PHOTOS: { file: string; pos: string; alt: string }[] = [
+  { file: "Joni black crow skiing no look.jpg", pos: "10% center", alt: "Joni Mitchell skating across a frozen lake, her black cape spread like wings" },
+  { file: "Joni smiling pretty, session with sky on her lap.jpg", pos: "center", alt: "Joni Mitchell smiling in a black beret, a pair of black ice skates hanging in front of her" },
+  { file: "Hejira_good_definition_albumart.jpg", pos: "15% center", alt: "Cover of Hejira: Joni Mitchell with a highway running through her" },
+  { file: "Joni unedited album art.jpg", pos: "40% center", alt: "Joni Mitchell in a black beret and fur cape, holding a cigarette" },
+  { file: "Joni french model, black crow sitting down.webp", pos: "center 30%", alt: "Joni Mitchell crouching in a studio, wrapped in a black fur cape and feathered cap" },
+  { file: "Very edited photo, hand man, black crow.webp", pos: "center", alt: "Joni Mitchell in a feathered cap with her arms spread, eyes closed, behind a man's raised hand" },
+];
 
 export default function SongPageLayout({ song, content }: Props) {
-  const router = useRouter();
   const [openAnnotation, setOpenAnnotation] = useState<string | null>(null);
   const [openReference, setOpenReference] = useState<string | null>(null);
   const storyRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -46,6 +52,8 @@ export default function SongPageLayout({ song, content }: Props) {
 
   const songIndex = SONGS.findIndex((s) => s.slug === song.slug);
   const prevSong = songIndex > 0 ? SONGS[songIndex - 1] : null;
+  // Three photos per song, rotating through the set
+  const gallery = [0, 1, 2].map((i) => GALLERY_PHOTOS[(songIndex + i * 2) % GALLERY_PHOTOS.length]);
   const nextSong = songIndex < SONGS.length - 1 ? SONGS[songIndex + 1] : null;
 
   const SymbolIcon = SYMBOL_MAP[song.slug];
@@ -76,30 +84,12 @@ export default function SongPageLayout({ song, content }: Props) {
     setOpenReference((prev) => (prev === id ? null : id));
   }, []);
 
-  const findReferenceInText = (text: string, references: Reference[]) => {
-    const parts: { text: string; ref?: Reference }[] = [];
-    let remaining = text;
-
-    for (const ref of references) {
-      const idx = remaining.indexOf(ref.term);
-      if (idx !== -1) {
-        if (idx > 0) parts.push({ text: remaining.slice(0, idx) });
-        parts.push({ text: ref.term, ref });
-        remaining = remaining.slice(idx + ref.term.length);
-      }
-    }
-    if (remaining) parts.push({ text: remaining });
-
-    if (parts.length === 0) return [{ text }];
-    return parts;
-  };
-
   return (
     <div className="song-page" data-journey={song.journey}>
       {/* Navigation */}
       <nav className="song-page__nav">
         <Link href="/the-map" className="song-page__back">
-          ← Mapa
+          ← Map
         </Link>
         <div className="song-page__nav-center">
           <a href="#lyrics" className="song-page__jump-link">The Song</a>
@@ -167,9 +157,14 @@ export default function SongPageLayout({ song, content }: Props) {
       {content.joniQuote && (
         <section className="song-page__quote-section">
           <blockquote className="song-page__quote">
-            &ldquo;{content.joniQuote}&rdquo;
+            &ldquo;{content.joniQuote.text}&rdquo;
           </blockquote>
-          <cite className="song-page__quote-cite">— Joni Mitchell</cite>
+          <cite className="song-page__quote-cite">
+            — Joni Mitchell,{" "}
+            <a href={content.joniQuote.url} target="_blank" rel="noreferrer">
+              {content.joniQuote.source}
+            </a>
+          </cite>
         </section>
       )}
 
@@ -361,13 +356,10 @@ export default function SongPageLayout({ song, content }: Props) {
       <section id="gallery" className="song-page__gallery">
         <h2 className="song-page__section-title">Gallery</h2>
         <div className="song-page__gallery-grid">
-          {Object.values(SONG_BG_PHOTOS)
-            .sort(() => 0.5 - Math.random()) // Shuffle to show different photos
-            .slice(0, 3)
-            .map((photo, idx) => (
-            <div key={idx} className="song-page__gallery-item">
+          {gallery.map((photo) => (
+            <div key={photo.file} className="song-page__gallery-item">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p(photo.file)} alt="" style={{width: "100%", height: "100%", objectFit: "cover", objectPosition: photo.pos}} />
+              <img src={p(photo.file)} alt={photo.alt} loading="lazy" style={{width: "100%", height: "100%", objectFit: "cover", objectPosition: photo.pos}} />
             </div>
           ))}
         </div>

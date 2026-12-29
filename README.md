@@ -15,10 +15,9 @@ Open [http://localhost:3000](http://localhost:3000).
 
 - **Framework:** Next.js 14+ (App Router) + TypeScript (strict)
 - **Styling:** Tailwind CSS + CSS custom properties (design tokens)
-- **Animation:** Framer Motion (components) + GSAP/ScrollTrigger (scroll-driven)
+- **Animation:** Framer Motion
 - **Smooth scroll:** Lenis
 - **Maps:** react-simple-maps + d3-geo (AlbersUsa projection)
-- **Audio:** Howler.js + Web Audio API
 - **Fonts:** Italiana, IM Fell English, Cormorant Garamond, Courier Prime, Reenie Beanie, Homemade Apple (via next/font)
 
 ## Project Structure
@@ -33,9 +32,8 @@ app/                    Route pages (4 acts)
 components/
   umbral/               Cinematic entry scene
   map/                  Map, routes, markers, legend
-  capsule/              Song capsule layout and sections
-  epilogue/             Closing scene
-  shared/               Paper texture, cursors, SVG symbols
+  song/                 Song page layout
+  shared/               Smooth scroll, SVG symbols
 
 lib/
   songs-data.ts         9 songs with full metadata

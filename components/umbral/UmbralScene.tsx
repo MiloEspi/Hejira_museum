@@ -2,16 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useAnimate, AnimatePresence, MotionConfig } from "framer-motion";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import JoniSilhouette from "./JoniSilhouette";
-import SnowField from "./SnowField";
+
+const SnowField = dynamic(() => import("./SnowField"), { ssr: false });
 
 export default function UmbralScene() {
   const router = useRouter();
   const [scope, animate] = useAnimate();
   const [phase, setPhase] = useState(0);
-  const [isExiting, setIsExiting] = useState(false);
   const hasStarted = useRef(false);
+  const hasExited = useRef(false);
 
   const startSequence = useCallback(async () => {
     if (hasStarted.current) return;
@@ -38,8 +40,8 @@ export default function UmbralScene() {
   }, [animate]);
 
   const handleEnter = useCallback(async () => {
-    if (isExiting) return; // Allow skipping at any phase
-    setIsExiting(true);
+    if (hasExited.current) return;
+    hasExited.current = true;
 
     // Fast exit choreography
     animate("#joni-wrapper", { opacity: 0, scale: 0.95 }, { duration: 0.4 });
@@ -50,7 +52,7 @@ export default function UmbralScene() {
 
     await new Promise((r) => setTimeout(r, 400));
     router.push("/the-map");
-  }, [isExiting, animate, router]);
+  }, [animate, router]);
 
   // Auto-start the choreography on mount
   useEffect(() => {
@@ -67,8 +69,17 @@ export default function UmbralScene() {
     }
   }, [phase, handleEnter]);
 
+  // Enter, Space or Escape skips the intro without having to focus it first
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " " || e.key === "Escape") handleEnter();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [handleEnter]);
+
   return (
-    <MotionConfig reducedMotion="never">
+    <MotionConfig reducedMotion="user">
       <AnimatePresence>
         <motion.div
         ref={scope}
@@ -79,15 +90,10 @@ export default function UmbralScene() {
             linear-gradient(180deg, #121010 0%, #1e1a14 50%, #0f0d0a 100%)
           `,
         }}
-        onClick={phase >= 4 ? handleEnter : undefined}
-        onKeyDown={(e) => {
-          if ((e.key === "Enter" || e.key === " ") && phase >= 4) {
-            handleEnter();
-          }
-        }}
+        onClick={handleEnter}
         tabIndex={0}
         role="button"
-        aria-label="Click to enter Hejira"
+        aria-label="Enter Hejira"
         initial={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.6 }}

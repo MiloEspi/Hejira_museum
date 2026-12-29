@@ -56,7 +56,10 @@ const homemadeApple = Homemade_Apple({
 });
 
 export const metadata: Metadata = {
-  title: "Hejira — Running Away With Honor",
+  title: {
+    default: "Hejira — Running Away With Honor",
+    template: "%s — Hejira",
+  },
   description:
     "An interactive museum dedicated to Joni Mitchell's Hejira (1976). Nine songs, three journeys, one map — trace the emotional geography of a woman in motion.",
 };
