@@ -1,13 +1,26 @@
 import type { DrawingName } from "@/components/song/ReferenceDrawings";
-import type { EncounterPhoto } from "./encounters";
 import { lyrics } from "./lyrics";
+import { PHOTOS, type Photo } from "./photos";
 
-const COMMONS = "https://commons.wikimedia.org/wiki/File:";
+export interface LyricMark {
+  start: number;
+  end: number;
+  /** Index of the colour it shares with its pair */
+  color: number;
+}
+
+export interface Note {
+  text: string;
+  marks: LyricMark[];
+  photo?: Photo;
+  drawing?: DrawingName;
+}
 
 export interface LyricLine {
   text: string;
-  annotation?: string;
-  annotationSpan?: number;
+  marks: LyricMark[];
+  note?: Note;
+  noteSpan?: number;
 }
 
 export interface LyricSection {
@@ -25,7 +38,7 @@ export interface Reference {
   date?: string;
   location?: string;
   /** A picture of the thing itself, or a drawing when there is none */
-  photo?: EncounterPhoto & { /** CSS object-position, for the 4:3 crop */ position?: string };
+  photo?: Photo;
   drawing?: DrawingName;
 }
 
@@ -47,26 +60,62 @@ export interface SongContent {
   photoshootNote?: string;
 }
 
-type AnnotationMap = Record<string, string | { text: string, span: number }>; // "stanza-line" -> annotation
+interface NoteSource {
+  /**
+   * {braces} tie words of the note to words of the lyric, and underline both in one colour.
+   * {trumpet} finds the same word in the lyric; {his horn|trumpet} ties it to a different one.
+   */
+  text: string;
+  /** How many lines of the lyric it explains */
+  span?: number;
+  photo?: Photo;
+  drawing?: DrawingName;
+}
+
+type AnnotationMap = Record<string, string | NoteSource>; // "stanza-line" -> note
+
+/** Splits a note into plain text and marks, and finds the matching words in its lines. */
+function parseNote(where: string, source: NoteSource, lines: string[]) {
+  const lineMarks: LyricMark[][] = lines.map(() => []);
+  const marks: LyricMark[] = [];
+  let text = "";
+  let rest = 0;
+
+  for (const match of source.text.matchAll(/\{([^|}]+)(?:\|([^}]+))?\}/g)) {
+    const [whole, shown, inLyric = shown] = match;
+    const color = marks.length;
+    text += source.text.slice(rest, match.index);
+    rest = match.index + whole.length;
+    marks.push({ start: text.length, end: text.length + shown.length, color });
+    text += shown;
+
+    const line = lines.findIndex((l) => l.toLowerCase().includes(inLyric.toLowerCase()));
+    // A typo here would leave a colour pointing at nothing, so the build stops
+    if (line < 0) throw new Error(`Note ${where}: "${inLyric}" is not in its lines`);
+    const start = lines[line].toLowerCase().indexOf(inLyric.toLowerCase());
+    lineMarks[line].push({ start, end: start + inLyric.length, color });
+  }
+  text += source.text.slice(rest);
+
+  return { note: { text, marks, photo: source.photo, drawing: source.drawing }, lineMarks };
+}
 
 function buildLyrics(slug: string, annotations: AnnotationMap = {}): LyricSection[] {
-  const stanzas = lyrics[slug];
-  if (!stanzas) return [];
   const ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI"];
-  return stanzas.map((lines, si) => ({
-    id: `v${si + 1}`,
-    label: ROMAN[si] || `${si + 1}`,
-    lines: lines.map((text, li) => {
-      const key = `${si}-${li}`;
-      const val = annotations[key];
-      if (val) {
-        return typeof val === "string" 
-          ? { text, annotation: val } 
-          : { text, annotation: val.text, annotationSpan: val.span };
-      }
-      return { text };
-    }),
-  }));
+  return (lyrics[slug] ?? []).map((stanza, si) => {
+    const lines: LyricLine[] = stanza.map((text) => ({ text, marks: [] }));
+    stanza.forEach((_, li) => {
+      const value = annotations[`${si}-${li}`];
+      if (!value) return;
+      const source = typeof value === "string" ? { text: value } : value;
+      const span = source.span ?? 1;
+      const { note, lineMarks } = parseNote(`${slug} ${si}-${li}`, source, stanza.slice(li, li + span));
+      lines[li].note = note;
+      lines[li].noteSpan = span;
+      lineMarks.forEach((marks, i) => { lines[li + i].marks = marks; });
+    });
+    return { id: `v${si + 1}`, label: ROMAN[si] ?? `${si + 1}`, lines };
+  });
 }
 
 export const ALL_SONG_CONTENT: Record<string, SongContent> = {
@@ -82,21 +131,77 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
     ],
     joniQuote: { text: "He's a coyote. He picks up the scent of something and he follows it. That's what attracted me — that animal quality. But you can't domesticate a coyote." },
     lyrics: buildLyrics("coyote", {
-      "0-0": { text: "The first words of the album are a goodbye, said without bitterness. She forgives him before we know what he has done, and forgives herself in the same breath.", span: 2 },
-      "0-2": { text: "Two people who would only ever pass each other in a doorway. She gets in from the studio with her tapes at the hour he is out with the horses. This isn’t a figure of speech: Shepard really was living on a ranch.", span: 5 },
-      "1-0": { text: "Bodies, and then the thing bodies don’t solve. You can get as close as skin and still be two radio stations, passing along the same signal from different hills.", span: 6 },
-      "2-2": { text: "She is the hitchhiker. She got into his car, and she can get out of it. What she can’t get out of is the road: the white lines go by like the bars of a cell. She’ll come back to them at the end of every verse, and by the last one they will mean something else too.", span: 2 },
-      "3-0": { text: "They see somebody’s life burning down and they don’t stop. In four lines it tells you what a tour is: you go past everything, and then there’s music. She wrote this verse after the one about the real coyote, and then slipped it in ahead of it.", span: 5 },
-      "4-0": { text: "When she first sang this on the tour it was “you.” A few nights later she changed it to “he.” One small word, and she has stepped off the dance floor to watch.", span: 3 },
-      "4-3": { text: "There was a wife in California and there was somebody else on the tour. She counts them, she counts herself, and then she blames the drink. It’s funny, and it isn’t.", span: 5 },
-      "5-0": { text: "Baljennie is a real place in Saskatchewan, so small that it hardly counts as one any more. The song stops being about the tour here. She is back in the wheat she grew up around, and she has met this animal before.", span: 2 },
-      "5-4": { text: "A hawk teasing a coyote, and the coyote leaping at it, for the fun of it as much as for the meal. Bass and guitar do the same thing underneath. Then she looks up, and he has the same eyes as the man in the dark glasses.", span: 4 },
-      "5-8": { text: "Backstage, as seen by someone who was there. Everyone is hurt, everyone is borrowing someone, and there is a pill for whatever is left over. A passion play is a play about suffering that a whole village puts on together.", span: 5 },
-      "7-0": { text: "The last verse she wrote. It is morning, and he is thinking about her and looking at the waitresses, and there is no contradiction in it for him. She sees that and isn’t even angry. She is taking notes.", span: 4 },
-      "7-4": { text: "He used to spend his summers in a cottage on that bay, in Nova Scotia, and the appaloosa was his horse. She has worked out what is wrong with him: he is a long way from everything that lets him keep still.", span: 2 },
-      "7-9": { text: "Fight or run. It sounds like a verdict on him, and it lasts exactly two lines, until she says that running is what she’s been trying too.", span: 4 },
-      "7-13": { text: "“Eskimo” was an everyday word in 1976. Inuit have since asked people to drop it. She means herself, someone from the cold, surprised to find that anything could be lit there.", span: 2 },
-      "7-17": { text: "One word is new: fine. Fine white lines aren’t only on the road. The tour ran on cocaine, and she has talked about how it coloured everything, him included. So the prison has two sets of bars. The last thing she calls the road, all the same, is free.", span: 2 },
+      "0-0": {
+        text: "Coyote is her name for a man, the writer Sam Shepard. {No regrets} means: I’m not sorry that it happened. She is already saying goodbye, and she isn’t angry. They were together for a short time, and their lives are {too different|different sets of circumstance}.",
+        span: 2,
+        photo: PHOTOS.shepard,
+      },
+      "0-2": {
+        text: "Here is the difference. She works {all night} in a recording studio. He gets up early on {his ranch|your ranch}, and brushes the tail of {a mother horse|brood mare's tail}. When his day starts, she is going to bed with {her tapes|reel to reel}. A reel-to-reel is a machine that records on tape.",
+        span: 5,
+        photo: PHOTOS.tapeMachine,
+      },
+      "1-0": {
+        text: "She doesn’t understand it. Two bodies can be {very close|close to the bone}, and you still feel {alone|feel so alone}. {A relay|relay} is a chain of radio stations: each one takes the signal and sends it to the next. They are in contact, and each one stands alone on its own hill.",
+        span: 6,
+        drawing: "relay-towers",
+      },
+      "2-0": {
+        text: "{A hit and run driver|hit and run driver} hurts somebody with his car and escapes. She says: you’re not that, you did nothing terrible. {A hitcher|hitcher} asks strangers for a ride. That is Joni. She can leave his car, but she can’t leave the road. {The white lines|white lines} painted on it are her prison.",
+        span: 4,
+        drawing: "white-lines",
+      },
+      "3-0": {
+        text: "They are travelling at night and they see {a house on fire|farmhouse burning down}. Somebody is losing everything. The bus {doesn’t stop|rolled right past}. Soon they are in {a roadhouse|road house lights}, a bar beside the highway, and there is music. That is life on tour: you see everything through a window.",
+        span: 5,
+        drawing: "farmhouse",
+      },
+      "4-0": {
+        text: "He pushes her {into a corner|in a corner} and makes her {dance}. Joni sings it with a smile, but the words are not gentle. When the song was new she sang “you.” Later she changed it to {he|He pins}. Now she is telling us about him, from a little further away.",
+        span: 3,
+      },
+      "4-3": {
+        text: "He has {a wife|woman at home}, and {another lover|another woman} in the same hotel. He wants Joni {anyway}: in spite of all that. She is partly laughing and partly hurt. So she blames {the alcohol|get so drunk}.",
+        span: 5,
+      },
+      "5-0": {
+        text: "Now she remembers a real coyote, the wild animal, like a thin dog or a small wolf. She met it near {Baljennie}, a tiny place in Saskatchewan, in the part of Canada where she grew up. {Whisker wheat|whisker wheat} is wheat with long hairs, like the whiskers of a cat.",
+        span: 4,
+        photo: PHOTOS.saskatchewan,
+      },
+      "5-4": {
+        text: "{A hawk|hawk} is a hunting bird. It flies low over the coyote, and the coyote {jumps up|jumping straight up} to catch it. It looks like a game. Then she thinks of the man, because he has {the same eyes|same eyes}. He hides them behind {dark glasses}.",
+        span: 4,
+        photo: PHOTOS.coyoteJump,
+      },
+      "5-8": {
+        text: "This is the hotel of the tour at night. He looks into other people’s rooms {through the keyholes|peeking thru keyholes}. {The players|players} are the musicians. They are sad and tired, so they use {lovers|temporary lovers} and {drugs|pills and powders}. A passion play is a theatre piece about the suffering of Christ. She means that everyone here is acting, and suffering.",
+        span: 5,
+      },
+      "6-1": "{Get off up aways|get off up aways} means: I will leave your car a little further on. She decides when the ride ends.",
+      "7-0": {
+        text: "The next morning, at breakfast. He {stares at his eggs|staring a hole}, thinking. He can still smell {her perfume|my scent} on his hand, and at the same time he looks at {the waitresses|waitresses' legs}. For him this isn’t a problem. She sees it all and writes it down.",
+        span: 4,
+        drawing: "breakfast",
+      },
+      "7-4": {
+        text: "He is unhappy because he is far from home. {The Bay of Fundy|Bay of Fundy} is in eastern Canada. The sea there rises and falls more than anywhere else in the world, and Shepard spent two summers beside it. {Appaloosas|appaloosas} are horses with spots, and he had one.",
+        span: 2,
+        photo: PHOTOS.appaloosa,
+      },
+      "7-9": {
+        text: "He must choose: {stay and face it|stand and fight}, or {escape|take off out of here}. We think she is judging him. Then she says {she did the same|run away myself}. Her {ego} is her pride, her need to be important. That is what she is really fighting with.",
+        span: 4,
+      },
+      "7-13": {
+        text: "He lit {a fire|flame} in her, and she is surprised, because she thinks of herself as a cold person from the north. {“Eskimo”|Eskimo} was a common word in 1976. Many Inuit people find it offensive today.",
+        span: 2,
+      },
+      "7-17": {
+        text: "She adds one word: {fine}. {White lines|white lines} are the lines on the road. “Fine white lines” are also lines of cocaine, a drug that was everywhere on that tour. So she is a prisoner of two things. And still, her last word for the road is {free|free free way}.",
+        span: 2,
+        drawing: "white-lines",
+      },
     }),
     references: [
       {
@@ -105,15 +210,7 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
         category: "concept",
         summary: "The one who gets away with it.",
         details: "In the stories of many Native peoples of the West, Coyote is a trickster: clever, hungry, vain, forever in trouble and never quite caught. On the prairie he is also just an animal that lives very close to people and belongs to none of them. The song needs both.",
-        photo: {
-          src: "/photos/references/coyote.webp",
-          width: 1200,
-          height: 863,
-          alt: "A coyote standing among dry yellow brush, turning its head to look back",
-          caption: "About to leave, or about to stay.",
-          credit: "Renee Grayson. CC BY 2.0",
-          creditUrl: `${COMMONS}Coyote_(52616271128).jpg`,
-        },
+        photo: PHOTOS.coyote,
       },
       {
         id: "baljennie",
@@ -122,15 +219,7 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
         summary: "A dot on the prairie, near where she grew up.",
         details: "Joni was a child in Maidstone and North Battleford, and a teenager in Saskatoon: three towns in the same wide piece of Saskatchewan. Baljennie was a hamlet out there among the fields. In that country you can see a coyote coming, and a grain elevator, for a very long time.",
         location: "Saskatchewan, Canada",
-        photo: {
-          src: "/photos/references/saskatchewan.webp",
-          width: 1200,
-          height: 800,
-          alt: "A lone wooden grain elevator on flat brown prairie under a pale, foggy sky",
-          caption: "Not Baljennie, but the same province: an elevator in the ice fog.",
-          credit: "Martin Cathrae. CC BY-SA 2.0",
-          creditUrl: `${COMMONS}Another_Grain_Elevator_(5248050232).jpg`,
-        },
+        photo: PHOTOS.saskatchewan,
       },
       {
         id: "white-lines",
@@ -165,16 +254,53 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
     ],
     joniQuote: { text: "I was driving through the desert and I saw six jet planes leaving six long white vapor trails across the sky. And I thought of the six strings of my guitar. And I thought of Amelia Earhart." },
     lyrics: buildLyrics("amelia", {
-      "0-0": { text: "The whole song is in these three lines: one woman on the ground, moving in a straight line, looking up at other people doing the same thing miles above her. She says it happened just like this.", span: 3 },
-      "0-3": { text: "A hexagram is a figure from the I Ching, the Chinese book of divination: six lines, stacked, read as an answer. The first one in the book is six unbroken lines, and its name is Heaven. She sees a fortune and a guitar in the same patch of sky.", span: 2 },
-      "1-0": { text: "A drone is an engine, and it is also a note held under a melody. The road and the song make the same sound here, and it is one that can swallow a life: you begin by travelling and end up as a set of postcards.", span: 2 },
-      "3-1": { text: "The closest the song gets to telling us what happened. He asked her to stay away and she is doing it, across a whole continent. This is the man she'd rather tell Amelia about.", span: 2 },
-      "4-0": { text: "Earhart disappeared on July 2, 1937, looking for an island in the Pacific. Nobody knows whether it was the sky or the sea, so Joni leaves both. Then, in the same breath, she puts herself in the plane.", span: 3 },
-      "4-3": { text: "Icarus flew too near the sun on wings his father made of feathers and wax. In her version they aren't wings but arms: the thing you fly with is also the thing you hold people with.", span: 2 },
-      "5-2": { text: "The harshest thing in the song, and she says it about herself. Height gave her the view, and the songs, and it kept her away from everyone in them. When she finally does come down, the word she picks is crash.", span: 3 },
-      "6-0": "Nobody needs to find this motel on a map. “Cactus Tree” is the last song on her first album, from 1968, about a woman whom one man after another fails to hold on to. Eight years later she checks in for the night.",
-      "6-3": { text: "Earhart's plane carried two people. The 747 had been flying passengers since 1970, and could carry hundreds. What had killed a pilot was now a way to get to a meeting, over fields ruled into squares.", span: 2 },
-      "6-5": "The refrain breaks. For six verses it was “just a false alarm.” Now the dreams are there beside the alarms, and she doesn't say which was which.",
+      "0-0": {
+        text: "Joni is alone, driving through {the desert|burning desert} of Arizona. She looks up and sees {six planes|six jet planes} flying side by side. A jet leaves a line of white cloud behind it: that is {a vapor trail|vapor trails}. She says this really happened.",
+        span: 3,
+        drawing: "trails",
+      },
+      "0-3": {
+        text: "The six white lines remind her of two things. One is {a hexagram|hexagram}: a drawing of six lines from the I Ching, an old Chinese book that people ask for advice. The other is {her guitar|strings of my guitar}, which has six strings.",
+        span: 2,
+        drawing: "hexagram",
+      },
+      "0-5": "A {false alarm} is when a warning goes off and there is no danger. She will say it at the end of almost every verse. It is how she calms herself down: I was afraid, or I was hopeful, and it was nothing.",
+      "1-0": {
+        text: "{A drone|drone} is a long, low sound that doesn’t change, like an engine far away. For her it is music, and it calls her to travel. But there is a price. {A travelogue|travelogue} is a report of a trip. If you never stop, your whole life becomes a pile of {postcards|picture post card}: pretty, and a little empty.",
+        span: 5,
+        photo: PHOTOS.motelPostcard,
+      },
+      "3-0": {
+        text: "“He” is John Guerin, the drummer she loved. Their relationship has just ended. He has asked her to {stay away}, and she is doing what he asked, but {it hurts|hard to obey}. She wishes he was with her in this room.",
+        span: 3,
+        photo: PHOTOS.guerin,
+      },
+      "4-0": {
+        text: "The {ghost} is Amelia Earhart, a famous pilot. {Aviation|aviation} means flying. In 1937 she disappeared over the Pacific and nobody found her. Did she fall into {the sea|by the sea}, or get lost in {the sky|by the sky}? We don’t know. Then Joni says “like me”: she had the same dream.",
+        span: 3,
+        photo: PHOTOS.electra,
+      },
+      "4-3": {
+        text: "{Icarus} is a boy in a Greek story. His father made him wings of feathers and wax. He flew too close to the sun, the wax melted, and he fell. Joni gives him {arms|foolish arms} in place of wings, because arms are also what we use to hold somebody.",
+        span: 2,
+        photo: PHOTOS.icarus,
+      },
+      "5-0": {
+        text: "The hardest words of the song, and they are about herself. She has always lived {high up|clouds at icy altitudes}, like a pilot: far from people, looking {down on them|looking down on everything}, and cold. When she did come close to a man, it wasn’t a soft landing. She {crashed}.",
+        span: 5,
+        photo: PHOTOS.clouds,
+      },
+      "6-0": {
+        text: "She stops for the night. {“Cactus Tree”|Cactus Tree Motel} is also the name of one of her first songs, from 1968. It is about a woman who can’t stay with any man, because she needs to be free. {Wanderlust|wanderlust} is a strong wish to travel. Eight years later, she is still that woman.",
+        span: 3,
+        drawing: "motel",
+      },
+      "6-3": {
+        text: "{A 747|747s} is a very big passenger plane, new in 1970. Amelia risked her life to cross an ocean. Now hundreds of people do it half asleep. From up there {the farms|geometric farms} look like squares and circles, drawn with a ruler.",
+        span: 2,
+        photo: PHOTOS.jumbo,
+      },
+      "6-5": "Until now she always said it was only a false alarm. Here, at the very end, she adds {dreams|dreams and false alarms}. Maybe some of it was real. She doesn’t tell us which part.",
     }),
     references: [
       {
@@ -200,16 +326,7 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
         category: "person",
         summary: "The boy who flew too high.",
         details: "In the Greek myth, Daedalus builds wings of feathers and wax so that he and his son can escape from Crete. He tells the boy to keep to the middle, neither too low nor too high. Icarus climbs, the wax melts, and he falls into the sea.",
-        photo: {
-          src: "/photos/references/icarus.webp",
-          width: 1000,
-          height: 1081,
-          alt: "Painting: Icarus falls head first, red cloth flying, while his winged father looks back at him",
-          caption: "The Fall of Icarus, about 1636. Daedalus can only look.",
-          credit: "Jacob Peter Gowy, after Rubens. Museo del Prado. Public domain",
-          creditUrl: `${COMMONS}Gowy-icaro-prado.jpg`,
-          position: "center 25%",
-        },
+        photo: PHOTOS.icarus,
       },
       {
         id: "cactus-tree",
@@ -235,20 +352,69 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
     ],
     joniQuote: { text: "I went to see old Furry in his room. He was propped up in his bed, his teeth and his leg removed. And he played and he sang, and it was authentic — but it was also heartbreaking to see what had become of the source." },
     lyrics: buildLyrics("furry-sings-the-blues", {
-      "0-0": { text: "She begins like a reporter, with the names of the shops. A snack bar, a tailor, a shoeshine boy: it is the small businesses that tell you a street is dying, long before the monuments do.", span: 3 },
-      "0-4": { text: "W. C. Handy wrote “Beale Street Blues.” The street put up a statue of him and then lost nearly everything the statue was there to remember. He holds his horn as though he were waiting for someone to answer.", span: 5 },
-      "1-0": { text: "Furry Lewis at home. He lost the leg to a freight train in 1916, and he takes off the wooden one to go to bed. It is a very private thing to see. It is also a very private thing to put in a song, and he would say so.", span: 3 },
-      "2-0": { text: "When a street is poor enough, the pawnshops are the last to close. She gives them teeth, and then gives them a carcass to use them on. The gold in the window is somebody’s wedding ring.", span: 5 },
-      "2-5": { text: "Look at what is in the window: drums, guitars, guns. The instruments were pawned by people like Furry. The guns are for sale to anybody who has had enough of being nobody.", span: 4 },
-      "3-1": { text: "The price of admission. She brought whiskey and Pall Malls. Most of what she got was patter, the kind he had learned in travelling medicine shows, and then one song that went straight in. She doesn’t tell us which.", span: 4 },
-      "4-0": { text: "Two picture houses faced each other across Beale. The old one was the Daisy. When another opened opposite, it called itself the New Daisy. So the old girl stands there, shut, looking at her own name in lights on someone else.", span: 4 },
-      "4-5": { text: "The joke is that history doesn’t fall to an army, or a fire. It falls to somewhere to park.", span: 3 },
-      "5-1": { text: "It happened, and her manager later confirmed it. The room laughs, because the room needs it to be an act. She is the only one who takes the old man at his word.", span: 4 },
-      "5-5": "The line that turns the song round. Until here she has been describing people who feed on what is left of the street. Now she says “we.”",
-      "6-0": { text: "A confession to a statue. She is rich, she is a little odd, and she doesn’t really know his music. All she has is a strong feeling. She knows how that sounds, and she says it anyway.", span: 3 },
-      "6-4": { text: "“Darktown” was a word songs used in the 1910s for the Black part of town, and it wasn’t a kind one. She picks it up along with the ghosts, as if it came out of the wall with them. For a moment the ruined street is full, and it is Saturday night.", span: 5 },
-      "7-1": { text: "She answers him. Why should he hand the real thing to a stranger? Everything else has been taken from him already, and time was only one of the thieves. She leaves the rest of the list open.", span: 3 },
-      "7-4": "She could have left the car out, and nobody would have known. It’s the brightest thing in the street, and it is waiting for her.",
+      "0-0": {
+        text: "{Beale Street|Old Beale Street} is in Memphis. For many years it was the main street of Black music in the city. In 1976 the buildings are {coming down}. The shops are closed, with wood over the windows: that is {boarded up}. She names small businesses, because they are the first to go.",
+        span: 3,
+        photo: PHOTOS.fourthStreet,
+      },
+      "0-3": {
+        text: "{Handy|Handy's cast in bronze} is W. C. Handy, who wrote “Beale Street Blues.” “Cast in bronze” means he is a metal statue. He stands in {a little park|little park} on Beale Street, holding {his trumpet|trumpet}. The street around him is dead. To Joni he seems to be listening for {the bands of his time|good old bands}.",
+        span: 6,
+        photo: PHOTOS.handyStatue,
+      },
+      "1-0": {
+        text: "{Furry|Old Furry} is Furry Lewis, a blues singer in his eighties. He receives his visitors {in bed|in his bed}. {Dentures|dentures} are false teeth. {His leg|his leg removed} is false too: he lost the real one in a train accident in 1916. She has seen him without them, and she tells everybody.",
+        span: 3,
+        photo: PHOTOS.furry,
+      },
+      "2-0": {
+        text: "{A pawnshop|Pawn shops} lends you money and keeps something of yours, a ring or a watch, until you pay it back. If you can’t pay, it sells it. Joni sees them as animals with {gold teeth|gold tooth caps}, eating what is left of {a dead body|carcass}: the street. {Carrion|Carrion} is the meat of dead animals.",
+        span: 5,
+        photo: PHOTOS.pawnShop,
+      },
+      "2-5": {
+        text: "Now she looks in the shop window. {The drums|sparkling drums} and {the guitars|Cheap guitars} were left there by musicians who needed money. Next to them are {the guns|guns}. Who buys a gun here? Somebody poor and angry, who is tired of {being nobody|being no one}.",
+        span: 4,
+        drawing: "pawn-window",
+      },
+      "3-1": {
+        text: "If you want Furry to play, you bring him {cigarettes and whiskey|smoke and drink}. Joni did. Mostly he talks. A {spiel|sideshow spiel} is the fast talk of a man selling something at a fair, and Furry had worked in shows like that. But {one song} was different. In that one she felt something true.",
+        span: 4,
+      },
+      "4-0": {
+        text: "{The New Daisy|New Daisy} is a cinema on Beale Street. A “double bill” is two films for one ticket, and tonight both are about {murder}. {“The old girl”|old girl's} is the first Daisy, the older cinema on the other side of the street. She is closed, and waiting for {the wrecker|wrecker's beat}, the man who knocks buildings down.",
+        span: 3,
+        photo: PHOTOS.newDaisy,
+      },
+      "4-3": {
+        text: "The new cinema took {her name|stolen name}, Daisy. Then Joni remembers the people who came here to have fun: men with {diamonds|Diamond boys}, women in {satin}, laughing and drinking. All that history ends as {a place to park cars|parking lots}.",
+        span: 5,
+        photo: PHOTOS.rubble,
+      },
+      "5-1": {
+        text: "This really happened. Furry {pointed at her|points a bony finger} and said it. {Everybody laughs|Everybody laughs}, because they think it is part of his show. Joni doesn’t laugh. She thinks {it is true|it's true}.",
+        span: 4,
+      },
+      "5-5": "The most important word here is {we|We're}. She isn’t only watching the other visitors. She is one of them. He lets them in because of {what they bring|drink and smoke}, and not because he likes them.",
+      "6-0": {
+        text: "She talks to the statue of {Handy|W. C. Handy}, and she is honest. {Fey} means strange, dreamy, not quite in this world. She is {rich}, she is odd, and she {doesn’t know his music|not familiar}. All she has is a strong feeling about how this place was.",
+        span: 3,
+        photo: PHOTOS.handy,
+      },
+      "6-3": {
+        text: "She looks at the empty street and imagines it full. The {ghosts} are the people who came here on {Saturday night|Saturday night}. Their {finery} is their best clothes. {“Darktown”|darktown} is an old word for the Black part of a town. It was common in songs around 1910, and it isn’t a respectful one.",
+        span: 6,
+        photo: PHOTOS.halloweenBall,
+      },
+      "7-1": {
+        text: "{Give it to me true|give it to me true} means: tell me the truth, play me the real thing. Why would he? He doesn’t know her, and life has already robbed him. {Time|time and other} took his youth. She doesn’t say who {the other thieves|thieves} are.",
+        span: 3,
+      },
+      "7-4": {
+        text: "{A limo|limo} is a long, expensive car with a driver. Hers is waiting outside, clean and shining, in a street of {poor little houses|shanty street}. She didn’t need to tell us. She does, so that we see her too.",
+        span: 1,
+        drawing: "limousine",
+      },
     }),
     references: [
       {
@@ -258,16 +424,7 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
         summary: "The Father of the Blues, on a pedestal.",
         details: "W. C. Handy didn’t invent the blues. He was a trained bandleader who heard it, wrote it down, and published it: “Memphis Blues,” “Beale Street Blues.” He made the street famous by name. Asked about the statue, Furry pointed out that they only make one of you when you’re dead.",
         location: "Handy Park, Beale Street",
-        photo: {
-          src: "/photos/references/handy-statue.webp",
-          width: 605,
-          height: 1295,
-          alt: "Bronze statue of W. C. Handy in a double-breasted suit, holding a trumpet across his chest, under trees",
-          caption: "Still holding the trumpet, in 2011.",
-          credit: "Bhrris. CC BY-SA 3.0",
-          creditUrl: `${COMMONS}Bronze_statue_of_W.C._Handy_in_Handy_Park,_Memphis,_TN.jpg`,
-          position: "center 4%",
-        },
+        photo: PHOTOS.handyStatue,
       },
       {
         id: "daisy",
@@ -276,15 +433,7 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
         summary: "The Daisy, across the street from the New Daisy.",
         details: "This is who is waiting for the wrecker in the fifth verse. The Daisy was a picture house at 329 Beale, with an arched front like half a sunflower. A newer house opened at 330 and took the name along. The wrecker never did come for her. Both buildings are still there.",
         location: "329 Beale Street, Memphis",
-        photo: {
-          src: "/photos/references/daisy.webp",
-          width: 1153,
-          height: 831,
-          alt: "The Daisy theatre, closed, its tall arched entrance decorated with plaster rays, beside a boarded-up building",
-          caption: "Closed, before the street was rebuilt.",
-          credit: "Historic American Buildings Survey, Library of Congress. Public domain",
-          creditUrl: `${COMMONS}DAISY_THEATER_-_Beale_Street_Historic_District,_Memphis,_Shelby_County,_TN_HABS_TENN,79-MEMPH,6-5.tif`,
-        },
+        photo: PHOTOS.daisy,
       },
       {
         id: "saturday-night",
@@ -293,15 +442,7 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
         summary: "What the ghosts are dressed for.",
         details: "In October 1939 the photographer Marion Post Wolcott walked down Beale and found a wall of posters: a Halloween ball, a big jitterbug contest. Joni looks at bricks and sees people in their best clothes, dancing and making deals. She wasn’t imagining very much. There had been a contest for it.",
         date: "October 1939",
-        photo: {
-          src: "/photos/references/halloween-ball.webp",
-          width: 1200,
-          height: 802,
-          alt: "Two men stand in a doorway on Beale Street beside large posters for a Halloween ball and a jitterbug contest",
-          caption: "Beale Street, October 1939.",
-          credit: "Marion Post Wolcott, Library of Congress. Public domain",
-          creditUrl: `${COMMONS}Memphis,_Tennessee,_Beale_Street,_October_1939._(3110571760).jpg`,
-        },
+        photo: PHOTOS.halloweenBall,
       },
       {
         id: "harmonica",

@@ -16,6 +16,8 @@ interface Props {
   label: string;
   /** Text on the button that plays all of them in turn */
   strum: string;
+  /** Only the picture, nothing to play */
+  still?: boolean;
   /** The rest of the drawing, behind and in front of the strings */
   children?: ReactNode;
   front?: ReactNode;
@@ -24,7 +26,7 @@ interface Props {
 const STRUM_GAP = 0.13;
 
 /** A drawing whose lines are strings: strum them all, or pluck them one at a time. */
-export default function PlayableStrings({ strings, label, strum, children, front }: Props) {
+export default function PlayableStrings({ strings, label, strum, still, children, front }: Props) {
   const [ringing, setRinging] = useState<ReadonlySet<number>>(new Set());
   const [awake, setAwake] = useState(false);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -60,19 +62,23 @@ export default function PlayableStrings({ strings, label, strum, children, front
           <g key={i} className={`strings__string${ringing.has(i) ? " strings__string--ringing" : ""}`}>
             <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} className="strings__line" />
             {/* A wider, invisible line to aim at */}
-            <line
-              x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]}
-              className="strings__target"
-              onPointerDown={() => ring(i)}
-              onPointerEnter={(e) => { if (awake && e.pointerType === "mouse") ring(i); }}
-            />
+            {!still && (
+              <line
+                x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]}
+                className="strings__target"
+                onPointerDown={() => ring(i)}
+                onPointerEnter={(e) => { if (awake && e.pointerType === "mouse") ring(i); }}
+              />
+            )}
           </g>
         ))}
         {front}
       </svg>
-      <button type="button" className="strings__button" onClick={() => strings.forEach((_, i) => ring(i, i * STRUM_GAP))}>
-        {strum}
-      </button>
+      {!still && (
+        <button type="button" className="strings__button" onClick={() => strings.forEach((_, i) => ring(i, i * STRUM_GAP))}>
+          {strum}
+        </button>
+      )}
     </div>
   );
 }

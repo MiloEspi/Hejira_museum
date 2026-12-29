@@ -8,6 +8,8 @@ import { SONGS } from "@/lib/songs-data";
 import type { SongContent } from "@/lib/song-content";
 import { SYMBOL_MAP } from "@/components/shared/SymbolSVG";
 import SpotifyPlayer from "./SpotifyPlayer";
+import LyricNote from "./LyricNote";
+import Marked from "./Marked";
 import ReferencePlate from "./ReferencePlate";
 
 interface Props {
@@ -217,15 +219,15 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
                 while (i < section.lines.length) {
                   const line = section.lines[i];
                   const lineId = `${section.id}-${i}`;
-                  const hasAnnotation = !!line.annotation;
-                  const span = line.annotationSpan || 1;
+                  const hasAnnotation = !!line.note;
+                  const span = line.noteSpan ?? 1;
                   const blockLines = section.lines.slice(i, i + span);
                   const isOpen = openAnnotation === lineId;
 
                   elements.push(
                     <div key={i} className="song-page__lyric-block-wrapper">
                       <div
-                        className={`song-page__lyric-block ${hasAnnotation ? "song-page__lyric-line--annotated" : ""}`}
+                        className={`song-page__lyric-block ${hasAnnotation ? "song-page__lyric-line--annotated" : ""}${isOpen ? " song-page__lyric-block--open" : ""}`}
                         onClick={hasAnnotation ? () => toggleAnnotation(lineId) : undefined}
                         role={hasAnnotation ? "button" : undefined}
                         tabIndex={hasAnnotation ? 0 : undefined}
@@ -234,17 +236,17 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
                       >
                         {blockLines.map((bLine, bIdx) => (
                           <div key={bIdx} className="song-page__lyric-line">
-                            {bLine.text}
+                            <Marked text={bLine.text} marks={bLine.marks} />
                             {hasAnnotation && bIdx === 0 && (
                               <span className="song-page__annotation-indicator">↗</span>
                             )}
                           </div>
                         ))}
                       </div>
-                      {hasAnnotation && (
+                      {line.note && (
                         <div className={`song-page__annotation ${isOpen ? "song-page__annotation--open" : ""}`}>
                           <div className="song-page__annotation-text">
-                            <p>{line.annotation}</p>
+                            <LyricNote note={line.note} />
                           </div>
                         </div>
                       )}
