@@ -1,8 +1,18 @@
 import { PHOTOS, type Photo } from "./photos";
 import type { JourneySlug } from "./songs-data";
+import { VENUES, VENUE_PHOTOS } from "./map-venues";
 
 const COMMONS = "https://commons.wikimedia.org/wiki/File:";
 const LIBRARY = "https://jonimitchell.com/library/view.cfm?id=";
+
+/** The hall where she played */
+export interface Venue {
+  name: string;
+  /** Where its story comes from */
+  source: string;
+  note: string;
+  photo?: Photo;
+}
 
 export interface MapStop {
   /** The waypoint in routes-coords.ts */
@@ -12,13 +22,14 @@ export interface MapStop {
   date: string;
   text: string[];
   photo?: Photo;
+  venue?: Venue;
   /** Slugs of the songs that belong here */
   songs?: string[];
   /** Where its name goes on the map, so that names don't touch */
   side: "n" | "e" | "s" | "w";
 }
 
-const MAP_PHOTOS = {
+export const MAP_PHOTOS = {
   damariscotta: {
     src: "/photos/map/damariscotta-1878.webp",
     width: 1104,
@@ -107,14 +118,19 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
         "She said later that it was like running away from home to join the circus.",
       ],
       photo: PHOTOS.dylan,
+      venue: VENUES["thunder/new-haven"],
       side: "e",
     },
     {
       id: "niagara",
       title: "Niagara Falls, New York",
       date: "November 15, 1975",
-      text: ["Two shows in one day, in the town with the waterfall. She came for one. She has now played three."],
+      text: [
+        "Two shows in one day, in the town with the waterfall. She came for one. She has now played three.",
+        "A reporter was there for both. In the afternoon, he wrote, the musicians had just got out of bed, and they said good morning. By the evening all the men were wearing eye make-up, and Dylan had white triangles on his cheeks. Joni was the surprise guest, in a work shirt and a beret. The place went wild, and she sang them two new songs.",
+      ],
       photo: MAP_PHOTOS.niagara,
+      venue: VENUES["thunder/niagara"],
       side: "w",
     },
     {
@@ -125,6 +141,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
         "Three towns in three days: a theatre in Cambridge, two shows at the Music Hall in Boston, and a university gym in Waltham.",
         "When she came back to Boston in February, she told the audience that a new song had just been coming to her as she passed through. It was about a coyote.",
       ],
+      venue: VENUES["thunder/boston"],
       side: "e",
     },
     {
@@ -136,6 +153,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
         "It’s about Sam Shepard, who is on this tour to write a film, and who has a wife in California.",
       ],
       photo: { ...PHOTOS.shepard, position: "right 8%" },
+      venue: VENUES["thunder/augusta"],
       songs: ["coyote"],
       side: "w",
     },
@@ -144,6 +162,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
       title: "Bangor, Maine",
       date: "November 27, 1975",
       text: ["Today is Thanksgiving, when Americans go home to their families and eat too much. The tour plays a concert in Bangor."],
+      venue: VENUES["thunder/bangor"],
       side: "e",
     },
     {
@@ -152,6 +171,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
       date: "November 29, 1975",
       text: ["They cross into Canada. It’s Joni’s country, but not her part of it. She comes from the flat middle, more than two thousand kilometres to the west."],
       photo: MAP_PHOTOS.quebec,
+      venue: VENUES["thunder/quebec"],
       side: "e",
     },
     {
@@ -163,6 +183,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
         "There is a film of her singing it on this tour at Gordon Lightfoot’s house, with Dylan next to her on guitar, in a fur hat.",
       ],
       photo: PHOTOS.coyote,
+      venue: VENUES["thunder/toronto"],
       songs: ["coyote"],
       side: "n",
     },
@@ -175,6 +196,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
         "She isn’t talking to him any more. She’s talking to us.",
       ],
       photo: MAP_PHOTOS.montreal,
+      venue: VENUES["thunder/montreal"],
       songs: ["coyote"],
       side: "n",
     },
@@ -183,6 +205,8 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
       title: "Clinton, New Jersey",
       date: "December 7, 1975",
       text: ["The day before the big finish, the tour plays inside a prison for women. In “Coyote” Joni calls herself a prisoner, of the white lines on the road. We don’t know if she sang it here."],
+      photo: VENUE_PHOTOS.dylanGinsberg,
+      venue: VENUES["thunder/clinton"],
       side: "w",
     },
     {
@@ -193,6 +217,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
         "Madison Square Garden, and fourteen thousand people. The concert is for Rubin “Hurricane” Carter, a boxer in prison for murders that he says he didn’t commit.",
         "Joni introduces “Coyote” as a new song that just kept growing along the bus routes of the tour. Then the circus is over, and everybody goes home.",
       ],
+      venue: VENUES["thunder/new-york"],
       side: "e",
     },
   ],
@@ -207,6 +232,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
         "“Coyote” is in the show on this tour. She tells people that it came to her on the last one.",
       ],
       photo: PHOTOS.guerin,
+      venue: VENUES["guerin/minneapolis"],
       side: "w",
     },
     {
@@ -214,6 +240,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
       title: "West Lafayette, Indiana",
       date: "January 18, 1976",
       text: ["Neil Young turns up as a surprise. By the end of the year he’ll be on her record too, playing the harmonica on “Furry Sings the Blues.”"],
+      venue: VENUES["guerin/lafayette"],
       side: "e",
     },
     {
@@ -224,6 +251,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
         "Now it’s Bob Dylan who turns up. She sings “Both Sides Now” by herself while he plays guitar and taps his foot.",
         "In the next song, “Girl from the North Country,” he waits until halfway before he opens his mouth. The crowd would have cheered for a cough.",
       ],
+      venue: VENUES["guerin/austin"],
       side: "w",
     },
     {
@@ -235,6 +263,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
         "He plays for her, in bed. He also tells her that he doesn’t like her. She puts it in the song.",
       ],
       photo: { ...PHOTOS.furry, position: "center 15%" },
+      venue: VENUES["guerin/memphis"],
       songs: ["furry"],
       side: "w",
     },
@@ -243,6 +272,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
       title: "Durham, North Carolina",
       date: "February 7, 1976",
       text: ["At Duke University she plays a new song called “Traveling.” It’s about leaving a man, and the man is in the band. In a few months it will have another name: “Hejira.”"],
+      venue: VENUES["guerin/durham"],
       songs: ["hejira"],
       side: "e",
     },
@@ -254,6 +284,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
         "John Guerin explains to the local newspaper how he and Joni can work together. They never compete, he says. “Otherwise no two people could stand each other.”",
         "The article comes out on February 19. The tour has ten days left.",
       ],
+      venue: VENUES["guerin/cincinnati"],
       side: "w",
     },
     {
@@ -261,6 +292,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
       title: "Boston, Massachusetts",
       date: "February 19, 1976",
       text: ["The Music Hall again. In November she was here with Dylan, and “Coyote” was only an idea. Now it’s finished, and she sings it together with another new song, “Don Juan’s Reckless Daughter.” That one, she says, is the sequel."],
+      venue: VENUES["guerin/boston"],
       side: "e",
     },
     {
@@ -268,6 +300,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
       title: "College Park, Maryland",
       date: "February 22, 1976",
       text: ["She’s ill. She leaves the stage before the end of the first song, and the concert is cancelled."],
+      venue: VENUES["guerin/college-park"],
       side: "s",
     },
     {
@@ -275,6 +308,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
       title: "New Haven, Connecticut",
       date: "February 23, 1976",
       text: ["The next day she’s singing again, in the same hall where she joined Dylan’s tour for one night. That was a little more than three months ago."],
+      venue: VENUES["guerin/new-haven"],
       side: "e",
     },
     {
@@ -286,6 +320,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
         "She buys a pair of men’s black skates and goes out on Lake Mendota in a fur cape. The wind gets into it and pushes her along like a sail. Joel Bernstein takes the pictures, and they end up in the record.",
       ],
       photo: PHOTOS.mendotaIce,
+      venue: VENUES["guerin/madison"],
       songs: ["hejira"],
       side: "w",
     },
@@ -390,6 +425,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
         "The only exact dates of the whole spring. Dylan’s tour is on the road again. On May 15 Joni sings with them at a state school for boys in Gatesville, and on May 16 at a concert here.",
         "We don’t know if she came in the Mercedes. But Texas is on the way home.",
       ],
+      venue: VENUES["solo/fort-worth"],
       side: "w",
     },
     {
@@ -436,6 +472,7 @@ export const SOURCES: Record<JourneySlug, { name: string; url: string }[]> = {
     { name: "Chronology of appearances, 1975", url: `${CHRONOLOGY}1975` },
     { name: "Les Irvin, “The evolution of Coyote”", url: `${LIBRARY}4594` },
     { name: "Wally Breese, biography, 1976–1977", url: `${LIBRARY}2035` },
+    { name: "Review of the two shows in Niagara Falls, November 17, 1975", url: "https://dalearchives.blogspot.com/2022/02/nov-17-1975-review-rolling-thunder-revue.html" },
     { name: "Rolling Stone, on Joni at Gordon Lightfoot’s house", url: "https://www.rollingstone.com/music/music-features/joni-mitchell-coyote-bob-dylan-flashback-1165045/" },
     { name: "Wikipedia, “Rolling Thunder Revue”", url: "https://en.wikipedia.org/wiki/Rolling_Thunder_Revue" },
   ],
@@ -455,6 +492,34 @@ export const SOURCES: Record<JourneySlug, { name: string; url: string }[]> = {
     { name: "Joni on Trungpa, several interviews", url: `${LIBRARY}2658` },
     { name: "Chronology of appearances, 1976", url: `${CHRONOLOGY}1976` },
   ],
+};
+
+/** What each journey left behind: where every song began, and why the list isn't a straight line */
+export const JOURNEY_SONGS: Record<JourneySlug, { note: string; songs: { slug: string; stop: string; how: string }[] }> = {
+  thunder: {
+    note: "Twenty-five days and only one song, but it kept growing from town to town.",
+    songs: [
+      { slug: "coyote", stop: "augusta", how: "Two verses in Maine, a third in Toronto, the last one in Montreal." },
+    ],
+  },
+  guerin: {
+    note: "It isn’t a straight line. “Blue Motel Room” is about the drummer on this tour, but she wrote it months later, by herself, in Georgia.",
+    songs: [
+      { slug: "furry", stop: "memphis", how: "It began with a visit to an old man in his bedroom." },
+      { slug: "hejira", stop: "durham", how: "She was already singing it here, under another name." },
+    ],
+  },
+  solo: {
+    note: "Most of the record comes from this drive, but not in the order of the record. “Black Crow” isn’t on the road at all: it’s about leaving her house in British Columbia.",
+    songs: [
+      { slug: "strange-boy", stop: "damariscotta", how: "The flight attendant with the skateboard." },
+      { slug: "sharon", stop: "new-york", how: "A ferry, a mandolin and a wedding dress." },
+      { slug: "blue-motel", stop: "savannah", how: "A letter to the drummer from a motel by the sea." },
+      { slug: "refuge", stop: "boulder", how: "It starts with the teacher, and then tells the whole road." },
+      { slug: "amelia", stop: "arizona", how: "Six white lines in the sky." },
+      { slug: "black-crow", stop: "home", how: "The one from somewhere else." },
+    ],
+  },
 };
 
 /** What each marker opens on the map of the nine songs */

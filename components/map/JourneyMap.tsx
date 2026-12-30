@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { SYMBOL_MAP } from "@/components/shared/SymbolSVG";
 import { JOURNEYS, getJourneyBySlug } from "@/lib/journey-data";
-import { SONG_PLACES, SOURCES, STOPS } from "@/lib/map-stops";
+import { JOURNEY_SONGS, SONG_PLACES, SOURCES, STOPS } from "@/lib/map-stops";
 import { PHOTOS } from "@/lib/photos";
 import { MAP_HEIGHT, MAP_WIDTH, ROUTES, project, segmentsOf } from "@/lib/routes-coords";
 import { SONGS, getSongBySlug, type JourneySlug } from "@/lib/songs-data";
@@ -20,10 +20,12 @@ const DRAWN = Object.fromEntries(
     const points = ROUTES[slug].map((w) => project(w.coords));
     const xs = points.map((p) => p[0]);
     const ys = points.map((p) => p[1]);
+    // New York is almost at the edge of the drive: leave room for its label
+    const room = slug === "solo" ? 45 : 0;
     return [slug, {
       points,
       segments: segmentsOf(points),
-      box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] as [number, number, number, number],
+      box: [Math.min(...xs), Math.min(...ys), Math.max(...xs) + room, Math.max(...ys)] as [number, number, number, number],
       /** For each stop, its place along the route */
       stops: STOPS[slug].map((stop) => ROUTES[slug].findIndex((w) => w.id === stop.id)),
     }];
@@ -50,7 +52,20 @@ const REGIONS: { text: string; coords: [number, number]; turn?: number }[] = [
 const ALL: [number, number, number, number] = [240, 80, 1210, 770];
 
 /** On the Gulf the stops are so close that the car would sit on the next name */
-const ELBOW_ROOM: Record<JourneySlug, number> = { thunder: 0, guerin: 0, solo: 75 };
+const ELBOW_ROOM: Record<JourneySlug, number> = { thunder: 0, guerin: 0, solo: 88 };
+
+/** Elsewhere it is one name at a time. While you are at the first, the second keeps quiet. */
+const IN_THE_WAY: Record<string, string> = {
+  "thunder/niagara": "toronto",
+  "thunder/toronto": "niagara",
+  "guerin/durham": "college-park",
+  "guerin/cincinnati": "lafayette",
+};
+/** The same, only on a small screen */
+const IN_THE_WAY_PHONE: Record<string, string> = {
+  "solo/damariscotta": "new-york",
+  "solo/boulder": "arizona",
+};
 
 const PHONE_ZOOM: Record<JourneySlug, number> = { thunder: 1.7, guerin: 1.7, solo: 1.9 };
 
@@ -276,17 +291,19 @@ export default function JourneyMap() {
               const near = Math.abs(n + 1 - Math.max(1, stop)) <= 1;
               const [hx, hy] = DRAWN[journey].points[target];
               const gap = Math.hypot(point[0] - hx, point[1] - hy);
-              const crowded = stop > 0 && gap > 0 && gap < ELBOW_ROOM[journey];
+              const here = stop === n + 1;
+              const spot = `${journey}/${current?.id}`;
+              const crowded = stop > 0 && !here && (gap === 0 || gap < ELBOW_ROOM[journey] || IN_THE_WAY[spot] === s.id);
               return (
                 <span
                   key={waypoint.id}
-                  className={`map-stop${stop === n + 1 ? " is-here" : ""}${near ? " is-near" : ""}${n + 1 <= stop ? " is-seen" : ""}`}
+                  className={`map-stop${here ? " is-here" : ""}${IN_THE_WAY_PHONE[spot] === s.id ? " is-in-the-way" : ""}${near ? " is-near" : ""}${n + 1 <= stop ? " is-seen" : ""}`}
                   data-side={s.side}
                   aria-hidden="true"
                   style={placed(point)}
                 >
-                  <i>{s.songs && <Note />}</i>
-                  {!again && !crowded && <b>{waypoint.city}</b>}
+                  <i>{here ? stop : s.songs && <Note />}</i>
+                  {(here || !again) && !crowded && <b>{waypoint.city}</b>}
                 </span>
               );
             })}
@@ -339,6 +356,11 @@ export default function JourneyMap() {
 
           {journey && (
             <div className="map-travel" role="group" aria-label="Travel the journey">
+              <p className="map-travel__here" aria-hidden="true">
+                {current
+                  ? <>You are here: <strong>{current.title}</strong></>
+                  : <>{stops.length} stops. The first is <strong>{ROUTES[journey][0].city}</strong></>}
+              </p>
               <button type="button" className="map-button" aria-disabled={stop <= 1} onClick={() => stop > 1 && goTo(journey, stop - 1)}>
                 <span aria-hidden="true">←</span> <span>Back</span>
               </button>
@@ -353,7 +375,10 @@ export default function JourneyMap() {
                   aria-valuetext={current ? `${stop} of ${stops.length}: ${current.title}, ${current.date}` : "Not started"}
                 />
                 <span className="map-travel__ticks" aria-hidden="true">
-                  {stops.map((s, i) => <i key={s.id} className={s.songs ? "has-song" : undefined} data-on={i < stop || undefined} />)}
+                  {stops.map((s, i) => <i key={s.id} data-on={i < stop || undefined} />)}
+                </span>
+                <span className="map-travel__number" aria-hidden="true" style={{ left: `calc(18px + (100% - 36px) * ${(Math.max(1, stop) - 1) / (stops.length - 1)})` }}>
+                  {Math.max(1, stop)}
                 </span>
               </div>
               <button type="button" className="map-button" aria-disabled={stop === stops.length} onClick={() => stop < stops.length && goTo(journey, stop + 1)}>
@@ -408,6 +433,7 @@ export default function JourneyMap() {
 
 function JourneyStart({ journey }: { journey: JourneySlug }) {
   const data = getJourneyBySlug(journey);
+  const { note, songs } = JOURNEY_SONGS[journey];
   return (
     <div className="map-card" data-journey={journey}>
       <p className="map-card__when">{data.dateRange}</p>
@@ -416,6 +442,24 @@ function JourneyStart({ journey }: { journey: JourneySlug }) {
       <button type="button" className="map-button map-button--song" onClick={() => goTo(journey, 1)}>
         Start in {ROUTES[journey][0].city}
       </button>
+      <section className="map-born">
+        <h3>{songs.length === 1 ? "The song it left behind" : "The songs it left behind"}</h3>
+        <ul>
+          {songs.map(({ slug, stop, how }) => {
+            const number = STOPS[journey].findIndex((s) => s.id === stop) + 1;
+            return (
+              <li key={slug}>
+                <button type="button" onClick={() => goTo(journey, number)}>
+                  <strong><Note /> {getSongBySlug(slug)!.title}</strong>
+                  <span>{how}</span>
+                  <small>Go to stop {number} <span aria-hidden="true">→</span></small>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="map-card__text">{note}</p>
+      </section>
     </div>
   );
 }
