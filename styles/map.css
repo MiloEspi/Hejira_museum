@@ -308,6 +308,55 @@
 .map-marker[aria-expanded="true"] > span { box-shadow: 0 0 0 4px var(--j); }
 .map-marker:hover b { text-decoration: underline; text-underline-offset: 3px; }
 
+/* Where it is. A finger opens the card instead, and the card says it too. */
+.map-tip {
+  --off: 30px;
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + var(--off));
+  left: 50%;
+  translate: calc(-50% + var(--nudge, 0px)) 0;
+  display: grid;
+  gap: 5px;
+  width: max-content;
+  max-width: 260px;
+  padding: 10px 14px;
+  text-align: center;
+  font-style: normal;
+  color: #22160a;
+  background: #fbf4e2;
+  border: 1.5px solid var(--j);
+  border-radius: 3px;
+  box-shadow: 0 4px 14px rgba(43, 29, 16, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+/* The name is somewhere else, so the label comes closer */
+.map-marker:is([data-side="n"], [data-side="e"], [data-side="w"]) .map-tip { --off: 12px; }
+.map-tip[data-above] { top: auto; bottom: calc(100% + 12px); }
+.map-marker[data-side="n"] .map-tip[data-above] { bottom: calc(100% + 30px); }
+
+.map-tip strong {
+  font-family: var(--font-im-fell-english), serif;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.map-tip small {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+.map-marker[aria-expanded="false"]:focus-visible .map-tip { opacity: 1; visibility: visible; }
+@media (hover: hover) {
+  .map-marker[aria-expanded="false"]:hover .map-tip { opacity: 1; visibility: visible; }
+}
+.map-view__frame.is-held .map-tip { display: none; }
+
 .map-hint {
   margin-top: 6px;
   font-family: var(--font-reenie-beanie), cursive;

@@ -127,6 +127,36 @@ function whereIs(journey: JourneySlug, at: number) {
   return { point, facing: ahead[0] > behind[0] ? "right" as const : "left" as const };
 }
 
+/* ───────── Where a song is, on hover ───────── */
+
+const CANADA = ["Saskatchewan", "British Columbia"];
+
+/** "Beale Street, Memphis, Tennessee" is a place, and the region it is in */
+function placeOf(slug: string) {
+  const { where } = SONG_PLACES[slug];
+  const comma = where.lastIndexOf(", ");
+  const region = where.slice(comma + 2);
+  return {
+    name: where.slice(0, comma),
+    region: `${region}, ${CANADA.includes(region) ? "Canada" : "United States"}`,
+  };
+}
+
+/** The label opens under the marker: keep it inside the map, wherever that has been dragged */
+function fitTip(marker: HTMLElement) {
+  const tip = marker.querySelector<HTMLElement>(".map-tip");
+  const frame = marker.closest(".map-view__frame")?.getBoundingClientRect();
+  if (!tip || !frame) return;
+  const { left, width, top, bottom } = marker.getBoundingClientRect();
+  const center = left + width / 2;
+  const half = tip.offsetWidth / 2 + 8;
+  const nudge = Math.max(frame.left + half - center, 0) || Math.min(frame.right - half - center, 0);
+  tip.style.setProperty("--nudge", `${nudge}px`);
+  // The name of the song may be on that side too: 30px
+  const room = tip.offsetHeight + 38;
+  tip.toggleAttribute("data-above", bottom + room > frame.bottom && top - room > frame.top);
+}
+
 /* ───────── The map ───────── */
 
 export default function JourneyMap() {
@@ -270,6 +300,7 @@ export default function JourneyMap() {
             {!journey && SONGS.map((s) => {
               const Symbol = SYMBOL_MAP[s.slug];
               const point = project(s.coords);
+              const place = placeOf(s.slug);
               return (
                 <button
                   key={s.slug}
@@ -284,10 +315,16 @@ export default function JourneyMap() {
                   aria-expanded={openSong === s.slug}
                   aria-label={`${s.title}, ${SONG_PLACES[s.slug].where}`}
                   style={placed(point)}
+                  onPointerEnter={(e) => fitTip(e.currentTarget)}
+                  onFocus={(e) => fitTip(e.currentTarget)}
                   onClick={() => setOpenSong(s.slug)}
                 >
                   <span aria-hidden="true"><Symbol size={54} /></span>
                   <b aria-hidden="true">{s.title}</b>
+                  <i className="map-tip" aria-hidden="true">
+                    <strong>{place.name}</strong>
+                    <small>{place.region}</small>
+                  </i>
                 </button>
               );
             })}
