@@ -46,12 +46,6 @@ export const GALLERIES: Record<string, Photo[]> = {
       credit: "Eric Long, National Air and Space Museum. CC0",
       creditUrl: `${COMMONS}NASM-A19670093000-NASM2018-10361-000001.jpg`,
     }),
-    print("victor-feldman", 613, 493, {
-      alt: "Victor Feldman, in a dark cap and a white shirt, stands behind a row of tall drums on a stage",
-      caption: "Victor Feldman in San Francisco, April 1976. The vibraphone on this song is his. That night he was in charge of the congas.",
-      credit: "Antarctic96. CC BY-SA 3.0",
-      creditUrl: `${COMMONS}Victor_Feldman_1976.jpg`,
-    }),
   ],
   furry: [
     print("beale-street-2014", 1200, 800, {
@@ -59,12 +53,6 @@ export const GALLERIES: Record<string, Photo[]> = {
       caption: "Beale Street in June 2014, rebuilt and lit up. Joni saw it with wood over the windows. People still come to look, which is more or less what the song said.",
       credit: "Rick Dikeman. CC0",
       creditUrl: `${COMMONS}Looking_East_on_Beale_Street,_Memphis,_Tennessee,_June_2014.jpg`,
-    }),
-    print("neil-young-1976", 328, 494, {
-      alt: "Neil Young in a denim shirt, singing into a microphone he holds with one hand",
-      caption: "Neil Young in Austin, Texas, in November 1976. The harmonica on this song is his.",
-      credit: "© 1976 Mark Estabrook. Free to use with his name",
-      creditUrl: `${COMMONS}Neil_Young_in_Austin,_1976.jpg`,
     }),
     print("furry-lewis-marker", 1200, 675, {
       alt: "A blue metal sign headed Furry Lewis, beside a path and a small car park in a quiet town",
@@ -184,12 +172,6 @@ export const GALLERIES: Record<string, Photo[]> = {
       caption: "A Mark 15 hydrogen bomb. One like this has been lying in the mud off Tybee Island since 1958. She was running on the beach in front of it.",
       credit: "US Atomic Energy Commission. Public domain",
       creditUrl: `${COMMONS}Mk15.jpg`,
-    }),
-    print("joni-1974", 832, 948, {
-      alt: "Joni Mitchell on a dark stage in a long pale dress, playing an acoustic guitar",
-      caption: "Joni in Anaheim, California, on March 5, 1974, on tour with the L.A. Express. The band’s drummer was John Guerin. He’s back there in the dark somewhere.",
-      credit: "Matt Gibbons. CC BY 2.0",
-      creditUrl: `${COMMONS}Joni_Mitchell_in_1974.jpg`,
     }),
   ],
   refuge: [
