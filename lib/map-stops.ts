@@ -4,6 +4,13 @@ import type { JourneySlug } from "./songs-data";
 const COMMONS = "https://commons.wikimedia.org/wiki/File:";
 const LIBRARY = "https://jonimitchell.com/library/view.cfm?id=";
 
+/** A drawing in the house style (scripts/ilustracion). The caption says what it has to do with the song. */
+export interface Drawing {
+  src: string;
+  alt: string;
+  caption: string;
+}
+
 export interface MapStop {
   /** The waypoint in routes-coords.ts */
   id: string;
@@ -11,7 +18,7 @@ export interface MapStop {
   /** Only as exact as the source */
   date: string;
   text: string[];
-  photo?: Photo;
+  photo?: Photo | Drawing;
   /** Slugs of the songs that belong here */
   songs?: string[];
   /** Where its name goes on the map, so that names don't touch */
@@ -27,15 +34,6 @@ const MAP_PHOTOS = {
     caption: "Newcastle and Damariscotta in 1878. The inn is on the Newcastle side of the river.",
     credit: "Ruger and Stoner, Library of Congress. Public domain",
     creditUrl: `${COMMONS}Birds_eye_view_of_the_villages_of_New_Castle_%26_Damariscotta,_Lincoln_Co.,_Maine,_1878_LOC_81693311.jpg`,
-  },
-  arizona: {
-    src: "/photos/map/peach-springs-1976.webp",
-    width: 1140,
-    height: 766,
-    alt: "A small Mobil petrol station with three red pumps on a dirt road, under big clouds",
-    caption: "Peach Springs, Arizona, in 1976. She may never have stopped here, but it’s the right year.",
-    credit: "John Margolies, Library of Congress. Public domain",
-    creditUrl: `${COMMONS}Peach_Springs_Mobil,_Peach_Springs,_Arizona_LCCN2017707581.tif`,
   },
   newOrleans: {
     src: "/photos/map/camellia-grill-1976.webp",
@@ -95,6 +93,54 @@ const MAP_PHOTOS = {
     position: "center 60%",
   },
 } satisfies Record<string, Photo>;
+
+const DRAWINGS = {
+  coyote: {
+    src: "/illustrations/coyote.webp",
+    alt: "A coyote looks straight at you from a field of wheat. Behind him are a red grain elevator, a hawk, and a white car coming down an empty road.",
+    caption: "He looks at you, and you are in his field. The red tower is a grain elevator. They stand all over Saskatchewan, to store the wheat.",
+  },
+  furry: {
+    src: "/illustrations/furry-room.webp",
+    alt: "An old man with glasses and a grey moustache sits up in bed with a guitar and points at a woman in a beret. She holds up a bottle of whiskey. Through the window there is a Beale Street sign, boarded-up buildings, a pawn shop and a statue with a trumpet.",
+    caption: "She brought the whiskey. He pointed at her and said that he didn’t like her. Behind them is Beale Street, closed and falling down. In real life it wasn’t outside his window.",
+  },
+  hejira: {
+    src: "/illustrations/hejira.webp",
+    alt: "A woman in a beret skates across a frozen lake with her black cape open like wings. Her skates have left a long curved line from a town with a white dome.",
+    caption: "She is skating away from the last town of the tour. The white dome is in Madison: it’s the capitol of Wisconsin.",
+  },
+  sharon: {
+    src: "/illustrations/sharon.webp",
+    alt: "Seen from behind, a woman in a beret holds an instrument case and looks at a wedding dress in a lit shop window. A ferry and the Statue of Liberty are reflected in the glass.",
+    caption: "In the window, a life like Sharon’s. In her hand, the one she chose. The ferry that brought her is reflected in the glass.",
+  },
+  blackCrow: {
+    src: "/illustrations/black-crow.webp",
+    alt: "A big black crow dives towards something golden on a stony beach. Behind it are a ferry, a seaplane, mountains, and a small house among pine trees.",
+    caption: "A crow dives for something shiny. Joni thought that she was doing the same. Behind it are her house, and two of the ways out: the ferry and the seaplane.",
+  },
+  blueMotel: {
+    src: "/illustrations/blue-motel.webp",
+    alt: "A two-floor motel by the sea at night, all in blue. In the only lit room a woman with long blond hair is writing. A lighthouse shines behind the palm trees.",
+    caption: "One room is awake, and she is writing to him. The lighthouse is the one on Tybee Island. The real motel was called the DeSoto Beach.",
+  },
+  refuge: {
+    src: "/illustrations/refuge.webp",
+    alt: "A small white car on a winding road at night, under an enormous Earth. There are tall red rocks on the left and a little petrol station on the right.",
+    caption: "At a petrol station she saw a photo of the Earth, and she was too small to be in it. The red rocks are the Flatirons, above Boulder.",
+  },
+  amelia: {
+    src: "/illustrations/amelia.webp",
+    alt: "A white car on a straight desert road under six jets with six white trails. Beside the road, on the sand, is the shadow of an old plane.",
+    caption: "Six jets, six white lines, like the strings of a guitar. The shadow on the sand is Amelia’s plane. There is nothing above it.",
+  },
+  strangeBoy: {
+    src: "/illustrations/strange-boy.webp",
+    alt: "A man in a waistcoat and a flying red tie rides a yellow skateboard towards a river, past a white inn with four dolls in the cellar window",
+    caption: "A flight attendant over thirty, on a yellow skateboard. The dolls in the cellar window are in the song too.",
+  },
+} satisfies Record<string, Drawing>;
 
 export const STOPS: Record<JourneySlug, MapStop[]> = {
   thunder: [
@@ -409,7 +455,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
       title: "The desert, Arizona",
       date: "Spring or summer 1976",
       text: ["She looks up from the road. Six jets are leaving six white lines across the sky, like the strings of her guitar. They make her think of Amelia Earhart, who also travelled a long way by herself."],
-      photo: MAP_PHOTOS.arizona,
+      photo: DRAWINGS.amelia,
       songs: ["amelia"],
       side: "n",
     },
@@ -461,61 +507,58 @@ export const SOURCES: Record<JourneySlug, { name: string; url: string }[]> = {
 export const SONG_PLACES: Record<string, {
   where: string;
   text: string;
-  photo: Photo;
+  /** It tells the song, with something in it from the place. Photos of the places are for the journeys. */
+  drawing: Drawing;
   /** Where the title goes, if not under the marker */
   side?: "n" | "e" | "w";
 }> = {
   coyote: {
     where: "The road to Baljennie, Saskatchewan",
     text: "She wrote it on a bus in New England, about a man on the same tour. But the only place it names is this one, near the town where she grew up, where she once looked a real coyote in the face.",
-    photo: PHOTOS.saskatchewan,
+    drawing: DRAWINGS.coyote,
   },
   amelia: {
-    where: "The desert, Arizona",
+    where: "Somewhere in the desert, Arizona",
     text: "Driving home alone, she looked up and saw six jets leaving six white lines in the sky. She started talking to Amelia Earhart, a pilot who had been missing for thirty-nine years.",
-    photo: MAP_PHOTOS.arizona,
+    drawing: DRAWINGS.amelia,
   },
   furry: {
     where: "Beale Street, Memphis, Tennessee",
     text: "The day after a concert she went to visit an old bluesman, with whiskey and cigarettes. The street where he used to play was boarded up. He told her that he didn’t like her.",
-    photo: PHOTOS.fourthStreet,
-
+    drawing: DRAWINGS.furry,
     side: "w",
   },
   "strange-boy": {
     where: "Damariscotta, Maine",
     text: "She drove here from California with two friends, and fell in love with one of them for a short time. He was over thirty, and he had a yellow skateboard.",
-    photo: MAP_PHOTOS.damariscotta,
-
+    drawing: DRAWINGS.strangeBoy,
     side: "n",
   },
   hejira: {
     where: "Lake Mendota, Madison, Wisconsin",
     text: "Her tour ended here in an ice storm, and so did her engagement. She put on black skates and went out on the lake. She had already written the song about leaving.",
-    photo: PHOTOS.mendotaIce,
+    drawing: DRAWINGS.hejira,
   },
   sharon: {
     where: "Staten Island, New York",
     text: "She took the ferry to buy an old instrument, and saw a wedding dress in a shop window. That night she wrote to a friend from childhood, for more than eight minutes.",
-    photo: PHOTOS.statenFerry,
-
+    drawing: DRAWINGS.sharon,
     side: "e",
   },
   "black-crow": {
     where: "The Sunshine Coast, British Columbia",
     text: "Joni had a stone house here, a good place to hide. To leave it she needed a ferry, a car, a seaplane, a taxi and a train. One day she watched a crow dive for something shiny.",
-    photo: PHOTOS.sunshineCoast,
+    drawing: DRAWINGS.blackCrow,
   },
   "blue-motel": {
     where: "Tybee Island, near Savannah, Georgia",
     text: "She stopped at an old motel by the sea to get healthy. In the evenings she wrote a slow song to the drummer she had left, to ask if he still loved her.",
-    photo: PHOTOS.tybee,
+    drawing: DRAWINGS.blueMotel,
   },
   refuge: {
     where: "Boulder, Colorado",
     text: "A Buddhist teacher told her to stop thinking about herself, and for three days she did. The song starts with him, and then goes back over the whole road home.",
-    photo: PHOTOS.trungpa,
-
+    drawing: DRAWINGS.refuge,
     side: "n",
   },
 };

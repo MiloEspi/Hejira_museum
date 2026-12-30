@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import RadioSlot from "@/components/radio/RadioSlot";
+import RadioStrip from "@/components/radio/RadioStrip";
 import { SYMBOL_MAP } from "@/components/shared/SymbolSVG";
 import { JOURNEYS, getJourneyBySlug } from "@/lib/journey-data";
 import { SONG_PLACES, SOURCES, STOPS } from "@/lib/map-stops";
@@ -11,6 +13,7 @@ import MapView, { placed, type MapTarget } from "./MapView";
 import PhotoPlate from "./PhotoPlate";
 import SongCard from "./SongCard";
 import StopCard, { Note } from "./StopCard";
+import { TicketFace, Way } from "./Ticket";
 import Vehicle from "./Vehicle";
 
 /* ───────── The three routes, on paper ───────── */
@@ -35,15 +38,19 @@ const DRAWN = Object.fromEntries(
   stops: number[];
 }>;
 
+/** The names on the land have a clearing in the drawing: moving one means painting it again (mapa.py) */
 const REGIONS: { text: string; coords: [number, number]; turn?: number }[] = [
-  { text: "Pacific Ocean", coords: [-125.6, 38], turn: -72 },
-  { text: "the Rockies", coords: [-109.6, 44.2], turn: -4 },
-  { text: "the plains", coords: [-99, 44.6] },
-  { text: "Texas", coords: [-100, 32.8] },
-  { text: "the South", coords: [-84.4, 35.4] },
-  { text: "Canada", coords: [-97.4, 51.4], turn: 2 },
-  { text: "Ontario", coords: [-86.5, 50.3], turn: -3 },
+  { text: "Pacific Ocean", coords: [-127.2, 40], turn: -76 },
+  { text: "Atlantic Ocean", coords: [-70.2, 34.6], turn: -8 },
   { text: "Gulf of Mexico", coords: [-91.6, 26], turn: -4 },
+  { text: "Canada", coords: [-91.6, 53.4], turn: -1 },
+  { text: "Saskatchewan", coords: [-106, 55.5], turn: 3 },
+  { text: "Ontario", coords: [-86.5, 50.6], turn: -3 },
+  { text: "the Rockies", coords: [-105.6, 45.2], turn: 2 },
+  { text: "the plains", coords: [-96.3, 41.3] },
+  { text: "the desert", coords: [-107.2, 31.2], turn: 2 },
+  { text: "Texas", coords: [-99.6, 31.6] },
+  { text: "the South", coords: [-86.4, 31.9], turn: -3 },
 ];
 
 /** The nine songs, with room for their names */
@@ -152,9 +159,24 @@ function fitTip(marker: HTMLElement) {
   const half = tip.offsetWidth / 2 + 8;
   const nudge = Math.max(frame.left + half - center, 0) || Math.min(frame.right - half - center, 0);
   tip.style.setProperty("--nudge", `${nudge}px`);
-  // The name of the song may be on that side too: 30px
-  const room = tip.offsetHeight + 38;
+  // The name of the song may be on that side too: 34px
+  const room = tip.offsetHeight + 42;
   tip.toggleAttribute("data-above", bottom + room > frame.bottom && top - room > frame.top);
+}
+
+/* ───────── What comes next ───────── */
+
+/** The next stop, and after the last one the next journey. Its colour is the journey it leads to. */
+function wayOn(journey: JourneySlug, stop: number) {
+  const next = STOPS[journey][stop];
+  if (next) {
+    const city = ROUTES[journey].find((w) => w.id === next.id)!.city.replace("?", "");
+    return { journey, stop: stop + 1, small: stop ? "Next stop" : "Start in", big: city };
+  }
+  const after = JOURNEYS[JOURNEYS.findIndex((j) => j.slug === journey) + 1];
+  return after
+    ? { journey: after.slug, stop: 0, small: "Next journey", big: after.name }
+    : { journey: null, stop: 0, small: "Back to", big: "The nine songs" };
 }
 
 /* ───────── The map ───────── */
@@ -170,6 +192,7 @@ export default function JourneyMap() {
   const target = journey ? DRAWN[journey].stops[Math.max(0, stop - 1)] : 0;
   const at = useTravel(journey, target);
   const vehicle = journey ? whereIs(journey, at) : null;
+  const way = journey ? wayOn(journey, stop) : null;
   const song = openSong && !journey ? getSongBySlug(openSong) : undefined;
 
   const choose = (next: JourneySlug | null) => {
@@ -224,6 +247,7 @@ export default function JourneyMap() {
           <h1>Hejira</h1>
           <p>a map of three journeys, 1975 – 1976</p>
         </div>
+        <RadioStrip />
         <div className="map-tabs" role="group" aria-label="What the map shows">
           <button type="button" aria-pressed={!journey} onClick={() => choose(null)}>
             <strong>Nine songs</strong>
@@ -246,9 +270,11 @@ export default function JourneyMap() {
             label={journey ? `Map of the ${getJourneyBySlug(journey).name}` : "Map of the nine songs"}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- a backdrop that has to stretch with the zoom */}
-            <img className="map-paint" src="/maps/journey-wash.webp" alt="" draggable={false} />
+            <img className="map-paint" src="/maps/journey-ground.webp" alt="" draggable={false} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="map-paint" src="/maps/journey-lines.svg" alt="" draggable={false} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="map-paint" src="/maps/journey-relief.webp" alt="" draggable={false} />
 
             {REGIONS.map((region) => (
               <span key={region.text} className="map-region" aria-hidden="true" style={{ ...placed(project(region.coords)), rotate: `${region.turn ?? 0}deg` }}>
@@ -259,6 +285,7 @@ export default function JourneyMap() {
             <svg className="map-routes" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true">
               {JOURNEYS.map(({ slug }) => (
                 <g key={slug} data-journey={slug} className={!journey ? "is-quiet" : slug === journey ? "is-chosen" : "is-faint"}>
+                  <path className="map-routes__edge" d={DRAWN[slug].segments.map((segment) => segment.d).join("")} />
                   {DRAWN[slug].segments.map((segment, i) => (
                     <path key={i} d={segment.d} className={slug === journey && i < at ? "is-done" : undefined} />
                   ))}
@@ -319,7 +346,7 @@ export default function JourneyMap() {
                   onFocus={(e) => fitTip(e.currentTarget)}
                   onClick={() => setOpenSong(s.slug)}
                 >
-                  <span aria-hidden="true"><Symbol size={54} /></span>
+                  <span aria-hidden="true"><Symbol size={64} /></span>
                   <b aria-hidden="true">{s.title}</b>
                   <i className="map-tip" aria-hidden="true">
                     <strong>{place.name}</strong>
@@ -337,9 +364,9 @@ export default function JourneyMap() {
             </p>
           )}
 
-          {journey && (
+          {journey && way && (
             <div className="map-travel" role="group" aria-label="Travel the journey">
-              <button type="button" className="map-button" aria-disabled={stop <= 1} onClick={() => stop > 1 && goTo(journey, stop - 1)}>
+              <button type="button" className="map-button map-button--back" aria-disabled={stop <= 1} onClick={() => stop > 1 && goTo(journey, stop - 1)}>
                 <span aria-hidden="true">←</span> <span>Back</span>
               </button>
               <div className="map-travel__slider">
@@ -356,8 +383,8 @@ export default function JourneyMap() {
                   {stops.map((s, i) => <i key={s.id} className={s.songs ? "has-song" : undefined} data-on={i < stop || undefined} />)}
                 </span>
               </div>
-              <button type="button" className="map-button" aria-disabled={stop === stops.length} onClick={() => stop < stops.length && goTo(journey, stop + 1)}>
-                <span>{stop ? "Next" : "Start"}</span> <span aria-hidden="true">→</span>
+              <button type="button" className="map-button map-button--next" data-journey={way.journey ?? undefined} onClick={() => goTo(way.journey, way.stop)}>
+                <Way small={way.small} big={way.big} />
               </button>
             </div>
           )}
@@ -379,12 +406,8 @@ export default function JourneyMap() {
             </div>
           )}
           {journey && !current && <JourneyStart journey={journey} />}
-          {journey && current && (
-            <>
-              <StopCard stop={current} journey={journey} number={stop} total={stops.length} />
-              {stop === stops.length && <NextJourney after={journey} onChoose={choose} />}
-            </>
-          )}
+          {journey && current && <StopCard stop={current} journey={journey} number={stop} total={stops.length} />}
+          <RadioSlot />
         </aside>
       </div>
 
@@ -413,18 +436,9 @@ function JourneyStart({ journey }: { journey: JourneySlug }) {
       <p className="map-card__when">{data.dateRange}</p>
       <h2 className="map-card__title">{data.name}</h2>
       {data.description.map((paragraph) => <p key={paragraph} className="map-card__text">{paragraph}</p>)}
-      <button type="button" className="map-button map-button--song" onClick={() => goTo(journey, 1)}>
-        Start in {ROUTES[journey][0].city}
+      <button type="button" className="map-ticket" onClick={() => goTo(journey, 1)}>
+        <TicketFace picture={<Vehicle journey={journey} facing="right" />} small="Start in" big={ROUTES[journey][0].city} />
       </button>
     </div>
-  );
-}
-
-function NextJourney({ after, onChoose }: { after: JourneySlug; onChoose: (slug: JourneySlug | null) => void }) {
-  const next = JOURNEYS[JOURNEYS.findIndex((j) => j.slug === after) + 1];
-  return (
-    <button type="button" className="map-button map-button--next" onClick={() => onChoose(next?.slug ?? null)}>
-      {next ? `Next journey: ${next.name}` : "Back to the nine songs"} <span aria-hidden="true">→</span>
-    </button>
   );
 }

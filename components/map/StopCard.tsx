@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { getSongBySlug, type JourneySlug } from "@/lib/songs-data";
 import type { MapStop } from "@/lib/map-stops";
 import PhotoPlate from "./PhotoPlate";
+import SongTicket from "./Ticket";
 
 export default function StopCard({ stop, journey, number, total }: {
   stop: MapStop;
@@ -16,14 +16,7 @@ export default function StopCard({ stop, journey, number, total }: {
       <p className="map-card__where">Stop {number} of {total}</p>
       {stop.photo && <PhotoPlate photo={stop.photo} />}
       {stop.text.map((paragraph) => <p key={paragraph} className="map-card__text">{paragraph}</p>)}
-      {stop.songs?.map((slug) => {
-        const song = getSongBySlug(slug)!;
-        return (
-          <Link key={slug} href={`/song/${slug}`} className="map-button map-button--song">
-            <Note /> {song.title}
-          </Link>
-        );
-      })}
+      {stop.songs?.map((slug) => <SongTicket key={slug} song={getSongBySlug(slug)!} />)}
     </article>
   );
 }
