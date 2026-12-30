@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Song } from "@/lib/songs-data";
 import { SONGS } from "@/lib/songs-data";
 import type { SongContent } from "@/lib/song-content";
+import { GALLERIES, JONI_PHOTOS } from "@/lib/gallery";
 import { SYMBOL_MAP } from "@/components/shared/SymbolSVG";
 import SpotifyPlayer, { type Playback, type PlayerHandle } from "./SpotifyPlayer";
 import { LYRIC_TIMINGS } from "@/lib/lyric-timings";
@@ -14,6 +15,7 @@ import LyricNote from "./LyricNote";
 import Marked from "./Marked";
 import Prose from "@/components/shared/Prose";
 import ReferencePlate from "./ReferencePlate";
+import Gallery from "./Gallery";
 
 interface Props {
   song: Song;
@@ -35,30 +37,6 @@ const JOURNEY_LABELS: Record<string, string> = {
 };
 
 /* Journey colors now come from CSS custom properties via data-journey attribute */
-
-const p = (filename: string) => `/photos/${encodeURIComponent(filename)}`;
-
-const SONG_BG_PHOTOS: Record<string, { file: string; pos: string }> = {
-  "coyote":      { file: "Joni black crow skiing no look.jpg", pos: "10% center" },
-  "amelia":      { file: "Joni smiling pretty, session with sky on her lap.jpg", pos: "center" },
-  "furry":       { file: "joni smoking.webp", pos: "center" },
-  "strange-boy": { file: "another skiing, very white joni.jfif", pos: "60% center" },
-  "hejira":      { file: "Hejira winter ice black crow smiling.jfif", pos: "35% center" },
-  "sharon":      { file: "Joni unedited album art.jpg", pos: "40% center" },
-  "black-crow":  { file: "Joni french model, black crow sitting down.webp", pos: "center 30%" },
-  "blue-motel":  { file: "Hejira_good_definition_albumart.jpg", pos: "15% center" },
-  "refuge":      { file: "Very edited photo, hand man, black crow.webp", pos: "center" },
-};
-
-/* Only photos with enough resolution to be shown at gallery size */
-const GALLERY_PHOTOS: { file: string; pos: string; alt: string }[] = [
-  { file: "Joni black crow skiing no look.jpg", pos: "10% center", alt: "Joni Mitchell skating across a frozen lake, her black cape spread like wings" },
-  { file: "Joni smiling pretty, session with sky on her lap.jpg", pos: "center", alt: "Joni Mitchell smiling in a black beret, a pair of black ice skates hanging in front of her" },
-  { file: "Hejira_good_definition_albumart.jpg", pos: "15% center", alt: "Cover of Hejira: Joni Mitchell with a highway running through her" },
-  { file: "Joni unedited album art.jpg", pos: "40% center", alt: "Joni Mitchell in a black beret and fur cape, holding a cigarette" },
-  { file: "Joni french model, black crow sitting down.webp", pos: "center 30%", alt: "Joni Mitchell crouching in a studio, wrapped in a black fur cape and feathered cap" },
-  { file: "Very edited photo, hand man, black crow.webp", pos: "center", alt: "Joni Mitchell in a feathered cap with her arms spread, eyes closed, behind a man's raised hand" },
-];
 
 /** Enter and Space, like a real button */
 function onActivate(e: KeyboardEvent, action: () => void) {
@@ -86,12 +64,10 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
   // With only the short clip there is no minute to jump to
   const [previewOnly, setPreviewOnly] = useState(false);
   const storyRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const bgPhoto = SONG_BG_PHOTOS[song.slug];
+  const bgPhoto = JONI_PHOTOS.find((photo) => photo.background?.song === song.slug);
 
   const songIndex = SONGS.findIndex((s) => s.slug === song.slug);
   const prevSong = songIndex > 0 ? SONGS[songIndex - 1] : null;
-  // Three photos per song, rotating through the set
-  const gallery = [0, 1, 2].map((i) => GALLERY_PHOTOS[(songIndex + i * 2) % GALLERY_PHOTOS.length]);
   const nextSong = songIndex < SONGS.length - 1 ? SONGS[songIndex + 1] : null;
 
   const SymbolIcon = SYMBOL_MAP[song.slug];
@@ -181,20 +157,18 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
               <SymbolIcon size={80} />
             </div>
           )}
-          <div className="song-page__hero-meta">
-            <span className="song-page__journey-badge" style={{
-              borderColor: "var(--accent)",
-              color: "var(--accent)",
-            }}>
-              {JOURNEY_LABELS[song.journey]}
-            </span>
-          </div>
-          <h1 className="song-page__title">{song.title}</h1>
-          <p className="song-page__location">{song.city}</p>
-          <div className="song-page__hero-details">
-            <span>{song.duration}</span>
-            <span className="song-page__dot">·</span>
-            <span>{song.personnel[0]?.instrument}</span>
+          {/* A paper label, so the words can be read over any part of the photo */}
+          <div className="song-page__hero-label">
+            <div className="song-page__hero-meta">
+              <span className="song-page__journey-badge">{JOURNEY_LABELS[song.journey]}</span>
+            </div>
+            <h1 className="song-page__title">{song.title}</h1>
+            <p className="song-page__location">{song.city}</p>
+            <div className="song-page__hero-details">
+              <span>{song.duration}</span>
+              <span className="song-page__dot">·</span>
+              <span>{song.personnel[0]?.instrument}</span>
+            </div>
           </div>
           <div className="song-page__hero-links">
             <a href="#story" className="song-page__skip">The story ↓</a>
@@ -231,7 +205,7 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
         {bgPhoto && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p(bgPhoto.file)} alt="" className="song-page__section-bg-img" style={{ objectPosition: bgPhoto.pos }} aria-hidden="true" />
+            <img src={`/photos/${encodeURIComponent(bgPhoto.file)}`} alt="" className="song-page__section-bg-img" style={{ objectPosition: bgPhoto.background?.position }} aria-hidden="true" />
             <div className="song-page__section-bg-tint" aria-hidden="true" />
           </>
         )}
@@ -435,14 +409,7 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
       {/* Photo Gallery */}
       <section id="gallery" className="song-page__gallery">
         <h2 className="song-page__section-title">Gallery</h2>
-        <div className="song-page__gallery-grid">
-          {gallery.map((photo) => (
-            <div key={photo.file} className="song-page__gallery-item">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p(photo.file)} alt={photo.alt} loading="lazy" style={{width: "100%", height: "100%", objectFit: "cover", objectPosition: photo.pos}} />
-            </div>
-          ))}
-        </div>
+        <Gallery photos={GALLERIES[song.slug]} />
       </section>
 
       {/* Navigation Footer */}
@@ -464,6 +431,9 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
         <div className="song-page__footer-divider" />
         <Link href="/the-map" className="song-page__footer-back">
           ← Back to the Map
+        </Link>
+        <Link href={`/credits#${song.slug}`} className="song-page__footer-credits">
+          Credits and sources
         </Link>
       </footer>
     </div>
