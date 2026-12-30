@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { flushSync } from "react-dom";
 import Image from "next/image";
 import type { Photo } from "@/lib/photos";
 
@@ -16,17 +17,12 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
   const [index, setIndex] = useState<number | null>(null);
   const photo = index === null ? null : photos[index];
 
-  // Opened once the picture and its buttons are in place, so that the focus has somewhere to go
-  const isOpen = index !== null;
-  useEffect(() => {
-    if (!isOpen) return;
-    dialog.current?.showModal();
-    closeButton.current?.focus();
-  }, [isOpen]);
-
   const open = (i: number) => {
     opener.current = i;
-    setIndex(i);
+    // The picture and its buttons have to be there first, so that the focus has somewhere to go
+    flushSync(() => setIndex(i));
+    if (!dialog.current?.open) dialog.current?.showModal();
+    closeButton.current?.focus();
   };
   const close = () => dialog.current?.close();
   const step = (by: number) => setIndex((i) => (i === null ? i : (i + by + photos.length) % photos.length));
@@ -67,7 +63,12 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
         data-lenis-prevent
         onClick={(e) => { if (e.target === e.currentTarget) close(); }}
         onKeyDown={onKeyDown}
-        onClose={() => { setIndex(null); thumbs.current[opener.current]?.focus(); }}
+        onClose={() => {
+          // The browser reports a close late: another picture may be open by now
+          if (dialog.current?.open) return;
+          setIndex(null);
+          thumbs.current[opener.current]?.focus();
+        }}
       >
         {photo && (
           <>
