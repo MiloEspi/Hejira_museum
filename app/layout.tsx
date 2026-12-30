@@ -7,6 +7,7 @@ import {
   Reenie_Beanie,
   Homemade_Apple,
 } from "next/font/google";
+import RadioDock from "@/components/radio/RadioDock";
 import LenisProvider from "@/components/shared/LenisProvider";
 import "@/styles/globals.css";
 
@@ -76,6 +77,7 @@ export default function RootLayout({
     >
       <body>
         <LenisProvider>{children}</LenisProvider>
+        <RadioDock />
       </body>
     </html>
   );

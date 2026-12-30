@@ -1,0 +1,307 @@
+import { useSyncExternalStore } from "react";
+import { SONGS } from "./songs-data";
+
+/**
+ * The music of the whole site: one player that goes on from page to page.
+ * The sound comes from the album as Joni Mitchell's label publishes it on YouTube,
+ * so nothing is hosted here and nobody needs an account.
+ * YouTube asks for its player to stay in sight while it sounds: see RadioDock.
+ */
+const VIDEOS: Record<string, string> = {
+  "coyote": "LsJunrvPw_g",
+  "amelia": "BsWVRN8DDjs",
+  "furry": "1BF4nnl4c0I",
+  "strange-boy": "10DtMv_0MqA",
+  "hejira": "3V6Qq1QHttI",
+  "sharon": "ON3SPq2w1pA",
+  "black-crow": "cuxJm33eGHU",
+  "blue-motel": "4Raw8Hmlj4c",
+  "refuge": "VfLH0xJByiI",
+};
+
+export interface Radio {
+  /** The song in the player; null while there is none */
+  slug: string | null;
+  /**
+   * "stuck": no sound came, and the play button may help. "tap": it did not help,
+   * so this browser wants a tap on the video itself.
+   */
+  status: "off" | "loading" | "stuck" | "tap" | "playing" | "paused" | "failed";
+  /** In seconds */
+  position: number;
+  duration: number;
+}
+
+export const clock = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+/* ───────── YouTube ───────── */
+
+interface Player {
+  loadVideoById(video: { videoId: string; startSeconds: number }): void;
+  playVideo(): void;
+  pauseVideo(): void;
+  seekTo(seconds: number, allowSeekAhead: boolean): void;
+  getCurrentTime(): number;
+  getDuration(): number;
+  getPlayerState(): number;
+  destroy(): void;
+}
+
+interface YouTube {
+  Player: new (element: HTMLElement, options: {
+    host: string;
+    width: string;
+    height: string;
+    videoId: string;
+    playerVars: Record<string, string | number>;
+    events: {
+      onReady(): void;
+      onStateChange(event: { data: number }): void;
+      onError(): void;
+    };
+  }) => Player;
+}
+
+declare global {
+  interface Window {
+    YT?: YouTube;
+    onYouTubeIframeAPIReady?: () => void;
+    hejiraRadio?: Live;
+  }
+}
+
+interface Live {
+  radio: Radio;
+  listeners: Set<() => void>;
+  player: Player | null;
+  ready: boolean;
+  /** What YouTube last said the player was doing */
+  state: number | null;
+  /** What the player was last told to play */
+  loaded: { slug: string; from: number } | null;
+  /** Songs in a row that would not play */
+  failures: number;
+  /** Times in a row that the play button did not help */
+  silences: number;
+  /** Goes up when the music is stopped, so that a late answer from YouTube is ignored */
+  session: number;
+  ticking?: ReturnType<typeof setInterval>;
+  waiting?: ReturnType<typeof setTimeout>;
+  /** The songs still to come, so that none repeats until all nine have been heard */
+  bag: string[];
+}
+
+const OFF: Radio = { slug: null, status: "off", position: 0, duration: 0 };
+const fresh = (): Live => ({
+  radio: OFF, listeners: new Set(), player: null, ready: false, state: null,
+  loaded: null, failures: 0, silences: 0, session: 0, bag: [],
+});
+
+/**
+ * It lives on the window: while the site is being edited this file is loaded again
+ * and again, and the buttons must not lose the video that is already sounding.
+ */
+const live: Live = typeof window === "undefined" ? fresh() : (window.hejiraRadio ??= fresh());
+
+/* Its script announces itself only once: ask for it once, and look whether it is already here */
+let youtube: Promise<YouTube> | null = null;
+
+function loadYouTube() {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  youtube ??= new Promise((resolve, reject) => {
+    window.onYouTubeIframeAPIReady = () => resolve(window.YT!);
+    const script = document.createElement("script");
+    script.src = "https://www.youtube.com/iframe_api";
+    script.onerror = () => {
+      script.remove();
+      youtube = null;
+      reject(new Error("YouTube did not load"));
+    };
+    document.body.appendChild(script);
+  });
+  return youtube;
+}
+
+/* ───────── What everyone can read ───────── */
+
+function set(change: Partial<Radio>) {
+  live.radio = { ...live.radio, ...change };
+  live.listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  live.listeners.add(listener);
+  return () => void live.listeners.delete(listener);
+}
+
+/** Pick only what you need: a component renders again when that changes, not at every tick. */
+export function useRadio<T extends string | number | boolean | null | Radio>(pick: (radio: Radio) => T): T {
+  return useSyncExternalStore(subscribe, () => pick(live.radio), () => pick(OFF));
+}
+
+/* ───────── The player ───────── */
+
+const ENDED = 0, PLAYING = 1, PAUSED = 2;
+/** How long to wait for a sound before asking the visitor for help */
+const PATIENCE = 8000;
+
+/** Where the video goes, in RadioDock */
+const findHost = () => document.getElementById("radio-video");
+
+function wait() {
+  clearTimeout(live.waiting);
+  live.waiting = setTimeout(() => {
+    live.silences += 1;
+    set({ status: live.silences > 1 ? "tap" : "stuck" });
+  }, PATIENCE);
+}
+
+/** Asks the player, so that the bar is right even if one of its messages gets lost */
+function tick() {
+  const { player, ready, radio } = live;
+  if (!player || !ready) return;
+  // The video is gone from the page
+  if (!findHost()?.firstChild) return stop();
+  onState(player.getPlayerState());
+  if (live.radio.status !== "playing") return;
+  const position = player.getCurrentTime();
+  const duration = player.getDuration();
+  if (position !== radio.position || duration !== radio.duration) set({ position, duration });
+}
+
+function onState(state: number) {
+  if (state === live.state) return;
+  live.state = state;
+  if (state === PLAYING) {
+    clearTimeout(live.waiting);
+    live.failures = 0;
+    live.silences = 0;
+    set({ status: "playing" });
+    tick();
+  } else if (state === PAUSED) {
+    clearTimeout(live.waiting);
+    set({ status: "paused" });
+  } else if (state === ENDED) {
+    playNext();
+  }
+}
+
+function onError() {
+  live.failures += 1;
+  if (live.failures < 3) return playNext();
+  clearTimeout(live.waiting);
+  clearInterval(live.ticking);
+  set({ status: "failed" });
+}
+
+function load(slug: string, from: number) {
+  live.loaded = { slug, from };
+  clearInterval(live.ticking);
+  live.ticking = setInterval(tick, 250);
+  if (live.player && live.ready) {
+    live.player.loadVideoById({ videoId: VIDEOS[slug], startSeconds: from });
+    return;
+  }
+  // Still on its way: it looks at what is wanted when it is ready
+  if (live.player) return;
+
+  const mine = live.session;
+  loadYouTube().then((YT) => {
+    const host = findHost();
+    const first = live.loaded;
+    if (mine !== live.session || live.player || !host || !first) return;
+    // YouTube swaps this element for its iframe, so React must not own it
+    const slot = document.createElement("div");
+    host.replaceChildren(slot);
+    live.ready = false;
+    live.state = null;
+    live.player = new YT.Player(slot, {
+      host: "https://www.youtube-nocookie.com",
+      width: "100%",
+      height: "100%",
+      videoId: VIDEOS[first.slug],
+      // The site has its own buttons
+      playerVars: { autoplay: 1, controls: 0, playsinline: 1, rel: 0, start: Math.floor(first.from) },
+      events: {
+        onReady: () => {
+          if (mine !== live.session) return;
+          live.ready = true;
+          if (live.loaded && live.loaded !== first) load(live.loaded.slug, live.loaded.from);
+        },
+        onStateChange: ({ data }) => { if (mine === live.session) onState(data); },
+        onError: () => { if (mine === live.session) onError(); },
+      },
+    });
+  }, () => {
+    if (mine !== live.session) return;
+    clearTimeout(live.waiting);
+    clearInterval(live.ticking);
+    set({ status: "failed" });
+  });
+}
+
+/** Takes the video away, and forgets it */
+function clear() {
+  live.session += 1;
+  clearInterval(live.ticking);
+  clearTimeout(live.waiting);
+  live.player?.destroy();
+  findHost()?.replaceChildren();
+  live.player = null;
+  live.ready = false;
+  live.state = null;
+  live.loaded = null;
+  live.failures = 0;
+}
+
+/* ───────── What the buttons do ───────── */
+
+export function playSong(slug: string, from?: number) {
+  live.bag = live.bag.filter((s) => s !== slug);
+  const { radio, ready, player } = live;
+  if (radio.slug === slug && ready && (radio.status === "playing" || radio.status === "paused")) {
+    if (from !== undefined) seek(from);
+    player?.playVideo();
+    return;
+  }
+  set({ slug, status: "loading", position: from ?? 0, duration: 0 });
+  wait();
+  load(slug, from ?? 0);
+}
+
+/** Any of the nine */
+export function playNext() {
+  if (!live.bag.length) {
+    const bag = SONGS.map((s) => s.slug).filter((s) => s !== live.radio.slug);
+    for (let i = bag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [bag[i], bag[j]] = [bag[j], bag[i]];
+    }
+    live.bag = bag;
+  }
+  playSong(live.bag[live.bag.length - 1]);
+}
+
+export function toggle() {
+  const { slug, status, position } = live.radio;
+  if (!slug) playNext();
+  else if (status === "playing") live.player?.pauseVideo();
+  else if (status === "paused") live.player?.playVideo();
+  else {
+    // It never got to sound: start over, now that there is a click to back it
+    clear();
+    playSong(slug, position);
+  }
+}
+
+export function seek(seconds: number) {
+  live.player?.seekTo(seconds, true);
+  set({ position: seconds });
+}
+
+export function stop() {
+  clear();
+  live.silences = 0;
+  set(OFF);
+}

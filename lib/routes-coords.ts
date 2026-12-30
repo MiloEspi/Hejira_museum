@@ -1,11 +1,11 @@
 import { geoAlbers } from "d3-geo";
 import type { JourneySlug } from "./songs-data";
 
-/** Size of the drawing in public/maps/journey-wash.webp and journey-lines.svg. */
+/** Size of the drawing in public/maps/journey-*.webp and journey-lines.svg. */
 export const MAP_WIDTH = 1400;
 export const MAP_HEIGHT = 900;
 
-/** The projection must stay the same as in scripts/build-journey-map.mjs. */
+/** The projection must stay the same as in scripts/build-journey-map.mjs and scripts/ilustracion/mapa.py. */
 const projection = geoAlbers()
   .rotate([96, 0])
   .center([0, 39.4])

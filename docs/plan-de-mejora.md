@@ -97,6 +97,7 @@ Sí, se puede. Los 9 temas están en Apple Music con preview de 30 segundos, y e
 
 - **Recomendado:** el reproductor oficial de Spotify en cada canción, cargado recién cuando se toca "Listen". Quien tenga la sesión iniciada puede escuchar el tema entero; el resto, un preview.
 - **Descartado:** subir los MP3 (sin licencia) y usar los previews de Apple como ambientación (sus condiciones los limitan a promocionar la tienda).
+- **Cambio del 30/12/2026:** Spotify se reemplazó por un solo reproductor para todo el sitio (`lib/radio.ts`), con los audios oficiales de YouTube: temas enteros y sin cuenta. YouTube exige que su video quede a la vista, de 200×200 como mínimo.
 - **Ambiente opcional:** viento en la intro, ruta en el mapa y motor de avión en Amelia, con grabaciones de uso libre. Apagado por defecto y con un botón visible.
 
 ## Orden de trabajo

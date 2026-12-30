@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
+import { lyrics } from "@/lib/lyrics";
 
-/** The four verses in album order, with what each one is about */
+/** The four verses in album order: what happens in each, and two of its lines */
 const VERSES = [
-  { title: "The ranch and the studio", gist: "He gets up when she goes to bed.", lines: [82, 94, 70, 88, 60] },
-  { title: "The farmhouse", gist: "A fire they don’t stop for, a bar band, a dance.", lines: [90, 64, 84, 96, 72] },
-  { title: "The road to Baljennie", gist: "A real coyote, and the same eyes.", lines: [76, 92, 86, 58, 80] },
-  { title: "The coffee shop", gist: "Morning. He’s watching the waitresses.", lines: [88, 72, 94, 66, 84] },
+  { title: "The ranch", gist: "He gets up when she goes to bed.", lines: lyrics.coyote[0].slice(2, 4), art: "ranch" },
+  { title: "The fire", gist: "A farmhouse burning, then a bar and a dance.", lines: lyrics.coyote[3].slice(0, 2), art: "farmhouse" },
+  { title: "The coyote", gist: "A real one, with the same eyes as the man.", lines: lyrics.coyote[5].slice(0, 2), art: "coyote" },
+  { title: "The coffee shop", gist: "Morning. He’s watching the waitresses.", lines: lyrics.coyote[7].slice(0, 2), art: "breakfast" },
 ];
 
 /** Dates and changes: Les Irvin, “The evolution of Coyote”, jonimitchell.com */
@@ -22,7 +24,7 @@ const NIGHTS = [
   },
   {
     date: "Dec 1", place: "Toronto", verses: [0, 1, 2], added: [1],
-    text: "Five days later there is a farmhouse on fire. She doesn’t add it at the end. She opens the song up and puts it in the middle.",
+    text: "Five days later there is a new verse, about a farmhouse they drove past while it burned. She doesn’t add it at the end. She puts it in the middle.",
   },
   {
     date: "Dec 2", place: "Toronto", verses: [0, 1, 2], added: [],
@@ -46,8 +48,8 @@ export default function WrittenOnTour() {
   return (
     <div className="tour">
       <div className="tour__intro">
-        <h3 className="tour__heading">Written in front of everyone</h3>
-        <p>There are tapes of those concerts, so you can hear the song grow. Pick a night.</p>
+        <h3 className="tour__heading">She wrote this song on tour, one verse at a time</h3>
+        <p>“Coyote” wasn’t finished when she first sang it in public. Go night by night and watch the verses arrive.</p>
       </div>
 
       <div className="tour__nights" role="group" aria-label="Nights of the tour">
@@ -67,6 +69,10 @@ export default function WrittenOnTour() {
 
       <p className="tour__text" aria-live="polite">{night.text}</p>
 
+      <button type="button" className="tour__next" onClick={() => setIndex((index + 1) % NIGHTS.length)}>
+        {index === NIGHTS.length - 1 ? "Start again" : "Next night →"}
+      </button>
+
       <ol className="tour__verses">
         {VERSES.map((verse, i) => {
           const written = (night.verses as number[]).includes(i);
@@ -76,19 +82,21 @@ export default function WrittenOnTour() {
               {written ? (
                 <>
                   {isNew && <span className="tour__new">New tonight</span>}
+                  <Image className="tour__art" src={`/illustrations/ref/${verse.art}.svg`} width={800} height={600} alt="" unoptimized />
                   <span className="tour__verse-title">{verse.title}</span>
                   <span className="tour__gist">{verse.gist}</span>
-                  <span className="tour__scrawl" aria-hidden="true">
-                    {verse.lines.map((width, line) => <i key={line} style={{ width: `${width}%` }} />)}
+                  <span className="tour__lines">
+                    {verse.lines.map((line) => <span key={line}>{line}</span>)}
                   </span>
                 </>
               ) : (
-                <span className="tour__blank">Not written yet</span>
+                <span className="tour__blank">{verse.title}<br />not written yet</span>
               )}
             </li>
           );
         })}
       </ol>
+      <p className="tour__footnote">The lines on the cards are as she sang them on the album.</p>
     </div>
   );
 }

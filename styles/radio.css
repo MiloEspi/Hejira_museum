@@ -1,0 +1,173 @@
+/* ============================================================
+   THE MUSIC — a strip of paper with the song, and the video in its corner
+   ============================================================ */
+
+.radio-strip {
+  display: flex;
+  flex: 1 1 270px;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
+  min-width: 0;
+  height: 64px;
+  padding: 0 10px;
+  color: var(--ink);
+  text-align: left;
+  background: rgba(255, 250, 236, 0.45);
+  border: 1.5px solid rgba(74, 53, 32, 0.45);
+  border-radius: 3px;
+}
+.radio-strip--off { cursor: pointer; }
+.radio-strip--off:hover { background: rgba(255, 250, 236, 0.9); }
+
+.radio-strip__song { flex: 1; min-width: 0; }
+.radio-strip__top { display: flex; align-items: center; gap: 8px; }
+
+.radio-strip .now-playing__state { color: #7a4a1e; font-size: 13px; }
+.radio-strip .now-playing__time { color: var(--ink-soft); font-size: 13px; }
+.radio-strip .now-playing__title { display: block; color: var(--ink); }
+.radio-strip a.now-playing__title:hover { text-decoration: underline; text-underline-offset: 3px; }
+.radio-strip .now-playing__toggle { background: var(--ink); }
+.radio-strip .now-playing__toggle svg { fill: #fbf5e7; }
+.radio-strip .now-playing__next svg { fill: var(--ink); }
+
+/* In the strip the line of the song is part of the text, not of the edge */
+.radio-strip .now-playing__progress {
+  position: static;
+  display: block;
+  height: 14px;
+  background-image: linear-gradient(90deg, #b5432a var(--played), rgba(74, 53, 32, 0.28) var(--played));
+}
+
+/* ───────── The video ───────── */
+
+/* The cover, like a photo stuck in the notebook */
+.radio-dock {
+  position: fixed;
+  z-index: 60;
+  right: 18px;
+  bottom: 18px;
+  padding: 9px 9px 0;
+  color: var(--ink);
+  background: #fbf6e9;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(74, 53, 32, 0.22), 0 8px 26px rgba(20, 12, 4, 0.38);
+}
+.radio-dock[hidden] { display: none; }
+
+/* Lying on the page it is an ordinary photo: it scrolls, and passes under the navigation */
+.radio-dock[data-laid] { position: absolute; z-index: 5; right: auto; bottom: auto; }
+
+/* The same bar as the songs have, on the pages without one */
+.radio-bar { position: fixed; z-index: 55; top: 0; left: 0; right: 0; height: 64px; }
+.radio-bar .now-playing { position: relative; top: 0; }
+body:has(.radio-bar) .musician { padding-top: 64px; }
+
+.radio-dock__caption { display: flex; align-items: center; width: 200px; height: 44px; margin: 0 auto; }
+.radio-dock__caption span, .radio-slot span {
+  flex: 1;
+  padding-left: 4px;
+  font-family: var(--font-reenie-beanie), cursive;
+  font-size: 26px;
+  line-height: 1;
+}
+.radio-dock__button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.radio-dock__button:last-child { margin: 0 -9px 0 -6px; }
+.radio-dock__button svg { fill: none; stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.radio-dock__button:hover svg { stroke: #b5432a; }
+.radio-dock__button:focus-visible { outline: 2px solid var(--ink); outline-offset: -6px; }
+
+/* YouTube asks for 200 by 200 at least, with nothing on top */
+.radio-dock__video { width: 200px; height: 200px; margin: 0 auto; background: #000; }
+.radio-dock__video iframe { display: block; border: 0; }
+
+/* ───────── The gap where it lies: as big as the photo ───────── */
+
+.radio-slot { display: none; flex: none; width: 218px; height: 253px; margin: 20px auto 0; }
+[data-photo-down] .radio-slot, .radio-slot--open { display: block; }
+.radio-slot--open {
+  margin: 0;
+  padding: 9px;
+  color: var(--ink);
+  background: #fbf6e9;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(74, 53, 32, 0.22), 0 8px 26px rgba(20, 12, 4, 0.22);
+}
+.radio-slot img { width: 200px; height: 200px; object-fit: cover; }
+.radio-slot span { display: block; padding-top: 9px; }
+
+/* ───────── Listen, on the page of a song ───────── */
+
+.listen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px 44px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 44px 24px 52px;
+}
+/* As wide as the longest title, so nothing moves when "Listen to" turns into "Pause" */
+.listen__words { flex: 0 1 390px; }
+.listen__button {
+  min-height: 52px;
+  padding: 10px 24px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 16px;
+  color: #fbf5e7;
+  background: var(--ink);
+  border: 0;
+  border-radius: 26px;
+  cursor: pointer;
+}
+.listen__button:hover { background: var(--ink-soft); }
+.listen__button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.listen__note {
+  max-width: 330px;
+  margin-top: 14px;
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 19px;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+/* On the map it lines up with the column of text */
+@media (min-width: 901px) {
+  body:has(.map-page) .radio-dock:not([data-laid]) { right: max(42px, calc(50% - 752px)); }
+}
+
+/* On a laptop the title, the song and the tabs still share one line */
+@media (min-width: 1300px) and (max-width: 1500px) {
+  .map-page .map-head { column-gap: 18px; }
+  .map-head .radio-strip { flex-basis: 236px; gap: 10px; padding: 0 4px 0 8px; }
+  .map-head .radio-strip .now-playing__time { display: none; }
+  .map-head .radio-strip .now-playing__title { font-size: 18px; }
+  .map-head .map-tabs { gap: 6px; }
+  .map-head .map-tabs button { padding-inline: 10px; }
+  .map-head .map-tabs strong { font-size: 18px; }
+}
+
+@media (max-width: 900px) {
+  .radio-dock:not([data-laid]) { right: 10px; bottom: 10px; }
+  /* Above the buttons of the journey */
+  body:has(.map-travel) .radio-dock:not([data-laid]) { bottom: 76px; }
+  /* The card of a song takes the bottom of the screen */
+  body:has(.map-card--song) .radio-dock:not([data-laid]) { top: 10px; bottom: auto; }
+  body:has(.radio-dock:not([hidden], [data-laid])) .map-card--song { max-height: calc(100dvh - 274px); }
+}
+@media (max-width: 600px) {
+  .listen { flex-direction: column; text-align: center; }
+  .listen__words { flex-basis: auto; }
+  .listen__note { margin-inline: auto; }
+  .listen .radio-slot { text-align: left; }
+  .map-head .radio-strip { flex-basis: 100%; max-width: none; }
+}

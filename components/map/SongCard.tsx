@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { Ref } from "react";
 import { SONG_PLACES } from "@/lib/map-stops";
 import type { Song } from "@/lib/songs-data";
 import PhotoPlate from "./PhotoPlate";
+import SongTicket from "./Ticket";
 
 /** What a marker opens. On a phone it slides over the bottom of the screen. */
 export default function SongCard({ song, onClose, ref }: { song: Song; onClose: () => void; ref: Ref<HTMLElement> }) {
@@ -22,9 +22,9 @@ export default function SongCard({ song, onClose, ref }: { song: Song; onClose: 
       <p className="map-card__when">Track {song.trackNumber}</p>
       <h2 id="song-card-title" className="map-card__title">{song.title}</h2>
       <p className="map-card__where">{place.where}</p>
-      <PhotoPlate photo={place.photo} />
+      <PhotoPlate photo={place.drawing} />
       <p className="map-card__text">{place.text}</p>
-      <Link href={`/song/${song.slug}`} className="map-button map-button--song">Enter the song</Link>
+      <div className="map-card__go"><SongTicket song={song} /></div>
     </section>
   );
 }

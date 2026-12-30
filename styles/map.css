@@ -120,7 +120,7 @@
   height: clamp(400px, calc(100vh - 230px), 700px);
   overflow: hidden;
   overflow: clip;
-  background: #ede1c8;
+  background: #e6dcc3;
   border: 1px solid rgba(61, 40, 24, 0.45);
   border-radius: 2px;
   cursor: grab;
@@ -184,10 +184,10 @@
   position: absolute;
   translate: -50% -50%;
   font-family: var(--font-reenie-beanie), cursive;
-  font-size: 23px;
+  font-size: 26px;
   line-height: 1;
-  color: #5a3a20;
-  opacity: 0.72;
+  color: #4a2e18;
+  opacity: 0.62;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -201,8 +201,12 @@
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
-.map-routes .is-quiet { opacity: 0.32; }
-.map-routes .is-faint { opacity: 0.1; }
+/* Pale paper on both sides of the line, to tell it from the land */
+.map-routes .map-routes__edge { stroke: #f7edd6; stroke-width: 5.5; stroke-dasharray: none; opacity: 0.6; }
+.map-routes .is-chosen .map-routes__edge { stroke-width: 8; stroke-dasharray: none; opacity: 0.6; }
+.map-routes :is(.is-faint, .is-quiet) .map-routes__edge { display: none; }
+.map-routes .is-quiet { opacity: 0.26; }
+.map-routes .is-faint { opacity: 0.14; }
 .map-routes .is-chosen path { stroke-width: 2.5; stroke-dasharray: 2 7; opacity: 0.85; }
 .map-routes .is-chosen path.is-done { stroke-width: 3; stroke-dasharray: none; opacity: 0.5; }
 /* The road that brought us here, on top of all the others */
@@ -345,8 +349,8 @@
   position: absolute;
   display: grid;
   place-items: center;
-  width: 60px;
-  height: 60px;
+  width: 70px;
+  height: 70px;
   translate: -50% -50%;
   background: none;
   border: 0;
@@ -357,8 +361,8 @@
 .map-marker > span {
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
+  width: 68px;
+  height: 68px;
   overflow: hidden;
   background: #fbf4e2;
   border: 2px solid var(--j);
@@ -372,7 +376,7 @@
   top: 100%;
   left: 50%;
   translate: -50% 2px;
-  font-size: 19px;
+  font-size: 23px;
 }
 
 .map-marker[data-side="n"] b { top: auto; bottom: 100%; translate: -50% -2px; }
@@ -386,7 +390,7 @@
 
 /* Where it is. A finger opens the card instead, and the card says it too. */
 .map-tip {
-  --off: 30px;
+  --off: 34px;
   position: absolute;
   z-index: 1;
   top: calc(100% + var(--off));
@@ -412,7 +416,7 @@
 /* The name is somewhere else, so the label comes closer */
 .map-marker:is([data-side="n"], [data-side="e"], [data-side="w"]) .map-tip { --off: 12px; }
 .map-tip[data-above] { top: auto; bottom: calc(100% + 12px); }
-.map-marker[data-side="n"] .map-tip[data-above] { bottom: calc(100% + 30px); }
+.map-marker[data-side="n"] .map-tip[data-above] { bottom: calc(100% + 34px); }
 
 .map-tip strong {
   font-family: var(--font-im-fell-english), serif;
@@ -432,7 +436,7 @@
 .map-marker[aria-expanded="false"]:focus-visible .map-tip,
 .map-dot.is-open .map-tip { opacity: 1; visibility: visible; }
 @media (hover: hover) {
-  .map-marker[aria-expanded="false"]:hover .map-tip,
+  .map-marker:hover .map-tip,
   .map-dot:hover .map-tip { opacity: 1; visibility: visible; }
 }
 .map-dot .map-tip { --off: 10px; }
@@ -471,8 +475,111 @@
   border-radius: 3px;
   cursor: pointer;
 }
-.map-button:hover { filter: brightness(1.2); }
-.map-button[aria-disabled="true"] { opacity: 0.4; cursor: default; filter: none; }
+.map-button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+
+/* Going back is possible. Going on is the invitation. */
+.map-button--back { min-height: 48px; color: var(--ink); background: none; border-color: rgba(61, 40, 24, 0.5); }
+.map-button--back:not([aria-disabled="true"]):hover { background: rgba(255, 250, 236, 0.9); }
+
+/* Always as wide, so that the slider doesn't move under the hand */
+.map-button--next {
+  justify-content: space-between;
+  gap: 14px;
+  width: 262px;
+  min-height: 66px;
+  padding: 8px 12px 8px 20px;
+  box-shadow: 0 4px 10px rgba(43, 29, 16, 0.35);
+  transition: translate 0.2s ease, box-shadow 0.2s ease;
+}
+.map-button--next:hover { translate: 0 -2px; box-shadow: 0 7px 16px rgba(43, 29, 16, 0.42); }
+.map-button--next:active { translate: 0 1px; box-shadow: 0 2px 5px rgba(43, 29, 16, 0.4); }
+
+.map-way { flex: 1; min-width: 0; text-align: left; }
+.map-way small {
+  display: block;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.map-way strong {
+  display: block;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.12;
+}
+
+.map-arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--j, var(--ink-soft));
+  background: #fbf4e2;
+  border-radius: 50%;
+  transition: translate 0.2s ease;
+}
+:is(.map-button--next, .map-ticket):hover .map-arrow { translate: 4px 0; }
+
+/* A ticket: the picture on the stub, two bites where it tears */
+.map-ticket {
+  --stub: 92px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 92px;
+  margin-top: 18px;
+  padding-right: 16px;
+  color: #fbf4e2;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 5px rgba(43, 29, 16, 0.4));
+  transition: translate 0.2s ease, filter 0.2s ease;
+}
+.map-ticket::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(to right, #fbf4e2 var(--stub), var(--j) var(--stub));
+  border-radius: 5px;
+  mask:
+    radial-gradient(circle at var(--stub) 0, transparent 8px, #000 8.5px),
+    radial-gradient(circle at var(--stub) 100%, transparent 8px, #000 8.5px);
+  mask-composite: intersect;
+}
+.map-ticket:hover { translate: 0 -3px; filter: drop-shadow(0 8px 10px rgba(43, 29, 16, 0.42)); }
+.map-ticket:active { translate: 0 1px; filter: drop-shadow(0 1px 2px rgba(43, 29, 16, 0.45)); }
+
+.map-ticket__stub { flex: none; display: grid; place-items: center; width: var(--stub); }
+.map-ticket__symbol {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  overflow: hidden;
+  border: 2px solid var(--j);
+  border-radius: 50%;
+}
+.map-ticket .map-way {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-right: 12px;
+  padding: 12px 0 12px 18px;
+  border-left: 2px dashed rgba(251, 244, 226, 0.55);
+}
+.map-ticket .map-way small { font-size: 16px; }
+.map-ticket .map-way strong { margin-top: 2px; font-size: 27px; }
+
+/* The arrow moves a little when the ticket appears, and then keeps still */
+@media (prefers-reduced-motion: no-preference) {
+  .map-ticket .map-arrow { animation: map-this-way 0.9s ease-in-out 0.9s 3; }
+}
+@keyframes map-this-way { 50% { transform: translateX(6px); } }
 
 .map-travel {
   display: flex;
@@ -600,8 +707,6 @@
   line-height: 1.42;
 }
 
-.map-card .map-button { margin: 14px 10px 0 0; }
-
 .map-card__close {
   position: absolute;
   top: 0;
@@ -628,6 +733,8 @@
   border: 7px solid #fbf6e8;
   box-shadow: 0 2px 9px rgba(43, 29, 16, 0.35);
 }
+/* Drawings are never cropped: the details at the edges are part of the story */
+.map-photo--drawing img { height: auto; }
 .map-photo figcaption {
   margin-top: 6px;
   font-family: var(--font-courier-prime), monospace;
@@ -704,14 +811,6 @@
   font-size: 14px;
   line-height: 1.35;
   color: var(--j);
-}
-
-.map-button--next {
-  width: 100%;
-  margin-top: 14px;
-  color: var(--ink);
-  background: none;
-  border-color: rgba(61, 40, 24, 0.5);
 }
 
 @media (min-width: 901px) {
@@ -827,8 +926,8 @@
   /* Only the stop you are at and its neighbours keep their name */
   .map-stop:not(.is-near) b { display: none; }
 
-  .map-side { order: 1; scroll-margin-bottom: 80px; }
-  .map-side :is(a, button) { scroll-margin-bottom: 80px; }
+  .map-side { order: 1; scroll-margin-bottom: 130px; }
+  .map-side :is(a, button) { scroll-margin-bottom: 130px; }
   .map-travel {
     position: sticky;
     z-index: 10;
@@ -849,7 +948,7 @@
     bottom: 0;
     max-height: 72vh;
     max-height: 72dvh;
-    padding: 16px 18px 22px;
+    padding: 16px 18px 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     background: #f3e9d2;
@@ -859,6 +958,16 @@
   }
   .map-card--song .map-card__close { position: sticky; float: right; top: 0; }
   .map-card--song .map-card__title { padding-right: 0; }
+  /* The way in stays in sight while the text moves behind it */
+  .map-card__go {
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    margin: 8px -18px 0;
+    padding: 10px 18px 18px;
+    background: linear-gradient(transparent, #f3e9d2 12px);
+  }
+  .map-card__go .map-ticket { margin-top: 0; }
 }
 
 @media (max-width: 600px) {
@@ -890,9 +999,13 @@
   .map-marker svg { width: 42px; height: 42px; }
   .map-marker b { font-size: 16px; }
 
-  .map-travel { gap: 10px; }
-  .map-travel .map-button { padding: 8px 14px; }
-  .map-travel .map-button:first-of-type span + span { position: absolute; clip-path: inset(50%); }
+  /* The slider on top, and the whole width for the thumb */
+  .map-travel { flex-wrap: wrap; gap: 4px 10px; }
+  .map-travel__slider { order: -1; flex: 1 0 100%; }
+  .map-travel__here { order: -2; }
+  .map-travel input { height: 40px; }
+  .map-button--back { min-height: 62px; }
+  .map-button--next { flex: 1; width: auto; min-height: 62px; }
 
   /* A name beside its marker would fall off the edge */
   .map-marker[data-side="e"] b { top: 100%; left: 50%; translate: -50% 2px; }

@@ -1,11 +1,16 @@
 /**
- * Paints the country behind the journeys map:
- *   public/maps/journey-wash.webp   watercolour regions
- *   public/maps/journey-lines.svg   pen outlines, sharp at any zoom
- * Run from the project root: node scripts/build-journey-map.mjs
- * The projection must stay the same as in lib/routes-coords.ts.
+ * Draws the continent behind the journeys map:
+ *   public/maps/journey-ground.webp   paper, water and the colour of the land
+ *   public/maps/journey-lines.svg     pen outlines, sharp at any zoom
+ *   public/maps/journey-relief.webp   mountains, desert, wheat, woods and coast, on a clear background
+ * The shapes come from here; scripts/ilustracion/mapa.py paints them (needs Chrome and Pillow).
+ * Run from the project root: node scripts/build-journey-map.mjs [ground|relief] [--draft]
+ * The projection must stay the same as in lib/routes-coords.ts and mapa.py.
  */
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
+import nodePath from "node:path";
 import sharp from "sharp";
 import { geoAlbers, geoPath } from "d3-geo";
 import { feature, mesh } from "topojson-client";
@@ -29,20 +34,6 @@ const country = (id) => feature(worldTopo, worldTopo.objects.countries).features
 const canada = country("124");
 const mexico = country("484");
 
-const REGIONS = [
-  ["#5e8c52", ["53", "41"]], // Pacific northwest
-  ["#d4915a", ["04", "35"]], ["#daa060", ["06", "32"]], // southwest
-  ["#93785a", ["30", "16", "56", "08", "49"]], // Rockies
-  ["#dcc06a", ["38", "46", "31", "20", "40"]], // plains
-  ["#7e9a6a", ["27", "19", "29", "17", "18", "39"]], // midwest
-  ["#6a98b4", ["55", "26"]], // the cold lakes
-  ["#b08650", ["09", "25", "33", "44", "50", "23", "36", "34", "42"]], // northeast
-  ["#7a8a5a", ["10", "24", "11", "54", "51", "37", "21", "47"]], // Appalachia
-  ["#5f8040", ["01", "28", "22", "05", "13", "45"]], // deep south
-  ["#c08a54", ["48"]], ["#4a8a54", ["12"]], // Texas, Florida
-];
-const regionOf = Object.fromEntries(REGIONS.flatMap(([color, ids]) => ids.map((id) => [id, color])));
-
 // The Canadian shores of the Great Lakes, by hand. The American side is exact:
 // the states are painted on top and cut the rest.
 const LAKES = [
@@ -53,7 +44,13 @@ const LAKES = [
   [[-87.6, 41.5], [-86.6, 41.8], [-86, 43], [-86.4, 44], [-85.4, 45.3], [-84.8, 45.9], [-86, 46.1], [-87.2, 45.9], [-88.1, 44.6], [-88, 43], [-87.9, 42]],
   [[-96.8, 50.4], [-96.4, 51.1], [-97, 51.8], [-98.3, 53.2], [-97.9, 53.8], [-97.1, 52.7], [-96.3, 51.4], [-96.2, 50.5]],
 ];
-const ring = (points) => `${points.map((p, i) => `${i ? "L" : "M"}${projection(p).map((n) => n.toFixed(1))}`).join("")}Z`;
+/** A smooth shore through the points (Catmull-Rom) */
+const ring = (points) => {
+  const at = points.map((p) => projection(p));
+  const p = (i) => at[(i + at.length) % at.length];
+  const f = (a, b, c, k) => [0, 1].map((n) => (a[n] + ((c[n] - b[n]) * k) / 6).toFixed(1));
+  return `M${p(0).map((n) => n.toFixed(1))}${at.map((_, i) => `C${f(p(i), p(i - 1), p(i + 1), 1)} ${f(p(i + 1), p(i), p(i + 2), -1)} ${f(p(i + 1), p(0), p(0), 0)}`).join("")}Z`;
+};
 const lakes = LAKES.map(ring).join("");
 
 const line = (coordinates) => path({ type: "LineString", coordinates });
@@ -66,44 +63,57 @@ const provinces = [
   [[-66.4, 48], [-68.4, 47.9], [-69.05, 47.4]],
 ].map(line).join("");
 
-const statePaths = states.map((f) => ({ d: path(f), color: regionOf[String(f.id)] ?? "#d9c8a6" }));
-const nation = path(mesh(usTopo, usTopo.objects.states, (a, b) => a === b && !["02", "15", "72", "78", "60", "66", "69"].includes(String(a.id))));
-const inner = path(mesh(usTopo, usTopo.objects.states, (a, b) => a !== b));
 const north = path(canada);
 const south = path(mexico);
+const land = states.map((f) => path(f)).join("");
 
-const wash = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="2400" height="${(2400 * HEIGHT) / WIDTH}">
-<defs>
-  <filter id="paint" x="-5%" y="-5%" width="110%" height="110%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="3" seed="5"/>
-    <feDisplacementMap in="SourceGraphic" scale="7"/>
-    <feGaussianBlur stdDeviation="0.9"/>
-  </filter>
-  <filter id="blotch" x="0" y="0" width="100%" height="100%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.009" numOctaves="4" seed="11"/>
-    <feColorMatrix values="0 0 0 0 0.95  0 0 0 0 0.89  0 0 0 0 0.79  1.9 0 0 0 -0.78"/>
-  </filter>
-  <filter id="sea"><feGaussianBlur stdDeviation="7"/></filter>
-  <clipPath id="land"><path d="${north}${south}${statePaths.map((s) => s.d).join("")}"/></clipPath>
-</defs>
-<rect width="${WIDTH}" height="${HEIGHT}" fill="#ede1c8"/>
-<g filter="url(#sea)" fill="none" stroke="#6f97a5" stroke-width="26" opacity="0.42"><path d="${north}${south}${nation}"/></g>
-<path d="${north}${south}${statePaths.map((s) => s.d).join("")}" fill="#ede1c8"/>
-<g filter="url(#paint)">
-  <path d="${north}" fill="#c3b88c" opacity="0.6"/>
-  <path d="${south}" fill="#d8c79a" opacity="0.6"/>
-  <path d="${lakes}" fill="#efe5d0"/>
-  <path d="${lakes}" fill="#8fb1bd" opacity="0.65"/>
-  ${statePaths.map((s) => `<path d="${s.d}" fill="#efe5d0"/><path d="${s.d}" fill="${s.color}" fill-opacity="0.66" stroke="${s.color}" stroke-width="2.4" stroke-opacity="0.4"/>`).join("\n  ")}
-</g>
-<g clip-path="url(#land)"><rect width="${WIDTH}" height="${HEIGHT}" filter="url(#blotch)" opacity="0.45"/></g>
-</svg>`;
+/* The coast is a full line and a border is a broken one. The two sources do not agree
+   on the borders to the pixel, so the states' version of them is left out. */
+const borders = mesh(worldTopo, worldTopo.objects.countries, (a, b) => {
+  const pair = [String(a.id), String(b.id)];
+  return a !== b && pair.includes("840") && (pair.includes("124") || pair.includes("484"));
+});
+const borderPoints = borders.coordinates.flatMap((part) => part.slice(1).flatMap((to, i) => {
+  const [a, b] = [projection(part[i]), projection(to)];
+  const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2));
+  return Array.from({ length: steps + 1 }, (_, k) => [a[0] + ((b[0] - a[0]) * k) / steps, a[1] + ((b[1] - a[1]) * k) / steps]);
+})).filter(([x, y]) => x > -60 && y > -60 && x < WIDTH + 60 && y < HEIGHT + 60);
+const onBorder = (point) => {
+  const [x, y] = projection(point);
+  return borderPoints.some(([bx, by]) => Math.hypot(bx - x, by - y) < 3.5);
+};
 
-await sharp(Buffer.from(wash)).webp({ quality: 72 }).toFile("public/maps/journey-wash.webp");
+const FAR = ["02", "15", "72", "78", "60", "66", "69"];
+const shore = mesh(usTopo, usTopo.objects.states, (a, b) => a === b && !FAR.includes(String(a.id)));
+const coastUS = path({
+  type: "MultiLineString",
+  coordinates: shore.coordinates.flatMap((part) => {
+    const pieces = [[]];
+    for (const point of part) {
+      if (onBorder(point)) pieces.push([]);
+      else pieces.at(-1).push(point);
+    }
+    return pieces.filter((piece) => piece.length > 1);
+  }),
+});
+const coastOf = (id) => path(mesh(worldTopo, worldTopo.objects.countries, (a, b) => a === b && String(a.id) === id));
+const coast = coastUS + coastOf("124") + coastOf("484");
+const inner = path(mesh(usTopo, usTopo.objects.states, (a, b) => a !== b));
 
 fs.writeFileSync(
   "public/maps/journey-lines.svg",
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" fill="none" stroke="#3d2818" stroke-linejoin="round">` +
-  `<path d="${north}${south}" stroke-width=".7" opacity=".35"/><path d="${provinces}" stroke-width=".6" stroke-dasharray="4 3" opacity=".3"/>` +
-  `<path d="${inner}" stroke-width=".5" opacity=".34"/><path d="${nation}" stroke-width=".9" opacity=".6"/></svg>\n`,
+  `<path d="${coast}" stroke-width=".9" opacity=".6"/>` +
+  `<path d="${path(borders)}" stroke-width="1" stroke-dasharray="7 3 1.5 3" opacity=".5"/>` +
+  `<path d="${inner}${provinces}" stroke-width=".55" stroke-dasharray="3 2.4" opacity=".34"/></svg>\n`,
 );
+
+const work = fs.mkdtempSync(nodePath.join(os.tmpdir(), "hejira-map-"));
+fs.writeFileSync(nodePath.join(work, "shapes.json"), JSON.stringify({ north, south, land, lakes, coast }));
+// White where there is land: nothing grows on the water
+await sharp(Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}"><rect width="100%" height="100%"/>` +
+  `<path d="${north}${south}" fill="#fff"/><path d="${lakes}"/><path d="${land}" fill="#fff"/></svg>`,
+)).png().toFile(nodePath.join(work, "land.png"));
+execFileSync("python", ["scripts/ilustracion/mapa.py", work, "public/maps", ...process.argv.slice(2)], { stdio: "inherit" });
+fs.rmSync(work, { recursive: true, force: true });

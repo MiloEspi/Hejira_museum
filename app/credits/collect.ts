@@ -8,8 +8,9 @@ import { EXTRA_SOURCES, GALLERIES, GHOST_STREET_PHOTOS, JONI_PHOTOS } from "@/li
 import { KEYWORDS } from "@/lib/keywords";
 import { buildLastFlight } from "@/lib/last-flight";
 import { RIDE_PHOTOS } from "@/lib/map-rides";
-import { MAP_PHOTOS, SONG_PLACES, STOPS } from "@/lib/map-stops";
+import { MAP_PHOTOS, STOPS } from "@/lib/map-stops";
 import { VENUE_PHOTOS } from "@/lib/map-venues";
+import { MUSICIANS as PROFILES } from "@/lib/musicians";
 import { PHOTOS, type Photo } from "@/lib/photos";
 import { getSongContent } from "@/lib/song-content";
 import { SONGS } from "@/lib/songs-data";
@@ -122,13 +123,14 @@ export const ROOMS = [
     title: "On the map",
     pictures: notListedYet([
       PHOTOS.motelPostcard,
-      ...Object.values(STOPS).flat().map((stop) => stop.photo),
-      ...Object.values(SONG_PLACES).map((place) => place.photo),
+      // Our own drawings are on the map too, and have nobody to credit but us
+      ...Object.values(STOPS).flat().map(({ photo }) => (photo && "credit" in photo ? photo : undefined)),
       ...Object.values(MAP_PHOTOS),
       ...Object.values(VENUE_PHOTOS),
       ...Object.values(RIDE_PHOTOS),
     ]),
   },
+  { id: "the-players", title: "The players", pictures: notListedYet(PROFILES.map(({ photo }) => photo)) },
   { id: "after-the-last-song", title: "After the last song", pictures: notListedYet(Object.values(EPILOGUE_PHOTOS)) },
   { id: "elsewhere", title: "In the other rooms", pictures: notListedYet(Object.values(PHOTOS)) },
 ].filter(({ pictures }) => pictures.length > 0);
