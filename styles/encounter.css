@@ -635,16 +635,92 @@
   line-height: 1.35;
   margin-top: 8px;
 }
-.tour__scrawl {
-  display: grid;
-  gap: 13px;
-  margin-top: auto;
-  padding-top: 20px;
+.tour__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 14px;
 }
-.tour__scrawl i {
-  height: 1.5px;
-  background: #2b1d10;
-  opacity: 0.42;
+.tour__lines {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 18px;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: 18px;
+  font-style: italic;
+  line-height: 1.35;
+}
+.tour__next {
+  display: block;
+  min-height: 48px;
+  /* .tour > * centres with auto margins; keep this one on the left edge */
+  margin: 4px max(0px, calc((100% - 1060px) / 2)) 28px;
+  padding: 10px 22px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 16px;
+  color: #2b1d10;
+  background: #f0b765;
+  border: 0;
+  cursor: pointer;
+}
+.tour__next:hover { background: #f8cc87; }
+.tour__footnote {
+  margin-top: 16px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 13px;
+  color: #dcc7a6;
+}
+.tour__blank { text-align: center; line-height: 1.5; }
+
+/* ─── CATCH THE COYOTE ─── */
+.hunt__field {
+  position: relative;
+  margin-top: 28px;
+  touch-action: manipulation;
+}
+.hunt__field svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hunt__coyote { transition: transform 0.75s cubic-bezier(0.4, 0, 0.3, 1); }
+.hunt__body { transition: transform 0.3s ease; }
+.hunt__target { cursor: pointer; outline: none; }
+.hunt__target:focus-visible .hunt__ring { stroke: #f3ead6; }
+.hunt__eyes { animation: hunt-blink 3.4s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes hunt-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+.hunt__hawk { animation: hunt-hawk 14s ease-in-out infinite alternate; }
+@keyframes hunt-hawk {
+  from { transform: translate(90px, 70px); }
+  to { transform: translate(560px, 42px); }
+}
+.hunt__panel {
+  min-height: 9.5em;
+  padding-top: 22px;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: clamp(20px, 1.8vw, 23px);
+  line-height: 1.55;
+}
+.hunt__panel blockquote {
+  margin: 0 0 14px;
+  font-style: italic;
+  color: #f6c87f;
+}
+.hunt__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+.hunt__choices .tour__next { margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .hunt__coyote, .hunt__body { transition: none; }
+  .hunt__eyes, .hunt__hawk { animation: none; }
+  .hunt__hawk { transform: translate(560px, 50px); }
 }
 
 @media (max-width: 860px) {
@@ -652,6 +728,7 @@
 }
 @media (max-width: 520px) {
   .tour__verse { min-height: 220px; padding: 24px 14px 16px; }
+  .tour__verses { grid-template-columns: minmax(0, 1fr); }
   .tour__verse-title { font-size: 23px; }
   .ghosts__control { flex-wrap: wrap; justify-content: space-between; }
   .ghosts__control input { order: -1; flex-basis: 100%; }
@@ -831,7 +908,7 @@
 }
 .lives__card:first-child { transform: rotate(-0.7deg); }
 .lives__card:last-child { transform: rotate(0.8deg); }
-.lives__scene { display: block; width: 100%; }
+.lives__scene { display: block; width: 100%; height: auto; }
 .lives__card h4 {
   font-family: var(--font-italiana), serif;
   font-size: 32px;
@@ -847,9 +924,18 @@
 }
 
 .cape {
-  display: block;
-  width: 100%;
+  position: relative;
   margin-top: 28px;
+  overflow: hidden;
+}
+.cape__lake { display: block; width: 100%; height: auto; }
+.cape__figure { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* On a phone, crop the empty ice so the figure stays big */
+@media (max-width: 600px) {
+  .cape { aspect-ratio: 1 / 1; }
+  .cape__lake,
+  .cape__figure { position: absolute; top: 0; left: 50%; width: auto; max-width: none; height: 100%; aspect-ratio: 1060 / 450; transform: translateX(-50%); }
+  .cape__figure { inset: 0 auto auto 50%; }
 }
 
 .tracks {

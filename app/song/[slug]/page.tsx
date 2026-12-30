@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import SongPageLayout from "@/components/song/SongPageLayout";
 import Encounter from "@/components/encounter/Encounter";
 import CapeWings from "@/components/encounter/CapeWings";
+import CoyoteHunt from "@/components/encounter/CoyoteHunt";
 import FretlessNeck from "@/components/encounter/FretlessNeck";
 import GhostStreet from "@/components/encounter/GhostStreet";
 import LastFlight from "@/components/encounter/LastFlight";
@@ -13,6 +14,7 @@ import WrittenOnTour from "@/components/encounter/WrittenOnTour";
 import { SONGS, getSongBySlug } from "@/lib/songs-data";
 import { getSongContent } from "@/lib/song-content";
 import { ENCOUNTERS } from "@/lib/encounters";
+import { SONG_PLACES } from "@/lib/map-stops";
 import { buildLastFlight, MAP_HEIGHT, MAP_WIDTH, RADIO_LOG } from "@/lib/last-flight";
 import "@/styles/song-page.css";
 
@@ -55,7 +57,12 @@ export default async function SongPage({ params }: Props) {
           <LastFlight {...buildLastFlight()} radioLog={RADIO_LOG} width={MAP_WIDTH} height={MAP_HEIGHT} />
         )}
         {slug === "furry" && <GhostStreet />}
-        {slug === "coyote" && <WrittenOnTour />}
+        {slug === "coyote" && (
+          <>
+            <WrittenOnTour />
+            <CoyoteHunt />
+          </>
+        )}
         {slug === "hejira" && <FretlessNeck />}
         {slug === "sharon" && <TwoLives />}
         {slug === "black-crow" && <CapeWings />}
@@ -65,6 +72,8 @@ export default async function SongPage({ params }: Props) {
     ),
   };
 
+  const { drawing, where } = SONG_PLACES[slug];
+
   // Keyed by song so open annotations and reveals reset between songs.
-  return <SongPageLayout key={slug} song={song} content={content} encounter={encounter} />;
+  return <SongPageLayout key={slug} song={song} content={content} drawing={drawing} place={where} encounter={encounter} />;
 }

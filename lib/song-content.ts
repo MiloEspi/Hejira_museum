@@ -55,8 +55,6 @@ export interface SongContent {
   /** A heading for each story paragraph, in the same order */
   storyTitles?: string[];
   joniQuote?: Quote;
-  /** Track on the 1976 album */
-  spotifyId?: string;
   lyrics: LyricSection[];
   references: Reference[];
   photoshootNote?: string;
@@ -124,7 +122,6 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   coyote: {
     slug: "coyote",
     heroGradient: ["#8B7355", "#C4A265", "#F5F0E8"],
-    spotifyId: "5fdjxHzBILxMXRrbbOVupJ",
     storyTitles: [
       "One night that became a tour",
       "Written as it happened",
@@ -252,7 +249,6 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   amelia: {
     slug: "amelia",
     heroGradient: ["#C4A265", "#D4915A", "#F5F0E8"],
-    spotifyId: "0sWXc2HP7INhTEkuUbxJGk",
     storyTitles: [
       "Six white lines",
       "Why she tells Amelia",
@@ -358,7 +354,6 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   furry: {
     slug: "furry-sings-the-blues",
     heroGradient: ["#6B8FA3", "#8B7355", "#F5F0E8"],
-    spotifyId: "2fCvO4vU4LLEzHLsKKrVr7",
     storyTitles: [
       "A visit to Furry",
       "What was left of Beale Street",
@@ -480,7 +475,6 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   "strange-boy": {
     slug: "a-strange-boy",
     heroGradient: ["#6B8FA3", "#8B9A7A", "#F5F0E8"],
-    spotifyId: "496yE7Yi0gUAt7rkGVN4op",
     storyTitles: [
       "Two friends with a plan",
       "The passenger",
@@ -590,7 +584,6 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   hejira: {
     slug: "hejira",
     heroGradient: ["#6B8FA3", "#A0B8C8", "#F5F0E8"],
-    spotifyId: "5YoBEhJWkFwT0zsWD2rUst",
     storyTitles: [
       "Before it had a name",
       "Skating",
@@ -718,7 +711,6 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   sharon: {
     slug: "song-for-sharon",
     heroGradient: ["#8B7355", "#9A7A50", "#F5F0E8"],
-    spotifyId: "2DslWBUkrGFHWAQe0GpxkB",
     storyTitles: [
       "A letter",
       "To buy a mandolin",
@@ -859,7 +851,6 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   "black-crow": {
     slug: "black-crow",
     heroGradient: ["#2C2416", "#4A3520", "#F5F0E8"],
-    spotifyId: "0YSRkJfGZkRQuafIKRfrl5",
     storyTitles: [
       "A bird she recognised",
       "How to get out of paradise",
@@ -960,7 +951,6 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   "blue-motel": {
     slug: "blue-motel-room",
     heroGradient: ["#6B8FA3", "#7A9A8A", "#F5F0E8"],
-    spotifyId: "0wGyenCHkW7eFO2ZpokF6C",
     storyTitles: [
       "Two nights at the DeSoto",
       "The joke that isn’t one",
@@ -1067,7 +1057,6 @@ export const ALL_SONG_CONTENT: Record<string, SongContent> = {
   refuge: {
     slug: "refuge-of-the-roads",
     heroGradient: ["#8B7355", "#96785A", "#F5F0E8"],
-    spotifyId: "5UAjuRGeoSy88qlLVTmn7G",
     storyTitles: [
       "A friend of spirit",
       "Dinner for strangers",

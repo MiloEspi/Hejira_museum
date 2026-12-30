@@ -88,6 +88,17 @@
   cursor: pointer;
 }
 .now-playing__toggle svg { display: block; fill: #2b2118; }
+.now-playing__next {
+  flex: none;
+  width: 40px;
+  height: 44px;
+  margin-left: -10px;
+  padding: 10px 8px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.now-playing__next svg { display: block; fill: #fbf5e7; }
 
 /* Along the bottom edge, thin to look at and taller to grab */
 .now-playing__progress {
@@ -117,6 +128,9 @@
   border: 2px solid #fbf5e7;
   border-radius: 50%;
 }
+.now-playing__progress:disabled { cursor: default; }
+.now-playing__progress:disabled::-webkit-slider-thumb { visibility: hidden; }
+.now-playing__progress:disabled::-moz-range-thumb { visibility: hidden; }
 .now-playing :is(a, button):focus-visible { outline: 2px solid #e6b98a; outline-offset: 3px; }
 .now-playing__progress:focus-visible { outline: 2px solid #e8694b; outline-offset: -2px; }
 

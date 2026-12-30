@@ -156,11 +156,12 @@
 /* ─── HERO SECTION ─── */
 .song-page__hero {
   position: relative;
-  min-height: 70vh;
+  min-height: 76vh;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 80px 24px 60px;
+  justify-content: flex-end;
+  /* Room for the navigation, and for the player that opens under it */
+  padding: 146px max(6vw, 24px) 40px;
   overflow: hidden;
 }
 
@@ -170,9 +171,10 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 30%;
-  transform: scale(1.15);
-  opacity: 0.45;
+  object-position: center 14%;
+  /* She stands to the left, clear of the postcard */
+  transform: scale(1.12) translateX(-5%);
+  opacity: 0.5;
   mix-blend-mode: luminosity;
   z-index: 0;
   pointer-events: none;
@@ -186,66 +188,76 @@
   mix-blend-mode: multiply;
 }
 
-.song-page__hero-content {
+.postcard {
   position: relative;
   z-index: 2;
-  text-align: center;
-  max-width: 700px;
-}
-
-.song-page__hero-icon {
-  margin-bottom: 24px;
-  opacity: 0.7;
-  display: flex;
-  justify-content: center;
-}
-
-.song-page__hero-meta {
-  margin-bottom: 16px;
-}
-
-.song-page__journey-badge {
-  display: inline-block;
-  font-family: var(--font-courier-prime), monospace;
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  padding: 4px 14px;
-  border: 1px solid;
-  border-radius: 20px;
-}
-
-.song-page__title {
-  font-family: var(--font-italiana), serif;
-  font-size: clamp(42px, 8vw, 72px);
-  font-weight: 400;
+  width: min(500px, 46vw);
+  padding: 12px 12px 24px;
   color: var(--ink);
-  letter-spacing: 0.08em;
-  line-height: 1;
-  margin-bottom: 12px;
+  background: #f7efdc;
+  /* Soft corners, like many prints of the seventies */
+  border-radius: 14px;
+  box-shadow: 0 14px 44px rgba(43, 29, 16, 0.38);
+  transform: rotate(-0.8deg);
+}
+.postcard > :not(.postcard__picture) { margin-inline: 14px; }
+
+.postcard__picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 7px;
 }
 
-.song-page__location {
-  font-family: var(--font-cormorant-garamond), serif;
-  font-size: clamp(16px, 2.5vw, 22px);
-  font-style: italic;
-  color: var(--ink-soft);
-  margin-bottom: 16px;
-}
-
-.song-page__hero-details {
+.postcard__track {
+  margin-top: 18px;
   font-family: var(--font-courier-prime), monospace;
-  font-size: 11px;
-  letter-spacing: 0.15em;
-  color: var(--ink-faded);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-soft);
 }
 
-.song-page__dot {
-  opacity: 0.5;
+.postcard__title {
+  margin-top: 6px;
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(44px, 4.4vw, 64px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+
+.postcard__place {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: clamp(23px, 2vw, 28px);
+  font-style: italic;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.postcard__place svg { flex: none; margin-top: 1px; color: #a8432f; }
+
+.postcard__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+  /* Her face first, and the print over the lower part of the photo */
+  .song-page__hero { padding: 82vw 14px 36px; }
+  .song-page__hero-bg {
+    top: 28px;
+    height: 112vw;
+    object-position: 34% top;
+    transform: none;
+    mask-image: linear-gradient(#000 70%, transparent);
+  }
+  .postcard { width: 100%; transform: none; }
 }
 
 /* ─── QUOTE SECTION ─── */
@@ -276,45 +288,6 @@
   text-transform: uppercase;
   display: block;
   text-align: right;
-}
-
-/* ─── SPOTIFY PLAYER ─── */
-.song-page__player {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 0 24px 48px;
-  text-align: center;
-}
-
-.song-page__player-button {
-  font-family: var(--font-courier-prime), monospace;
-  font-size: 15px;
-  color: var(--ink);
-  background: transparent;
-  border: 1px solid rgba(43, 29, 16, 0.35);
-  border-radius: 4px;
-  min-height: 48px;
-  padding: 0 24px;
-  cursor: pointer;
-  transition: background 0.3s;
-}
-
-.song-page__player-button:hover {
-  background: var(--accent-soft, rgba(196, 162, 101, 0.13));
-}
-
-.song-page__player-frame {
-  display: block;
-  border: 0;
-  border-radius: 12px;
-}
-
-.song-page__player-note {
-  font-family: var(--font-cormorant-garamond), serif;
-  font-size: 15px;
-  font-style: italic;
-  color: var(--ink-faded);
-  margin-top: 12px;
 }
 
 /* ─── MAIN CONTENT — TWO COLUMNS, FULL-WIDTH IMMERSIVE ─── */
@@ -585,14 +558,6 @@
 .song-page__skip:hover { background: #4a3520; }
 .song-page__skip:focus-visible { outline: 2px solid #2b1d10; outline-offset: 3px; }
 .song-page__skip--phone { display: none; }
-
-.song-page__hero-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 28px;
-}
 
 .song-page__onward {
   position: sticky;
@@ -924,59 +889,10 @@
   border-top: 1px solid rgba(43, 29, 16, 0.08);
 }
 
-.song-page__personnel-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.song-page__musician {
-  display: flex;
-  flex-direction: column;
-  padding: 16px 24px;
-  background: rgba(43, 29, 16, 0.03);
-  border: 1px solid rgba(43, 29, 16, 0.1);
-  border-radius: 6px;
-  min-width: 180px;
-  position: relative;
-}
-
-.song-page__musician--guest {
-  border-style: dashed;
-}
-
-.song-page__musician-name {
-  font-family: var(--font-italiana), serif;
-  font-size: 16px;
-  color: var(--ink);
-  margin-bottom: 2px;
-}
-
-.song-page__musician-instrument {
-  font-family: var(--font-cormorant-garamond), serif;
-  font-size: 13px;
-  font-style: italic;
-  color: var(--ink-faded);
-}
-
-.song-page__musician-guest {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  font-family: var(--font-courier-prime), monospace;
-  font-size: 8px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--ink-faded);
-  background: rgba(43, 29, 16, 0.06);
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
 .song-page__emotional-note {
   font-family: var(--font-cormorant-garamond), serif;
-  font-size: 15px;
+  font-size: 21px;
+  margin-top: 40px;
   font-style: italic;
   line-height: 1.7;
   color: #8B7355;
@@ -990,50 +906,6 @@
   margin: 0 auto;
   padding: 40px 40px 60px;
   border-top: 1px solid rgba(43, 29, 16, 0.08);
-}
-
-.song-page__threads-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-}
-
-.song-page__thread-card {
-  display: block;
-  padding: 20px 24px;
-  background: rgba(43, 29, 16, 0.03);
-  border: 1px solid rgba(43, 29, 16, 0.1);
-  border-radius: 6px;
-  text-decoration: none;
-  transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
-}
-
-.song-page__thread-card:hover {
-  background: rgba(43, 29, 16, 0.06);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(43, 29, 16, 0.1);
-}
-
-.song-page__thread-arrow {
-  font-family: var(--font-courier-prime), monospace;
-  font-size: 11px;
-  color: var(--accent, #C4A265);
-  margin-bottom: 4px;
-}
-
-.song-page__thread-title {
-  font-family: var(--font-italiana), serif;
-  font-size: 20px;
-  color: var(--ink);
-  margin-bottom: 8px;
-}
-
-.song-page__thread-reason {
-  font-family: var(--font-cormorant-garamond), serif;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--ink-faded);
-  font-style: italic;
 }
 
 /* ─── FOOTER NAVIGATION ─── */

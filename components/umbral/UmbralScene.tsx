@@ -1,50 +1,59 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useAnimate, AnimatePresence, MotionConfig } from "framer-motion";
+import { animate as tween, motion, useAnimate, AnimatePresence, MotionConfig, useReducedMotion } from "framer-motion";
+import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import JoniSilhouette from "./JoniSilhouette";
+import CapeFigure from "@/components/encounter/CapeFigure";
 
 const SnowField = dynamic(() => import("./SnowField"), { ssr: false });
 
 export default function UmbralScene() {
   const router = useRouter();
   const [scope, animate] = useAnimate();
-  const [phase, setPhase] = useState(0);
+  const [done, setDone] = useState(false);
+  // 0 is the woman on the ice, 1 the crow, and past 1 it is flying away
+  const [wings, setWings] = useState(0.04);
+  const reducedMotion = useReducedMotion();
   const hasStarted = useRef(false);
   const hasExited = useRef(false);
 
   const startSequence = useCallback(async () => {
     if (hasStarted.current) return;
     hasStarted.current = true;
-    setPhase(1);
+    // t=0.3s: she is there, and it is snowing
+    animate("#joni-wrapper", { opacity: 1 }, { duration: 0.8, ease: "easeOut", delay: 0.3 });
 
-    // t=0.2s — wind layer
-    animate("#wind-layer", { opacity: 1 }, { duration: 0.5, ease: "easeOut", delay: 0.2 });
-
-    // t=0.5s — silhouette + snow
-    setPhase(2);
-    animate("#joni-wrapper", { opacity: 1 }, { duration: 0.8, ease: "easeOut", delay: 0.5 });
-
-    // t=1.0s — subtitle text
-    setPhase(3);
+    // t=1.0s: the words
     animate("#subtitle", { opacity: 1 }, { duration: 0.6, ease: "easeOut", delay: 1.0 });
+    animate("#title-hejira", { opacity: 1, y: 0 }, { duration: 0.8, ease: "easeOut", delay: 1.4 });
+    animate("#cta", { opacity: 1 }, { duration: 0.5, ease: "easeOut", delay: 2.2 });
 
-    // title "Hejira" after 1.4s
-    await animate("#title-hejira", { opacity: 1, y: 0 }, { duration: 0.8, ease: "easeOut", delay: 1.4 });
-
-    // t=2.2s — CTA
-    setPhase(4);
-    await animate("#cta", { opacity: 1 }, { duration: 0.5, ease: "easeOut" });
-  }, [animate]);
+    if (reducedMotion) {
+      // The same change without movement: she fades from one picture to the next
+      await new Promise((r) => setTimeout(r, 1900));
+      for (const next of [0.6, 1]) {
+        await animate("#joni-wrapper", { opacity: 0 }, { duration: 0.35 });
+        setWings(next);
+        await animate("#joni-wrapper", { opacity: 1 }, { duration: 0.5 });
+        await new Promise((r) => setTimeout(r, 700));
+      }
+    } else {
+      // The wind gets into the cape, it opens, and she takes off
+      await tween(0.04, 0.6, { duration: 1.6, delay: 1.1, ease: "easeInOut", onUpdate: setWings });
+      await tween(0.6, 1, { duration: 1.1, delay: 0.35, ease: "easeInOut", onUpdate: setWings });
+      await tween(1, 2, { duration: 1.1, ease: "easeIn", onUpdate: setWings });
+    }
+    setDone(true);
+  }, [animate, reducedMotion]);
 
   const handleEnter = useCallback(async () => {
     if (hasExited.current) return;
     hasExited.current = true;
 
     // Fast exit choreography
-    animate("#joni-wrapper", { opacity: 0, scale: 0.95 }, { duration: 0.4 });
+    animate("#joni-wrapper", { opacity: 0 }, { duration: 0.4 });
     animate("#subtitle", { opacity: 0 }, { duration: 0.2 });
     animate("#title-hejira", { opacity: 0 }, { duration: 0.2 });
     animate("#cta", { opacity: 0 }, { duration: 0.2 });
@@ -56,18 +65,20 @@ export default function UmbralScene() {
 
   // Auto-start the choreography on mount
   useEffect(() => {
-    startSequence();
+    // On a timer, so that a mount undone at once (React's strict mode) never starts a second one
+    const timer = setTimeout(startSequence, 0);
+    return () => clearTimeout(timer);
   }, [startSequence]);
 
   // Automatically enter once the sequence is complete
   useEffect(() => {
-    if (phase === 4) {
+    if (done) {
       const timer = setTimeout(() => {
         handleEnter();
-      }, 1200);
+      }, 200);
       return () => clearTimeout(timer);
     }
-  }, [phase, handleEnter]);
+  }, [done, handleEnter]);
 
   // Enter, Space or Escape skips the intro without having to focus it first
   useEffect(() => {
@@ -78,18 +89,17 @@ export default function UmbralScene() {
     return () => window.removeEventListener("keydown", onKey);
   }, [handleEnter]);
 
+  const open = Math.min(wings, 1);
+  const lift = Math.max(0, (open - 0.68) / 0.32);
+  const away = Math.max(wings - 1, 0);
+
   return (
     <MotionConfig reducedMotion="user">
       <AnimatePresence>
         <motion.div
         ref={scope}
         className="fixed inset-0 w-screen h-screen flex items-center justify-center cursor-pointer overflow-hidden z-50"
-        style={{
-          background: `
-            radial-gradient(ellipse 120% 100% at 50% 60%, #1a1510 0%, #2a2218 40%, #1a1510 80%),
-            linear-gradient(180deg, #121010 0%, #1e1a14 50%, #0f0d0a 100%)
-          `,
-        }}
+        style={{ background: "#c9ced2" }}
         onClick={handleEnter}
         tabIndex={0}
         role="button"
@@ -98,70 +108,37 @@ export default function UmbralScene() {
         exit={{ opacity: 0 }}
         transition={{ duration: 0.6 }}
       >
-        {/* Album art background as requested */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: "url('/photos/hejira-album-art.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center 30%",
-            opacity: 0.85,
-            mixBlendMode: "luminosity",
-            zIndex: 0,
-            transform: "scale(1.15)"
-          }}
-        />
-
-        {/* Road texture */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0.18 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")`,
-            mixBlendMode: "screen",
-            zIndex: 1,
-          }}
-        />
-        {/* Road center line */}
-        <div
-          className="absolute left-1/2 top-0 bottom-0 pointer-events-none"
-          style={{
-            width: "2px",
-            background: "repeating-linear-gradient(180deg, rgba(196,162,101,0.08) 0px, rgba(196,162,101,0.08) 40px, transparent 40px, transparent 80px)",
-            transform: "translateX(-50%)",
-          }}
-        />
-
-        {/* Wind layer */}
-        <div
-          id="wind-layer"
-          className="absolute inset-[-10%] opacity-0"
-          style={{
-            background: `
-              radial-gradient(ellipse 60% 40% at 30% 50%, rgba(255,255,255,0.04), transparent 70%),
-              radial-gradient(ellipse 50% 30% at 70% 30%, rgba(255,255,255,0.03), transparent 70%)
-            `,
-            animation: "wind-drift 14s ease-in-out infinite",
-          }}
-        />
+        <Image src="/illustrations/intro.svg" alt="" fill priority unoptimized className="object-cover pointer-events-none" />
 
         {/* Snow */}
         <motion.div
           id="snow-wrapper"
           className="absolute inset-0"
           initial={{ opacity: 0 }}
-          animate={phase >= 2 ? { opacity: 0.7 } : { opacity: 0 }}
+          animate={{ opacity: 0.9 }}
           transition={{ duration: 1.6 }}
         >
           <SnowField />
         </motion.div>
 
-        {/* Joni silhouette */}
-        <div id="joni-wrapper" className="relative opacity-0">
-          <JoniSilhouette />
-        </div>
+        {/* Drawn in the same frame as the lake, so both crop together */}
+        <svg
+          id="joni-wrapper"
+          viewBox="0 0 1600 1000"
+          preserveAspectRatio="xMidYMid slice"
+          role="img"
+          aria-label="A woman on a frozen lake opens her black cape, and it becomes the wings of a crow"
+          className="overflow-visible origin-[50%_71%] portrait:scale-[0.64] absolute inset-0 w-full h-full opacity-0 pointer-events-none"
+        >
+          <ellipse cx="800" cy="716" rx={80 + open * 110} ry={10 - open * 3} fill="#5f7080" opacity={(0.6 - open * 0.4) * (1 - away)} />
+          <g transform={`translate(${800 + away * 260} ${512 - lift * 60 - away * 1100}) rotate(${lift * -5 + away * 12}) scale(${1.32 - away * 0.35})`}>
+            {/* While it flies, the wings beat */}
+            <CapeFigure open={away > 0 ? 1 - 0.16 * Math.sin(away * Math.PI * 4) ** 2 : open} />
+          </g>
+        </svg>
 
         {/* Title block — positioned bottom */}
-        <div className="absolute bottom-[15%] left-1/2 -translate-x-1/2 text-center w-[90%] max-w-[700px]">
+        <div className="absolute bottom-[9%] left-1/2 -translate-x-1/2 text-center w-[90%] max-w-[700px]">
           {/* Subtitle */}
           <p
             id="subtitle"
@@ -169,28 +146,27 @@ export default function UmbralScene() {
             style={{
               fontFamily: "var(--font-im-fell-english), serif",
               fontSize: "clamp(16px, 2.4vw, 28px)",
-              color: "#d4c8b0",
+              color: "#3a3440",
               fontStyle: "italic",
               letterSpacing: "0.18em",
-              lineHeight: 1.8,
+              lineHeight: 1.5,
             }}
           >
-            <em style={{ color: "#f0e4c8", fontWeight: 400 }}>running away</em>{" "}
+            <em style={{ color: "#1f1b25", fontWeight: 400 }}>running away</em>{" "}
             with honor
           </p>
 
           {/* HEJIRA title */}
           <motion.h1
             id="title-hejira"
-            className="opacity-0 mt-4"
+            className="opacity-0 mt-0"
             initial={{ y: 12 }}
             style={{
               fontFamily: "var(--font-italiana), serif",
-              fontSize: "clamp(80px, 11vw, 160px)",
-              color: "#f0e4c8",
+              fontSize: "clamp(76px, 10vw, 140px)",
+              color: "#1f1b25",
               letterSpacing: "0.14em",
               lineHeight: 1,
-              textShadow: "0 0 60px rgba(240, 228, 200, 0.15)",
             }}
           >
             Hejira
@@ -200,14 +176,12 @@ export default function UmbralScene() {
         {/* CTA */}
         <p
           id="cta"
-          className="absolute bottom-[5%] left-1/2 -translate-x-1/2 opacity-0 uppercase"
+          className="whitespace-nowrap absolute bottom-[3.5%] left-1/2 -translate-x-1/2 opacity-0 uppercase"
           style={{
             fontFamily: "var(--font-courier-prime), monospace",
-            fontSize: "11px",
-            letterSpacing: "0.4em",
-            color: "rgba(212, 200, 176, 0.6)",
-            animation:
-              phase >= 4 ? "pulse-cta 2.4s ease-in-out infinite" : "none",
+            fontSize: "14px",
+            letterSpacing: "0.24em",
+            color: "#3a3440",
           }}
         >
           — entering the museum —

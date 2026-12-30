@@ -6,18 +6,25 @@ import Link from "next/link";
 import type { Song } from "@/lib/songs-data";
 import { SONGS } from "@/lib/songs-data";
 import type { SongContent } from "@/lib/song-content";
-import { SYMBOL_MAP } from "@/components/shared/SymbolSVG";
-import SpotifyPlayer, { type Playback, type PlayerHandle } from "./SpotifyPlayer";
+import { clock, playSong, useRadio } from "@/lib/radio";
+import Listen from "./Listen";
 import { LYRIC_TIMINGS } from "@/lib/lyric-timings";
-import NowPlaying, { clock, type NowPlayingHandle } from "./NowPlaying";
+import NowPlaying from "./NowPlaying";
+import Postcard from "./Postcard";
 import LyricNote from "./LyricNote";
 import Marked from "./Marked";
 import Prose from "@/components/shared/Prose";
 import ReferencePlate from "./ReferencePlate";
+import MusicianCard from "@/components/musician/MusicianCard";
+import { PHOTOS, type Photo } from "@/lib/photos";
+import type { Drawing } from "@/lib/map-stops";
 
 interface Props {
   song: Song;
   content: SongContent;
+  /** For the postcard on the cover */
+  drawing: Drawing;
+  place: string;
   /** The person behind the song, rendered on the server */
   encounter?: {
     navLabel: string;
@@ -27,12 +34,6 @@ interface Props {
     node: ReactNode;
   };
 }
-
-const JOURNEY_LABELS: Record<string, string> = {
-  thunder: "Rolling Thunder Revue",
-  guerin: "Guerin Tour",
-  solo: "Cross-country Solo",
-};
 
 /* Journey colors now come from CSS custom properties via data-journey attribute */
 
@@ -60,6 +61,19 @@ const GALLERY_PHOTOS: { file: string; pos: string; alt: string }[] = [
   { file: "Very edited photo, hand man, black crow.webp", pos: "center", alt: "Joni Mitchell in a feathered cap with her arms spread, eyes closed, behind a man's raised hand" },
 ];
 
+/** The picture that stands for each song in the threads */
+const THREAD_PHOTOS: Record<string, Photo> = {
+  "coyote": PHOTOS.coyote,
+  "amelia": PHOTOS.electra,
+  "furry": PHOTOS.furry,
+  "strange-boy": PHOTOS.doll,
+  "hejira": PHOTOS.mendotaIce,
+  "sharon": PHOTOS.statenFerry,
+  "black-crow": PHOTOS.crow,
+  "blue-motel": PHOTOS.motelPostcard,
+  "refuge": PHOTOS.blueMarble,
+};
+
 /** Enter and Space, like a real button */
 function onActivate(e: KeyboardEvent, action: () => void) {
   if (e.key !== "Enter" && e.key !== " ") return;
@@ -67,24 +81,15 @@ function onActivate(e: KeyboardEvent, action: () => void) {
   action();
 }
 
-export default function SongPageLayout({ song, content, encounter }: Props) {
+export default function SongPageLayout({ song, content, drawing, place, encounter }: Props) {
   const [openAnnotation, setOpenAnnotation] = useState<string | null>(null);
-  // The line being sung; it stays marked while the song is paused
-  const [live, setLive] = useState<{ line: number; playing: boolean } | null>(null);
   const timings = LYRIC_TIMINGS[content.slug];
-  const nowPlaying = useRef<NowPlayingHandle>(null);
-  const followPlayback = useCallback((playback: Playback | null) => {
-    const line = playback && !playback.preview
-      ? (timings?.findIndex(([start, end]) => playback.position >= start && playback.position < end) ?? -1)
-      : -1;
-    const words = line < 0 ? undefined : content.lyrics.flatMap((section) => section.lines)[line]?.text;
-    nowPlaying.current?.update(playback, words);
-    const next = line < 0 ? null : { line, playing: playback!.playing };
-    setLive((prev) => (prev?.line === next?.line && prev?.playing === next?.playing ? prev : next));
-  }, [timings, content.lyrics]);
-  const player = useRef<PlayerHandle>(null);
-  // With only the short clip there is no minute to jump to
-  const [previewOnly, setPreviewOnly] = useState(false);
+  // The line being sung; it stays marked while the song is paused
+  const liveLine = useRadio(({ slug, position }) => (slug === song.slug
+    ? timings?.findIndex(([start, end]) => position >= start && position < end) ?? -1
+    : -1));
+  const playing = useRadio((radio) => radio.status === "playing");
+  const words = liveLine < 0 ? undefined : content.lyrics.flatMap((section) => section.lines)[liveLine]?.text;
   const storyRefs = useRef<(HTMLDivElement | null)[]>([]);
   const bgPhoto = SONG_BG_PHOTOS[song.slug];
 
@@ -93,8 +98,6 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
   // Three photos per song, rotating through the set
   const gallery = [0, 1, 2].map((i) => GALLERY_PHOTOS[(songIndex + i * 2) % GALLERY_PHOTOS.length]);
   const nextSong = songIndex < SONGS.length - 1 ? SONGS[songIndex + 1] : null;
-
-  const SymbolIcon = SYMBOL_MAP[song.slug];
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -151,15 +154,7 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
             </Link>
           ) : <span className="song-page__arrow song-page__arrow--disabled">→</span>}
         </div>
-        {content.spotifyId && (
-          <NowPlaying
-            title={song.title}
-            playerId="listen"
-            onToggle={() => player.current?.toggle()}
-            onSeek={(seconds) => player.current?.seek(seconds)}
-            ref={nowPlaying}
-          />
-        )}
+        <NowPlaying slug={song.slug} words={words} />
       </nav>
 
       {/* Hero Section */}
@@ -175,34 +170,7 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
           aria-hidden="true"
         />
         <div className="song-page__hero-overlay" />
-        <div className="song-page__hero-content">
-          {SymbolIcon && (
-            <div className="song-page__hero-icon">
-              <SymbolIcon size={80} />
-            </div>
-          )}
-          <div className="song-page__hero-meta">
-            <span className="song-page__journey-badge" style={{
-              borderColor: "var(--accent)",
-              color: "var(--accent)",
-            }}>
-              {JOURNEY_LABELS[song.journey]}
-            </span>
-          </div>
-          <h1 className="song-page__title">{song.title}</h1>
-          <p className="song-page__location">{song.city}</p>
-          <div className="song-page__hero-details">
-            <span>{song.duration}</span>
-            <span className="song-page__dot">·</span>
-            <span>{song.personnel[0]?.instrument}</span>
-          </div>
-          <div className="song-page__hero-links">
-            <a href="#story" className="song-page__skip">The story ↓</a>
-            {encounter && (
-              <a href="#encounter" className="song-page__skip">Meet {encounter.name} ↓</a>
-            )}
-          </div>
-        </div>
+        <Postcard song={song} drawing={drawing} place={place} person={encounter?.name} />
       </header>
 
       {/* Quote */}
@@ -224,7 +192,7 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
         </section>
       )}
 
-      {content.spotifyId && <SpotifyPlayer id="listen" trackId={content.spotifyId} title={song.title} onPlayback={followPlayback} onPreview={setPreviewOnly} ref={player} />}
+      <Listen slug={song.slug} title={song.title} />
 
       {/* Main Content */}
       <div className={`song-page__content${bgPhoto ? " song-page__section-bg-wrap" : ""}`}>
@@ -267,30 +235,28 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
                         {blockLines.map((bLine, bIdx) => {
                           const n = before + i + bIdx;
                           const time = timings?.[n];
-                          const isLive = live?.line === n;
+                          const isLive = liveLine === n;
                           return (
                             <div
                               key={bIdx}
                               className={`song-page__lyric-line${time ? " song-page__lyric-line--timed" : ""}${isLive ? " song-page__lyric-line--live" : ""}`}
                               aria-current={isLive ? "true" : undefined}
                             >
-                              {time && (previewOnly || !content.spotifyId ? (
-                                <span className="song-page__lyric-time">{clock(time[0])}</span>
-                              ) : (
+                              {time && (
                                 <button
                                   type="button"
                                   className="song-page__lyric-time song-page__lyric-time--play"
                                   aria-label={`Play from ${clock(time[0])}`}
                                   title={`Play from ${clock(time[0])}`}
                                   // The block around it opens its note on the same click and keys
-                                  onClick={(e) => { e.stopPropagation(); nowPlaying.current?.wait(); player.current?.playFrom(time[0]); }}
+                                  onClick={(e) => { e.stopPropagation(); playSong(song.slug, time[0]); }}
                                   onKeyDown={(e) => e.stopPropagation()}
                                 >
                                   {clock(time[0])}
                                 </button>
-                              ))}
+                              )}
                               {isLive && (
-                                <span className={`song-page__lyric-playing${live.playing ? "" : " song-page__lyric-playing--paused"}`} aria-hidden="true">
+                                <span className={`song-page__lyric-playing${playing ? "" : " song-page__lyric-playing--paused"}`} aria-hidden="true">
                                   <i /><i /><i />
                                 </span>
                               )}
@@ -394,13 +360,9 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
       {/* Personnel */}
       <section className="song-page__personnel">
         <h2 className="song-page__section-title">Musicians</h2>
-        <div className="song-page__personnel-grid">
-          {song.personnel.map((m, i) => (
-            <div key={i} className={`song-page__musician ${m.isGuest ? "song-page__musician--guest" : ""}`}>
-              <span className="song-page__musician-name">{m.name}</span>
-              <span className="song-page__musician-instrument">{m.instrument}</span>
-              {m.isGuest && <span className="song-page__musician-guest">guest</span>}
-            </div>
+        <div className="players">
+          {song.personnel.map((m) => (
+            <MusicianCard key={m.name} player={m} songSlug={song.slug} />
           ))}
         </div>
         {song.emotionalNote && (
@@ -412,19 +374,26 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
       {song.threads.length > 0 && (
         <section className="song-page__threads">
           <h2 className="song-page__section-title">Threads</h2>
-          <div className="song-page__threads-grid">
+          <div className="threads">
             {song.threads.map((thread) => {
-              const targetSong = SONGS.find((s) => s.slug === thread.slug);
-              if (!targetSong) return null;
+              const target = SONGS.find((s) => s.slug === thread.slug);
+              if (!target) return null;
+              const photo = THREAD_PHOTOS[target.slug];
               return (
-                <Link
-                  key={thread.slug}
-                  href={`/song/${thread.slug}`}
-                  className="song-page__thread-card"
-                >
-                  <div className="song-page__thread-arrow">→</div>
-                  <div className="song-page__thread-title">{targetSong.title}</div>
-                  <div className="song-page__thread-reason">{thread.reason}</div>
+                <Link key={thread.slug} href={`/song/${thread.slug}`} className="thread">
+                  <Image
+                    src={photo.src}
+                    width={photo.width}
+                    height={photo.height}
+                    alt={photo.alt}
+                    sizes="(max-width: 768px) 92vw, 500px"
+                    className="thread__photo"
+                    style={{ objectPosition: photo.position }}
+                  />
+                  <span className="thread__title">{target.title}</span>
+                  <span className="thread__where">Track {target.trackNumber} · {target.city}</span>
+                  <span className="thread__reason">{thread.reason}</span>
+                  <span className="thread__go">Go to the song →</span>
                 </Link>
               );
             })}

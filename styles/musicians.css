@@ -1,0 +1,245 @@
+/* ─── Musicians and threads: cards on the song page, and the page of each player ─── */
+
+.players,
+.threads {
+  display: grid;
+  gap: 48px clamp(24px, 3vw, 40px);
+  margin-top: 36px;
+}
+/* Flex, so that two players or five fill one row */
+.players { display: flex; flex-wrap: wrap; }
+.players .player { flex: 1 1 170px; max-width: 320px; }
+.threads { grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); }
+
+.player,
+.thread {
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  text-decoration: none;
+}
+.player__photo,
+.thread__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  box-shadow: 0 10px 30px rgba(43, 29, 16, 0.2);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.player__photo { aspect-ratio: 4 / 5; }
+.thread__photo { aspect-ratio: 4 / 3; }
+.player:hover .player__photo,
+.thread:hover .thread__photo {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px rgba(43, 29, 16, 0.3);
+}
+
+.player__note {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 12px;
+  color: #7a6246;
+  margin-top: 8px;
+}
+.player__name,
+.thread__title {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(30px, 3vw, 36px);
+  line-height: 1.1;
+  margin-top: 20px;
+}
+.player__instrument,
+.thread__where {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 14px;
+  color: #7a6246;
+  margin-top: 8px;
+}
+.player__part,
+.thread__reason {
+  font-family: var(--font-im-fell-english), serif;
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin-top: 12px;
+}
+.thread__reason { font-size: 21px; }
+.player__more,
+.thread__go {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 14px;
+  margin-top: auto;
+  padding-top: 16px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+/* ─── The musician's own page ─── */
+.musician {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 clamp(20px, 4vw, 48px) 96px;
+}
+.musician > * {
+  max-width: 1100px;
+  margin-inline: auto;
+}
+.musician a { color: inherit; }
+.musician__nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 0 40px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 14px;
+}
+.musician__nav a { text-decoration: none; }
+
+.musician__header {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+.musician__portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 16px 44px rgba(43, 29, 16, 0.28);
+}
+.musician__portrait figcaption {
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 17px;
+  line-height: 1.4;
+  color: #4a3520;
+  padding-top: 12px;
+}
+.musician__portrait figcaption a {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 12px;
+  color: #7a6246;
+}
+.musician__plays {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7a6246;
+}
+.musician__name {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(44px, 6vw, 72px);
+  font-weight: 400;
+  line-height: 1.05;
+  margin: 8px 0 16px;
+}
+.musician__intro {
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 27px;
+  font-style: italic;
+  line-height: 1.35;
+  color: #4a3520;
+}
+.musician__facts {
+  margin: 28px 0;
+  border-top: 1px solid rgba(43, 29, 16, 0.18);
+}
+.musician__facts div {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(43, 29, 16, 0.18);
+}
+.musician__facts dt {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 13px;
+  color: #7a6246;
+  padding-top: 3px;
+}
+.musician__facts dd,
+.musician__bio {
+  font-family: var(--font-im-fell-english), serif;
+  font-size: 20px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.musician__facts dd { line-height: 1.4; }
+.musician__bio + .musician__bio { margin-top: 16px; }
+
+.musician__section { padding-top: 80px; }
+.musician__title {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #7a6246;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(43, 29, 16, 0.18);
+}
+.musician__songs,
+.musician__others { list-style: none; padding: 0; }
+.musician__song {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  padding: 24px 0;
+  border-bottom: 1px solid rgba(43, 29, 16, 0.14);
+  text-decoration: none;
+}
+.musician__song:hover { background: rgba(43, 29, 16, 0.05); }
+.musician__song > span > span { display: block; }
+.musician__track {
+  font-family: var(--font-italiana), serif;
+  font-size: 34px;
+  line-height: 1;
+}
+.musician__song-title {
+  font-family: var(--font-italiana), serif;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.musician__instrument {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 13px;
+  color: #7a6246;
+  margin-top: 6px;
+}
+.musician__part {
+  font-family: var(--font-im-fell-english), serif;
+  font-size: 20px;
+  line-height: 1.6;
+  margin-top: 8px;
+  max-width: 62ch;
+}
+.musician__others {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 24px 16px;
+  margin-top: 28px;
+}
+.musician__others a {
+  display: block;
+  text-decoration: none;
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 18px;
+  text-align: center;
+}
+.musician__others img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 860px) {
+  .musician__header { grid-template-columns: minmax(0, 1fr); }
+  .musician__facts div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player__photo, .thread__photo { transition: none; }
+}
