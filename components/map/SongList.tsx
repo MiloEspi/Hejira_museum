@@ -9,6 +9,7 @@ import { SONGS } from "@/lib/songs-data";
 /** The nine songs as plain links, in the order of the record */
 export default function SongList() {
   return (
+    <>
     <nav className="map-songs" aria-labelledby="map-songs-title">
       <h2 id="map-songs-title">The nine songs</h2>
       <ol>
@@ -29,5 +30,12 @@ export default function SongList() {
         })}
       </ol>
     </nav>
+    <p className="map-sources">
+      After the last song: <Link href="/refuge-of-the-roads">What happened next</Link>
+    </p>
+    <p className="map-sources">
+      <Link href="/credits">Credits and sources</Link>
+    </p>
+    </>
   );
 }

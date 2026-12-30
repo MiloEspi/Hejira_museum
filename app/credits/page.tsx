@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { JONI_PHOTOS } from "@/lib/gallery";
-import { getSongBySlug } from "@/lib/songs-data";
-import { MUSICIANS, OTHER_PICTURES, PICTURE_COUNT, SONG_CREDITS, type Picture } from "./collect";
+import { GALLERIES, JONI_PHOTOS } from "@/lib/gallery";
+import { getSongBySlug, SONGS } from "@/lib/songs-data";
+import { MUSICIANS, PICTURE_COUNT, ROOMS, SONG_CREDITS, type Picture } from "./collect";
 import "@/styles/credits.css";
 
 export const metadata: Metadata = {
@@ -97,6 +97,8 @@ export default function CreditsPage() {
                   {proof && <>. <a href={proof} target="_blank" rel="noreferrer">How we know</a></>}
                 </p>
                 {background && <p className="picture__where">Behind the words of {getSongBySlug(background.song)!.title}</p>}
+                {SONGS.filter(({ slug }) => GALLERIES[slug].some(({ src }) => src === `/photos/${encodeURIComponent(file)}`))
+                  .map(({ slug, title }) => <p key={slug} className="picture__where">In the gallery of {title}</p>)}
               </div>
             </li>
           ))}
@@ -137,12 +139,12 @@ export default function CreditsPage() {
           </section>
         ))}
 
-        {OTHER_PICTURES.length > 0 && (
-          <section id="elsewhere" className="credits__song">
-            <h3>In the other rooms</h3>
-            <Pictures items={OTHER_PICTURES} />
+        {ROOMS.map(({ id, title, pictures }) => (
+          <section key={id} id={id} className="credits__song">
+            <h3>{title}</h3>
+            <Pictures items={pictures} />
           </section>
-        )}
+        ))}
       </section>
 
       <section id="museum" className="credits__section">
@@ -160,6 +162,7 @@ export default function CreditsPage() {
           <li><strong>When each line is sung.</strong> The timings that let the lyrics follow the music come from <a href="https://lrclib.net" target="_blank" rel="noreferrer">lrclib.net</a>, a free collection made by its users. We took the times, not the words.</li>
           <li><strong>The music.</strong> It plays from Spotify, in Spotify’s own player. No recording is kept on this site.</li>
           <li><strong>The maps.</strong> Coastlines from <a href="https://www.naturalearthdata.com" target="_blank" rel="noreferrer">Natural Earth</a>, and state borders from the US Census Bureau, prepared as <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noreferrer">world-atlas</a> and <a href="https://github.com/topojson/us-atlas" target="_blank" rel="noreferrer">us-atlas</a>.</li>
+          <li><strong>The lights at night.</strong> The globe on the last page is made from the Black Marble map, by <a href="https://visibleearth.nasa.gov/images/144898/earth-at-night-black-marble-2016-color-maps" target="_blank" rel="noreferrer">NASA Earth Observatory</a> (Joshua Stevens and Miguel Román). Public domain.</li>
           <li><strong>The letters.</strong> Italiana, Cormorant Garamond, IM Fell English, Courier Prime, Reenie Beanie and Homemade Apple, all free, from <a href="https://fonts.google.com" target="_blank" rel="noreferrer">Google Fonts</a>.</li>
         </ul>
       </section>

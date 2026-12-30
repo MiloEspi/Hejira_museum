@@ -3,9 +3,13 @@
  * A picture added to a song, a note, a story or a gallery appears here by itself.
  */
 import { ENCOUNTERS } from "@/lib/encounters";
-import { EXTRA_SOURCES, GALLERIES, GHOST_STREET_PHOTOS } from "@/lib/gallery";
+import { EPILOGUE_PHOTOS } from "@/lib/epilogue";
+import { EXTRA_SOURCES, GALLERIES, GHOST_STREET_PHOTOS, JONI_PHOTOS } from "@/lib/gallery";
 import { KEYWORDS } from "@/lib/keywords";
 import { buildLastFlight } from "@/lib/last-flight";
+import { RIDE_PHOTOS } from "@/lib/map-rides";
+import { MAP_PHOTOS, SONG_PLACES, STOPS } from "@/lib/map-stops";
+import { VENUE_PHOTOS } from "@/lib/map-venues";
 import { PHOTOS, type Photo } from "@/lib/photos";
 import { getSongContent } from "@/lib/song-content";
 import { SONGS } from "@/lib/songs-data";
@@ -47,8 +51,12 @@ function photosOfSong(slug: string): Photo[] {
     ...(content?.references.flatMap((reference) => reference.photo ?? []) ?? []),
     ...GALLERIES[slug],
   ];
-  return [...new Map(all.map((photo) => [photo.src, photo])).values()];
+  return [...new Map(all.map((photo) => [photo.creditUrl, photo])).values()]
+    .filter((photo) => !JONI_SRCS.has(photo.src));
 }
+
+/** The copyrighted photographs of Joni have a list of their own */
+const JONI_SRCS = new Set(JONI_PHOTOS.map(({ file }) => `/photos/${encodeURIComponent(file)}`));
 
 const DEEDS = "https://creativecommons.org";
 
@@ -79,7 +87,8 @@ function sourcesOfSong(slug: string): Source[] {
 }
 
 const uses = new Map(SONGS.map(({ slug }) => [slug, photosOfSong(slug)]));
-const songsShowing = (src: string) => SONGS.filter(({ slug }) => uses.get(slug)!.some((photo) => photo.src === src));
+/** The same original can be kept in two files: the page it came from tells them apart */
+const songsShowing = (url: string) => SONGS.filter(({ slug }) => uses.get(slug)!.some((photo) => photo.creditUrl === url));
 
 /** Each picture is listed once, under the first song that shows it */
 export const SONG_CREDITS = SONGS.map((song) => ({
@@ -90,17 +99,41 @@ export const SONG_CREDITS = SONGS.map((song) => ({
   /** The words at the top of the page, when nobody has found where she said them */
   looseQuote: !!getSongContent(song.slug)?.joniQuote && !getSongContent(song.slug)?.joniQuote?.source,
   pictures: uses.get(song.slug)!.flatMap((photo) => {
-    const [first, ...rest] = songsShowing(photo.src);
+    const [first, ...rest] = songsShowing(photo.creditUrl);
     return first.slug === song.slug ? toPicture(photo, rest.map(({ title }) => title)) : [];
   }),
 }));
 
-/** In the library, but on no song page: the map and the other rooms */
-export const OTHER_PICTURES = Object.values(PHOTOS as Record<string, Photo>)
-  .filter((photo) => songsShowing(photo.src).length === 0)
-  .map((photo) => toPicture(photo, []));
+const listed = new Set([...uses.values()].flat().map((photo) => photo.creditUrl));
 
-export const PICTURE_COUNT = SONG_CREDITS.reduce((sum, { pictures }) => sum + pictures.length, OTHER_PICTURES.length);
+/** The pictures of a room that no list above it has named */
+function notListedYet(photos: (Photo | undefined)[]): Picture[] {
+  return photos.flatMap((photo) => {
+    if (!photo || listed.has(photo.creditUrl)) return [];
+    listed.add(photo.creditUrl);
+    return toPicture(photo, []);
+  });
+}
+
+/** What isn't on a song page, room by room. The order matters: the last one takes what is left. */
+export const ROOMS = [
+  {
+    id: "on-the-map",
+    title: "On the map",
+    pictures: notListedYet([
+      PHOTOS.motelPostcard,
+      ...Object.values(STOPS).flat().map((stop) => stop.photo),
+      ...Object.values(SONG_PLACES).map((place) => place.photo),
+      ...Object.values(MAP_PHOTOS),
+      ...Object.values(VENUE_PHOTOS),
+      ...Object.values(RIDE_PHOTOS),
+    ]),
+  },
+  { id: "after-the-last-song", title: "After the last song", pictures: notListedYet(Object.values(EPILOGUE_PHOTOS)) },
+  { id: "elsewhere", title: "In the other rooms", pictures: notListedYet(Object.values(PHOTOS)) },
+].filter(({ pictures }) => pictures.length > 0);
+
+export const PICTURE_COUNT = [...SONG_CREDITS, ...ROOMS].reduce((sum, { pictures }) => sum + pictures.length, 0);
 
 /** Who plays on the record, in order of appearance, with what and where */
 export const MUSICIANS = [...SONGS.reduce((players, song) => {

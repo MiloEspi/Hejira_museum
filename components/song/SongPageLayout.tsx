@@ -426,7 +426,12 @@ export default function SongPageLayout({ song, content, encounter }: Props) {
               <span className="song-page__footer-label">Next</span>
               <span className="song-page__footer-song">{nextSong.title}</span>
             </Link>
-          ) : <div />}
+          ) : (
+            <Link href="/refuge-of-the-roads" className="song-page__footer-link song-page__footer-link--next">
+              <span className="song-page__footer-label">After the last song</span>
+              <span className="song-page__footer-song">What happened next</span>
+            </Link>
+          )}
         </div>
         <div className="song-page__footer-divider" />
         <Link href="/the-map" className="song-page__footer-back">

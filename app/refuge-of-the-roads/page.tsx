@@ -145,7 +145,7 @@ export default function RefugeEpiloguePage() {
 
       <section className="epilogue__sources" aria-labelledby="sources">
         <h2 id="sources">Sources</h2>
-        <p>Checked in December 2026.</p>
+        <p>Checked in December 2026. Every picture on this site is listed in <Link href="/credits">Credits and sources</Link>.</p>
         <div>
           {SOURCES.map((group) => (
             <div key={group.title}>
