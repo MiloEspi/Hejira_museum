@@ -1,31 +1,18 @@
-"use client";
-
-import dynamic from "next/dynamic";
 import Cuaderno from "@/components/map/Cuaderno";
+import JourneyMap from "@/components/map/JourneyMap";
+import SongList from "@/components/map/SongList";
+import "@/styles/map.css";
 
-// Dynamically import HejiraMap to avoid SSR issues with react-simple-maps
-const HejiraMap = dynamic(() => import("@/components/map/HejiraMap"), {
-  ssr: false,
-  loading: () => (
-    <div
-      className="absolute inset-0 flex items-center justify-center"
-      style={{
-        fontFamily: "var(--font-courier-prime), monospace",
-        fontSize: "10px",
-        color: "var(--ink-faded)",
-        letterSpacing: "0.3em",
-        textTransform: "uppercase",
-      }}
-    >
-      tracing the routes...
-    </div>
-  ),
-});
+export const metadata = {
+  title: "The Map",
+  description: "Nine songs and three journeys, 1975 to 1976, stop by stop.",
+};
 
 export default function TheMapPage() {
   return (
     <Cuaderno>
-      <HejiraMap />
+      <JourneyMap />
+      <SongList />
     </Cuaderno>
   );
 }
