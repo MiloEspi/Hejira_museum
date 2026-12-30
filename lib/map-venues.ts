@@ -15,6 +15,7 @@ export const VENUE_PHOTOS = {
     caption: "Bob Dylan and the poet Allen Ginsberg on November 2, 1975. Joni arrived eleven days later.",
     credit: "Elsa Dorfman. CC BY 2.5",
     creditUrl: `${COMMONS}Allen_Ginsberg_and_Bob_Dylan_by_Elsa_Dorfman.jpg`,
+    position: "center 12%",
   },
   newHavenStage: {
     src: "/photos/map/venues/new-haven-stage.webp",
@@ -176,6 +177,16 @@ export const VENUE_PHOTOS = {
     credit: "Nicolas Henderson. CC BY 2.0",
     creditUrl: `${COMMONS}Fort_Worth_Convention_Center_(24823160844).jpg`,
   },
+  madisonSquare: {
+    src: "/photos/map/venues/madison-square-garden.webp",
+    width: 960,
+    height: 720,
+    alt: "The gold letters Madison Square Garden over a lit entrance between tall concrete columns",
+    caption: "The way in, in 2009.",
+    credit: "Daniel from Glasgow. CC BY 2.0",
+    creditUrl: `${COMMONS}Outside_Madison_Square_Garden_(7639202774).jpg`,
+    position: "center 45%",
+  },
 } satisfies Record<string, Photo>;
 
 /** Keyed by journey and stop */
@@ -230,13 +241,13 @@ export const VENUES: Record<string, Venue> = {
   "thunder/clinton": {
     name: "Correctional Institution for Women",
     source: `${WIKI}Edna_Mahan_Correctional_Facility_for_Women`,
-    note: "It opened in 1913, on a farm of four hundred acres. We found no picture of that day that we are allowed to show you.",
+    note: "It opened in 1913, on a farm of four hundred acres. It was a prison for women, but not only for women that winter.",
   },
   "thunder/new-york": {
     name: "Madison Square Garden",
     source: `${WIKI}Madison_Square_Garden`,
     note: "A round arena on top of a railway station. The trains still leave from underneath.",
-    photo: VENUE_PHOTOS.rubinCarter,
+    photo: VENUE_PHOTOS.madisonSquare,
   },
   "guerin/minneapolis": {
     name: "Northrop Auditorium",

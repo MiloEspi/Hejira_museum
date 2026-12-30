@@ -204,9 +204,13 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
       id: "clinton",
       title: "Clinton, New Jersey",
       date: "December 7, 1975",
-      text: ["The day before the big finish, the tour plays inside a prison for women. In “Coyote” Joni calls herself a prisoner, of the white lines on the road. We don’t know if she sang it here."],
-      photo: VENUE_PHOTOS.dylanGinsberg,
+      text: [
+        "The day before the big finish, the tour plays inside a prison. Rubin “Hurricane” Carter is locked up here. He’s a boxer, and Dylan has written a song to tell the world that he didn’t kill anybody.",
+        "Joni sings one song, “Coyote.” In it she calls herself a prisoner, of the white lines on the road. Tonight she sings it to people who can’t go home afterwards.",
+      ],
+      photo: VENUE_PHOTOS.rubinCarter,
       venue: VENUES["thunder/clinton"],
+      songs: ["coyote"],
       side: "w",
     },
     {
@@ -214,7 +218,7 @@ export const STOPS: Record<JourneySlug, MapStop[]> = {
       title: "New York City",
       date: "December 8, 1975",
       text: [
-        "Madison Square Garden, and fourteen thousand people. The concert is for Rubin “Hurricane” Carter, a boxer in prison for murders that he says he didn’t commit.",
+        "Madison Square Garden, and fourteen thousand people. The concert is for Rubin Carter, who is still in his cell in New Jersey. It’s called the Night of the Hurricane.",
         "Joni introduces “Coyote” as a new song that just kept growing along the bus routes of the tour. Then the circus is over, and everybody goes home.",
       ],
       venue: VENUES["thunder/new-york"],
@@ -473,6 +477,7 @@ export const SOURCES: Record<JourneySlug, { name: string; url: string }[]> = {
     { name: "Les Irvin, “The evolution of Coyote”", url: `${LIBRARY}4594` },
     { name: "Wally Breese, biography, 1976–1977", url: `${LIBRARY}2035` },
     { name: "Review of the two shows in Niagara Falls, November 17, 1975", url: "https://dalearchives.blogspot.com/2022/02/nov-17-1975-review-rolling-thunder-revue.html" },
+    { name: "Report from the prison and the last concert, December 1975", url: "https://jonimitchell.com/library/view.cfm?id=4939" },
     { name: "Rolling Stone, on Joni at Gordon Lightfoot’s house", url: "https://www.rollingstone.com/music/music-features/joni-mitchell-coyote-bob-dylan-flashback-1165045/" },
     { name: "Wikipedia, “Rolling Thunder Revue”", url: "https://en.wikipedia.org/wiki/Rolling_Thunder_Revue" },
   ],
@@ -520,6 +525,33 @@ export const JOURNEY_SONGS: Record<JourneySlug, { note: string; songs: { slug: s
       { slug: "black-crow", stop: "home", how: "The one from somewhere else." },
     ],
   },
+};
+
+/** The concerts without a stop of their own: the small dots */
+export const PASSES: Record<string, { date: string; venue: string }> = {
+  "thunder/rochester": { date: "November 17", venue: "War Memorial Coliseum, two shows" },
+  "thunder/worcester": { date: "November 19", venue: "Memorial Auditorium" },
+  "thunder/hartford": { date: "November 24", venue: "Civic Center Arena" },
+  "guerin/st-louis": { date: "January 20", venue: "Kiel Auditorium" },
+  "guerin/houston": { date: "January 22", venue: "Sam Houston Coliseum" },
+  "guerin/san-antonio": { date: "January 23", venue: "Municipal Auditorium" },
+  "guerin/norman": { date: "January 25", venue: "Lloyd Noble Center" },
+  "guerin/dallas": { date: "January 26", venue: "Dallas Convention Center" },
+  "guerin/baton-rouge": { date: "January 29", venue: "L.S.U. Assembly Center" },
+  "guerin/charlotte": { date: "January 31", venue: "Charlotte Coliseum" },
+  "guerin/tuscaloosa": { date: "February 1", venue: "Memorial Coliseum" },
+  "guerin/athens": { date: "February 3", venue: "University of Georgia Coliseum" },
+  "guerin/williamsburg": { date: "February 6", venue: "William & Mary Hall" },
+  "guerin/lexington": { date: "February 9", venue: "Memorial Coliseum" },
+  "guerin/oxford": { date: "February 12", venue: "Millett Assembly Hall" },
+  "guerin/cleveland": { date: "February 13", venue: "Music Hall" },
+  "guerin/pittsburgh": { date: "February 14", venue: "Civic Arena" },
+  "guerin/philadelphia": { date: "February 16", venue: "The Spectrum" },
+  "guerin/providence": { date: "February 18", venue: "Civic Center" },
+  "guerin/uniondale": { date: "February 20", venue: "Nassau Coliseum" },
+  "guerin/syracuse": { date: "February 24", venue: "War Memorial Coliseum" },
+  "guerin/ann-arbor": { date: "February 26", venue: "Hill Auditorium" },
+  "guerin/normal": { date: "February 27", venue: "Horton Field House" },
 };
 
 /** What each marker opens on the map of the nine songs */
