@@ -504,6 +504,8 @@
 /* ─── PHONES AND SMALL TABLETS ─── */
 @media (max-width: 900px) {
   .epilogue .epilogue__chapter,
+  /* Named again: the rule that swaps its columns is stronger than the line above */
+  .epilogue__joni .epilogue__chapter + .epilogue__chapter,
   .epilogue__endings,
   .lights__desk,
   .epilogue__sources > div {

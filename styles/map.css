@@ -666,6 +666,8 @@
   position: absolute;
   bottom: 9px;
   left: calc(var(--gone) * 100%);
+  /* At the end of the road there is no room left, and it would shrink to nothing */
+  width: max-content;
   translate: -50% 0;
 }
 .map-travel__vehicle svg { display: block; }
