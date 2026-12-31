@@ -1,0 +1,166 @@
+/* ============================================================
+   THE BAR OF A SONG — the way to every section
+   ============================================================ */
+
+.song-page__nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 64px;
+  padding: 0 24px;
+  background: rgba(237, 225, 200, 0.94);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(43, 29, 16, 0.08);
+}
+.song-nav__side { display: flex; flex: none; align-items: center; gap: 14px; }
+
+.song-page__back {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 14px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.song-page__back:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
+
+.song-page__nav-arrows { display: flex; align-items: center; }
+.song-page__track-num {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.song-page__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-family: var(--font-italiana), serif;
+  font-size: 20px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-radius: 50%;
+  transition: color 0.3s, background 0.3s;
+}
+.song-page__arrow:hover { color: var(--ink); background: rgba(43, 29, 16, 0.08); }
+.song-page__arrow--disabled { opacity: 0.25; pointer-events: none; }
+
+/* ─── The sections ─── */
+.song-nav__links { display: none; }
+.song-nav__link {
+  font-family: var(--font-courier-prime), monospace;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.song-nav__spark { width: 13px; height: 13px; margin-right: 5px; fill: #a8432f; vertical-align: -1px; }
+.song-nav__link:focus-visible, .song-index:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@media (min-width: 1360px) {
+  .song-nav__links { display: flex; align-self: stretch; gap: clamp(14px, 1.45vw, 26px); }
+  .song-nav__links .song-nav__link {
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    /* The line under the section on screen */
+    background: linear-gradient(#a8432f, #a8432f) left bottom / 0 3px no-repeat;
+    transition: background-size 0.35s, color 0.2s;
+  }
+  .song-nav__links .song-nav__link:hover { color: var(--ink); background-size: 100% 3px; }
+  .song-nav__links .song-nav__link[aria-current] { color: var(--ink); font-weight: 700; background-size: 100% 3px; }
+}
+
+/* ─── The play button, once it has come up from the cover ─── */
+.song-nav__play { visibility: hidden; }
+.song-nav__play[data-shown] { visibility: visible; }
+
+/* ─── Where the sections don't fit: a button at hand, and the list ─── */
+.song-index {
+  position: fixed;
+  z-index: 45;
+  left: 50%;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 28px);
+  min-height: 52px;
+  padding: 0 22px 0 18px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 16px;
+  color: #f7f0e0;
+  background: #2b1d10;
+  border: 2px solid #f7efdc;
+  border-radius: 999px;
+  box-shadow: 0 6px 22px rgba(20, 12, 4, 0.4);
+  cursor: pointer;
+  translate: -50% 90px;
+  visibility: hidden;
+  transition: translate 0.45s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0.45s;
+}
+.song-index[data-shown] { translate: -50% 0; visibility: visible; }
+.song-index svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.song-index span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.song-index__list {
+  position: fixed;
+  inset: auto auto 80px 50%;
+  width: min(340px, calc(100vw - 28px));
+  max-height: calc(100dvh - 170px);
+  margin: 0;
+  padding: 10px;
+  overflow-y: auto;
+  color: var(--ink);
+  background: #f7efdc;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 14px 44px rgba(20, 12, 4, 0.5);
+  translate: -50% 0;
+}
+.song-index__list:popover-open { animation: songIndex 0.25s ease-out; }
+@keyframes songIndex { from { opacity: 0; transform: translateY(16px); } }
+.song-index__list .song-nav__link {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: 18px;
+  border-radius: 8px;
+}
+.song-index__list .song-nav__link:hover { background: rgba(43, 29, 16, 0.07); }
+.song-index__list .song-nav__link[aria-current] { font-weight: 700; color: #f7f0e0; background: #2b1d10; }
+.song-index__list .song-nav__link[aria-current] .song-nav__spark { fill: #f0a184; }
+.song-index__list .song-nav__spark { width: 16px; height: 16px; margin-right: 8px; }
+
+@media (max-width: 1359px) {
+  /* The photo that follows the visitor stays above the button */
+  body:has(.song-index) .radio-dock:not([data-laid]) { bottom: 80px; }
+}
+@media (min-width: 1360px) {
+  .song-index, .song-index__list { display: none; }
+}
+@media (max-width: 600px) {
+  .song-page__nav { height: 56px; gap: 8px; padding: 0 12px; }
+  .song-nav__side { gap: 8px; }
+  .song-page__arrow { width: 34px; }
+}
+
+/* ─── Where a section lands: below the bar, and below the music too ─── */
+.song-page { --bar: 64px; --music: 0px; }
+.song-page:has(.now-playing) { --music: 64px; }
+@media (max-width: 768px) { .song-page:has(.now-playing) { --music: 56px; } }
+@media (max-width: 600px) { .song-page { --bar: 56px; } }
+.song-page :is(#lyrics, #story, #references, #musicians, #threads, #gallery) { scroll-margin-top: calc(var(--bar) + var(--music) + 16px); }
+/* These have a colour of their own, up to the edge */
+.song-page :is(#encounter, #activity, #activity-2) { scroll-margin-top: calc(var(--bar) + var(--music)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .song-index, .song-nav__links .song-nav__link { transition: none; }
+  .song-index__list:popover-open { animation: none; }
+}

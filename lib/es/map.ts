@@ -213,6 +213,9 @@ export const MAP_TEXTS: Record<string, string> = {
   "An enormous old oak on a lawn, with a pale bay behind it": "Un roble viejo y enorme en un jardín, con una bahía clara detrás",
   "A colour postcard of a motel with red roofs beside a canal, with the sea and a long pier behind":
     "Una postal en colores de un motel de techos rojos junto a un canal, con el mar y un muelle largo detrás",
+  "Three drawings side by side. Joni arrives at night with a suitcase and a guitar, and people wave to her from a tour bus. She sings on a stage that has turned to cracked ice, with a drummer behind her. A white car drives alone through the desert":
+    "Tres dibujos, uno al lado del otro. Joni llega de noche con una valija y una guitarra, y la saludan desde un micro de gira. Canta en un escenario convertido en hielo rajado, con un baterista detrás. Un auto blanco va solo por el desierto",
+  "A circus, a winter, and the long way home.": "Un circo, un invierno y el camino largo a casa.",
   "A motel postcard from Miami Beach, 1976. Nobody knows which ones she slept in.":
     "Postal de un motel de Miami Beach, 1976. Nadie sabe en cuáles durmió ella.",
   "A castle-like hotel on a snowy hill above a river full of broken ice":

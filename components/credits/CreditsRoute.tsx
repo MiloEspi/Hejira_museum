@@ -163,7 +163,7 @@ export default function CreditsRoute({ locale }: { locale: Locale }) {
         <h2>{say("Tools and data")}</h2>
         <ul className="credits__list">
           <li><Rich text={say("**When each line is sung.** The timings that let the lyrics follow the music come from [lrclib.net](https://lrclib.net), a free collection made by its users. We took the times, not the words.")} /></li>
-          <li><Rich text={say("**The music.** It plays from YouTube, in YouTube’s own player, from the album as her label publishes it there. No recording is kept on this site.")} /></li>
+          <li><Rich text={say("**The music.** It plays from YouTube, in YouTube’s own player, from the album as her label publishes it there. Two nights of 1975 were shared there by other people: Augusta by James Milliken, and Toronto by MrBroaderSensibilities. No recording is kept on this site.")} /></li>
           <li><Rich text={say("**The maps.** Coastlines from [Natural Earth](https://www.naturalearthdata.com), and state borders from the US Census Bureau, prepared as [world-atlas](https://github.com/topojson/world-atlas) and [us-atlas](https://github.com/topojson/us-atlas).")} /></li>
           <li><Rich text={say("**The lights at night.** The globe on the last page is made from the Black Marble map, by [NASA Earth Observatory](https://visibleearth.nasa.gov/images/144898/earth-at-night-black-marble-2016-color-maps) (Joshua Stevens and Miguel Román). Public domain.")} /></li>
           <li><Rich text={say("**The letters.** Italiana, Cormorant Garamond, IM Fell English, Courier Prime, Reenie Beanie and Homemade Apple, all free, from [Google Fonts](https://fonts.google.com).")} /></li>

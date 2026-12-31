@@ -64,7 +64,7 @@
 body:has(.radio-bar) .musician { padding-top: 64px; }
 
 .radio-dock__caption { display: flex; align-items: center; width: 200px; height: 44px; margin: 0 auto; }
-.radio-dock__caption span, .radio-slot span {
+.radio-dock__caption span {
   flex: 1;
   padding-left: 4px;
   font-family: var(--font-reenie-beanie), cursive;
@@ -92,52 +92,53 @@ body:has(.radio-bar) .musician { padding-top: 64px; }
 /* ───────── The gap where it lies: as big as the photo ───────── */
 
 .radio-slot { display: none; flex: none; width: 218px; height: 253px; margin: 20px auto 0; }
-[data-photo-down] .radio-slot, .radio-slot--open { display: block; }
-.radio-slot--open {
-  margin: 0;
-  padding: 9px;
-  color: var(--ink);
-  background: #fbf6e9;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px rgba(74, 53, 32, 0.22), 0 8px 26px rgba(20, 12, 4, 0.22);
-}
-.radio-slot img { width: 200px; height: 200px; object-fit: cover; }
-.radio-slot span { display: block; padding-top: 9px; }
+[data-photo-down] .radio-slot { display: block; }
 
-/* ───────── Listen, on the page of a song ───────── */
+/* On the cover of a song it lies in the corner of the photo, across from the print, and moves nothing */
+@media (min-width: 1101px) {
+  .song-page__hero .radio-slot { position: absolute; left: max(3vw, 24px); bottom: 32px; margin: 0; }
+}
+
+/* On a narrow screen there is no room beside the print, so it goes under it */
+@media (max-width: 1100px) {
+  .song-page .song-page__hero { flex-direction: column; justify-content: center; align-items: flex-end; }
+  .song-page__hero .radio-slot { margin: 20px 0 0; }
+}
+@media (max-width: 768px) {
+  .song-page .song-page__hero { align-items: center; }
+}
+
+/* ───────── Listen, beside the title of the song ───────── */
 
 .listen {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  gap: 24px 44px;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 44px 24px 52px;
-}
-/* As wide as the longest title, so nothing moves when "Listen to" turns into "Pause" */
-.listen__words { flex: 0 1 390px; }
-.listen__button {
-  min-height: 52px;
-  padding: 10px 24px;
+  width: 72px;
+  height: 72px;
   font-family: var(--font-courier-prime), monospace;
-  font-size: 16px;
   color: #fbf5e7;
-  background: var(--ink);
+  background: #a8432f;
   border: 0;
-  border-radius: 26px;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(20, 12, 4, 0.3);
   cursor: pointer;
+  transition: background 0.2s;
 }
-.listen__button:hover { background: var(--ink-soft); }
-.listen__button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.listen__note {
-  max-width: 330px;
-  margin-top: 14px;
-  font-family: var(--font-cormorant-garamond), serif;
-  font-size: 19px;
-  font-style: italic;
-  line-height: 1.35;
-  color: var(--ink-soft);
+.listen svg { flex: none; width: 40px; height: 40px; fill: currentColor; }
+.listen:hover { background: #8c3423; }
+.listen:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+@media (max-width: 768px) {
+  .listen { width: 64px; height: 64px; }
+}
+
+/* In the bar */
+.listen--docked { gap: 4px; width: auto; height: 42px; padding: 0 16px 0 9px; font-size: 15px; font-weight: 700; box-shadow: none; }
+.listen--docked svg { width: 24px; height: 24px; }
+@media (max-width: 600px) {
+  .listen--docked { width: 42px; padding: 0; }
+  .listen--docked span { display: none; }
 }
 
 /* On the map it lines up with the column of text */
@@ -165,9 +166,5 @@ body:has(.radio-bar) .musician { padding-top: 64px; }
   body:has(.radio-dock:not([hidden], [data-laid])) .map-card--song { max-height: calc(100dvh - 274px); }
 }
 @media (max-width: 600px) {
-  .listen { flex-direction: column; text-align: center; }
-  .listen__words { flex-basis: auto; }
-  .listen__note { margin-inline: auto; }
-  .listen .radio-slot { text-align: left; }
   .map-head .radio-strip { flex-basis: 100%; max-width: none; }
 }

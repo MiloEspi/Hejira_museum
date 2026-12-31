@@ -123,7 +123,6 @@ export const ROOMS = [
     id: "on-the-map",
     title: "On the map",
     pictures: notListedYet([
-      PHOTOS.motelPostcard,
       // Our own drawings are on the map too, and have nobody to credit but us
       ...Object.values(STOPS).flat().map(({ photo }) => (photo && "credit" in photo ? photo : undefined)),
       ...Object.values(MAP_PHOTOS),

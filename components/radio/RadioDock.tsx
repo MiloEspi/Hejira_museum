@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useT } from "@/components/i18n/hooks";
 import { barePath } from "@/lib/i18n";
-import { stop, useRadio } from "@/lib/radio";
+import { NIGHTS, stop, useRadio } from "@/lib/radio";
 import NowPlaying from "@/components/song/NowPlaying";
 import "@/styles/radio.css";
 
@@ -22,6 +22,7 @@ export default function RadioDock() {
   const dock = useRef<HTMLElement>(null);
   const off = useRadio((r) => r.status === "off");
   const tap = useRadio((r) => r.status === "tap");
+  const where = useRadio((r) => (r.slug && r.slug in NIGHTS ? `${NIGHTS[r.slug]}, 1975` : "Hejira, 1976"));
   const t = useT();
   const path = usePathname();
 
@@ -100,7 +101,7 @@ export default function RadioDock() {
       <aside ref={dock} className="radio-dock" aria-label={t("Music")} hidden={off}>
         <div id="radio-video" className="radio-dock__video" />
         <div className="radio-dock__caption">
-          <span>Hejira, 1976</span>
+          <span>{where}</span>
           {hasSlot && (
             <button
               type="button"

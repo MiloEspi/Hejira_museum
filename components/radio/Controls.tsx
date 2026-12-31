@@ -3,7 +3,7 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { useT } from "@/components/i18n/hooks";
 import type { UIText } from "@/lib/i18n";
-import { clock, playNext, seek, toggle, useRadio, type Radio } from "@/lib/radio";
+import { NIGHTS, clock, playNext, seek, toggle, useRadio, type Radio } from "@/lib/radio";
 import { getSongBySlug } from "@/lib/songs-data";
 import "@/styles/now-playing.css";
 
@@ -34,6 +34,7 @@ export function RadioState() {
 /** The song in the player */
 export function useSong() {
   const slug = useRadio((r) => r.slug);
+  if (slug && slug in NIGHTS) return { slug: "coyote", title: `Coyote, ${NIGHTS[slug]} 1975` };
   return slug ? getSongBySlug(slug) : undefined;
 }
 

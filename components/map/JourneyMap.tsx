@@ -7,8 +7,7 @@ import RadioSlot from "@/components/radio/RadioSlot";
 import RadioStrip from "@/components/radio/RadioStrip";
 import { JOURNEYS, getJourneyBySlug } from "@/lib/journey-data";
 import { RIDES } from "@/lib/map-rides";
-import { JOURNEY_SONGS, PASSES, SONG_PLACES, SOURCES, STOPS } from "@/lib/map-stops";
-import { PHOTOS } from "@/lib/photos";
+import { JOURNEY_SONGS, PASSES, SONG_PLACES, SOURCES, STOPS, THREE_JOURNEYS } from "@/lib/map-stops";
 import { MAP_HEIGHT, MAP_WIDTH, ROUTES, legsOf, project, type Segment } from "@/lib/routes-coords";
 import type { Translate } from "@/lib/i18n";
 import type { Say } from "@/lib/say";
@@ -599,7 +598,7 @@ export default function JourneyMap() {
               <p className="map-card__text">
                 {t("Choose a song on the map to see where it happened. Or choose a journey, and travel it one stop at a time.")}
               </p>
-              <PhotoPlate photo={say(PHOTOS.motelPostcard)} />
+              <PhotoPlate photo={say(THREE_JOURNEYS)} />
             </div>
           )}
           {journey && !current && <JourneyStart journey={journey} />}

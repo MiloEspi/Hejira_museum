@@ -3,6 +3,7 @@ import { useT } from "@/components/i18n/hooks";
 import type { UIText } from "@/lib/i18n";
 import type { Drawing } from "@/lib/map-stops";
 import type { Song } from "@/lib/songs-data";
+import Listen from "./Listen";
 
 const JOURNEYS: Record<Song["journey"], UIText> = {
   thunder: "Rolling Thunder Revue",
@@ -35,7 +36,10 @@ export default function Postcard({ song, drawing, place, person }: Props) {
         priority
       />
       <p className="postcard__track">{t("Track {n}", { n: song.trackNumber })} · {song.duration} · {t(JOURNEYS[song.journey])}</p>
-      <h1 className="postcard__title">{song.title}</h1>
+      <div className="postcard__head">
+        <h1 className="postcard__title">{song.title}</h1>
+        <Listen slug={song.slug} title={song.title} />
+      </div>
       <p className="postcard__place">
         <svg viewBox="0 0 24 30" width="24" height="30" aria-hidden="true">
           <path d="M12 29C9 22 2 18 2 11.5 2 5.6 6.4 2 12 2s10 3.6 10 9.5C22 18 15 22 12 29Zm0-13.4a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" fill="currentColor" fillRule="evenodd" />

@@ -134,9 +134,6 @@
 .now-playing :is(a, button):focus-visible { outline: 2px solid #e6b98a; outline-offset: 3px; }
 .now-playing__progress:focus-visible { outline: 2px solid #e8694b; outline-offset: -2px; }
 
-/* The links of the navigation land below the bar too */
-.song-page:has(.now-playing) :is(#lyrics, #story, #encounter, #references, #gallery) { scroll-margin-top: 136px; }
-#listen { scroll-margin-top: 120px; }
 
 @media (max-width: 768px) {
   .now-playing { gap: 12px; height: 56px; padding: 0 12px 4px; }
@@ -144,7 +141,6 @@
   .now-playing__title { font-size: 18px; }
   .now-playing__words { display: none; }
   .now-playing__time { font-size: 13px; }
-  .song-page:has(.now-playing) :is(#lyrics, #story, #encounter, #references, #gallery) { scroll-margin-top: 168px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .now-playing__bars i { animation: none; }

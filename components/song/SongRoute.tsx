@@ -1,21 +1,20 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SongPageLayout from "./SongPageLayout";
 import Encounter from "@/components/encounter/Encounter";
 import CapeWings from "@/components/encounter/CapeWings";
-import CoyoteHunt from "@/components/encounter/CoyoteHunt";
 import FretlessNeck from "@/components/encounter/FretlessNeck";
 import GhostStreet from "@/components/encounter/GhostStreet";
 import LastFlight from "@/components/encounter/LastFlight";
 import Perspective from "@/components/encounter/Perspective";
 import TwoLives from "@/components/encounter/TwoLives";
-import TourMap from "@/components/encounter/TourMap";
 import WhereHePlays from "@/components/encounter/WhereHePlays";
 import WrittenOnTour from "@/components/encounter/WrittenOnTour";
 import { getSongBySlug } from "@/lib/songs-data";
 import { shareWith } from "@/lib/share";
 import { getEncounterIn, getFlightIn, getSongContentIn, sayIn } from "@/lib/es";
-import { alternatesFor, translateIn, type Locale } from "@/lib/i18n";
+import { alternatesFor, translateIn, type Locale, type UIText } from "@/lib/i18n";
 import { SONG_PLACES } from "@/lib/map-stops";
 import { MAP_HEIGHT, MAP_WIDTH } from "@/lib/last-flight";
 import "@/styles/song-page.css";
@@ -42,6 +41,21 @@ export function songMetadata({ locale, slug }: Props): Metadata {
   };
 }
 
+/** What there is to do on each song, and its name in the navigation */
+function activitiesOf(slug: string, locale: Locale): [UIText, ReactNode][] {
+  switch (slug) {
+    case "coyote": return [["The Tour", <WrittenOnTour key="tour" />]];
+    case "amelia": return [["Last Flight", <LastFlight key="flight" {...getFlightIn(locale)} width={MAP_WIDTH} height={MAP_HEIGHT} />]];
+    case "furry": return [["The Ghosts", <GhostStreet key="ghosts" />]];
+    case "hejira": return [["The Frets", <FretlessNeck key="frets" />]];
+    case "sharon": return [["Two Lives", <TwoLives key="lives" />]];
+    case "black-crow": return [["The Cape", <CapeWings key="cape" />]];
+    case "blue-motel": return [["Where Is He?", <WhereHePlays key="where" />]];
+    case "refuge": return [["Step Back", <Perspective key="back" />]];
+    default: return [];
+  }
+}
+
 /** A song, in either language */
 export default function SongRoute({ locale, slug }: Props) {
   const say = sayIn(locale);
@@ -49,29 +63,20 @@ export default function SongRoute({ locale, slug }: Props) {
   const content = getSongContentIn(locale, slug);
   if (!song || !content) notFound();
 
+  const t = translateIn(locale);
+  const activities = activitiesOf(slug, locale).map(([label, node], i) => ({
+    id: i ? `activity-${i + 1}` : "activity", label: t(label), node,
+  }));
   const person = getEncounterIn(locale, slug);
   const encounter = person && {
     navLabel: person.navLabel,
     name: person.name,
     lead: person.lead,
     portrait: person.portrait,
+    activities: activities.map(({ id, label }) => ({ id, label, activity: true })),
     node: (
       <Encounter data={person} locale={locale}>
-        {slug === "amelia" && (
-          <LastFlight {...getFlightIn(locale)} width={MAP_WIDTH} height={MAP_HEIGHT} />
-        )}
-        {slug === "furry" && <GhostStreet />}
-        {slug === "coyote" && (
-          <>
-            <WrittenOnTour map={<TourMap stop="augusta" />} />
-            <CoyoteHunt />
-          </>
-        )}
-        {slug === "hejira" && <FretlessNeck />}
-        {slug === "sharon" && <TwoLives />}
-        {slug === "black-crow" && <CapeWings />}
-        {slug === "blue-motel" && <WhereHePlays />}
-        {slug === "refuge" && <Perspective />}
+        {activities.map(({ id, node }) => <div key={id} id={id}>{node}</div>)}
       </Encounter>
     ),
   };

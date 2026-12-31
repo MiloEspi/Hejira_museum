@@ -12,6 +12,13 @@ export interface Drawing {
   caption: string;
 }
 
+/** The three journeys in one picture, for the way into the map: a crowd, two people, one */
+export const THREE_JOURNEYS: Drawing = {
+  src: "/illustrations/three-journeys.webp",
+  alt: "Three drawings side by side. Joni arrives at night with a suitcase and a guitar, and people wave to her from a tour bus. She sings on a stage that has turned to cracked ice, with a drummer behind her. A white car drives alone through the desert",
+  caption: "A circus, a winter, and the long way home.",
+};
+
 /** The hall where she played */
 export interface Venue {
   name: string;

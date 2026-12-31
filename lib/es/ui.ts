@@ -14,6 +14,19 @@ export const UI = {
   "Back to “{title}”": "Volver a “{title}”",
   "References": "Referencias",
   "Photos": "Fotos",
+  "Threads|short": "Hilos",
+  "Sections": "Secciones",
+  "Sections of the page": "Secciones de la página",
+  "Activity": "Actividad",
+  // What there is to do on each song, in a word or two
+  "Last Flight": "Último vuelo",
+  "The Ghosts": "Los fantasmas",
+  "The Tour": "La gira",
+  "The Frets": "Los trastes",
+  "Two Lives": "Dos vidas",
+  "The Cape": "La capa",
+  "Where Is He?": "¿Dónde está?",
+  "Step Back": "Desde lejos",
   "Previous": "Anterior",
   "Next": "Siguiente",
   "After the last song": "Después de la última canción",
@@ -33,7 +46,6 @@ export const UI = {
   "attributed, source unconfirmed": "frase atribuida, sin fuente confirmada",
   "our translation": "traducción nuestra",
   "Play from {time}": "Escuchar desde {time}",
-  "Skip to the story": "Ir a la historia",
   "Skip the lyrics": "Saltar la letra",
   "The Photoshoot": "La sesión de fotos",
   "Musicians": "Músicos",
@@ -60,7 +72,7 @@ export const UI = {
 
   // Music
   "Music": "Música",
-  "Listen to {title}": "Escuchar {title}",
+  "Listen": "Escuchar",
   "Listen to “{title}”": "Escuchar “{title}”",
   "Pause “{title}”": "Pausar “{title}”",
   "The whole song, from YouTube, with the lyrics following along.":
@@ -116,73 +128,105 @@ export const UI = {
 
   // Written on tour
   "She wrote this song on tour, one verse at a time": "Escribió esta canción de gira, una estrofa a la vez",
-  "“Coyote” wasn’t finished when she first sang it in public. Go night by night and watch the verses arrive.":
-    "“Coyote” no estaba terminada cuando la cantó en público por primera vez. Ve noche por noche y mira cómo llegan las estrofas.",
-  "Nights of the tour": "Noches de la gira",
-  "Next night": "Noche siguiente",
-  "Start again": "Empezar de nuevo",
-  "New tonight": "Nueva esta noche",
-  "not written yet": "todavía sin escribir",
-  "The lines on the cards are as she sang them on the album.": "Los versos de las tarjetas están en inglés, como los cantó en el disco.",
   "The ranch": "El rancho",
   "He gets up when she goes to bed.": "Él se levanta cuando ella se acuesta.",
   "The fire": "El incendio",
-  "A farmhouse burning, then a bar and a dance.": "Una casa de campo que arde, y después un bar y un baile.",
+  "A farmhouse burning, then a bar and a dance.":
+    "Una casa de campo que arde, y después un bar y un baile.",
   "The coyote": "El coyote",
   "A real one, with the same eyes as the man.": "Uno de verdad, con los mismos ojos que el hombre.",
   "The coffee shop": "La cafetería",
   "Morning. He’s watching the waitresses.": "Por la mañana. Él mira a las camareras.",
-  "Nov 13": "13 nov.", "Nov 26": "26 nov.", "Dec 1": "1 dic.", "Dec 2": "2 dic.", "Dec 4": "4 dic.", "1976": "1976",
-  "New Haven": "New Haven", "Augusta, Maine": "Augusta, Maine", "Toronto": "Toronto", "Montreal": "Montreal", "On Hejira": "En Hejira",
-  "Joni joins the tour, to play one night. She doesn’t go home. There is no song yet.":
-    "Joni se suma a la gira para tocar una noche. No vuelve a casa. Todavía no hay canción.",
-  "The first time anyone hears it. She tells the crowd it was written yesterday. There are two verses, and she is still looking for the tune.":
-    "La primera vez que alguien la oye. Ella le dice al público que la escribió ayer. Tiene dos estrofas, y todavía está buscando la melodía.",
+  "1976": "1976",
+  "New Haven": "New Haven",
+  "Augusta, Maine": "Augusta, Maine",
+  "Toronto": "Toronto",
+  "Montreal": "Montreal",
   "Five days later there is a new verse, about a farmhouse they drove past while it burned. She doesn’t add it at the end. She puts it in the middle.":
     "Cinco días después hay una estrofa nueva, sobre una casa de campo que ardía cuando pasaron por la carretera. No la agrega al final. La pone en el medio.",
-  "She warns them that it isn’t finished: there’s another verse coming. About now she also plays it at Gordon Lightfoot’s house, with Dylan and Roger McGuinn playing along, and somebody films it.":
-    "Avisa que no está terminada: viene otra estrofa. Por estos días también la toca en la casa de Gordon Lightfoot, acompañada por Dylan y Roger McGuinn, y alguien lo filma.",
-  "The fourth verse arrived the night before. In the second, “you” has turned into “he.” She thinks it’s finished, she says, but she doesn’t know. There may be a couple more chapters.":
-    "La cuarta estrofa llegó la noche anterior. En la segunda, donde decía “tú” ahora dice “él”. Cree que está terminada, dice, pero no lo sabe. Puede que falten un par de capítulos.",
-  "The four verses, a few words different, and one new voice: Jaco Pastorius, on a bass without frets. She puts it first on the record.":
-    "Las cuatro estrofas, con algunas palabras distintas, y una voz nueva: Jaco Pastorius, con un bajo sin trastes. Ella la pone primera en el disco.",
-
-  // The night in Augusta
-  "Augusta Civic Center, Maine": "Augusta Civic Center, Maine",
-  "The first time anyone hears it": "La primera vez que alguien la oye",
   "Joni joined this tour to play one night. That was thirteen days ago, and tonight she has a new song. She tells the crowd that it was written yesterday.":
     "Joni se sumó a esta gira para tocar una noche. Eso fue hace trece días, y hoy tiene una canción nueva. Le dice al público que la escribió ayer.",
-  "She plays the chords of a whole verse on her guitar before she sings a word of it. They aren’t the chords of the record yet, and neither is the tune. There are only two verses: this is how they came.":
-    "Toca en la guitarra los acordes de una estrofa entera antes de cantar una palabra. Todavía no son los acordes del disco, y la melodía tampoco. Hay solo dos estrofas, y llegaron en este orden.",
-  "There is nothing here yet. In five days, a farmhouse will burn in this space.":
-    "Aquí todavía no hay nada. Dentro de cinco días, en este lugar va a arder una casa de campo.",
-  "Hear this verse": "Escuchar esta estrofa",
   "Keep listening": "Seguir escuchando",
   "That night": "Esa noche",
+  "Eight days later": "Ocho días después",
+  "Tap a drawing to hear it from there.": "Toca un dibujo para escuchar desde ahí.",
+  "Hear it from here": "Escuchar desde aquí",
+  "A coyote looks straight at you from the wheat": "Un coyote te mira de frente desde el trigo",
+  "The coyote runs through the wheat after a hare": "El coyote corre por el trigo detrás de una liebre",
+  "The coyote jumps straight up at a hawk": "El coyote salta hacia arriba para alcanzar a un halcón",
+  "A man in a hat, with the eyes of the coyote behind his dark glasses":
+    "Un hombre con sombrero, con los ojos del coyote detrás de los anteojos oscuros",
+  "The coyote, in a denim jacket, looks through the keyhole of a hotel room":
+    "El coyote, con chaqueta de mezclilla, mira por la cerradura de un cuarto de hotel",
+  "The coyote looks into a room with a guitar on the bed and pills by the lamp":
+    "El coyote se asoma a un cuarto con una guitarra en la cama y pastillas junto a la lámpara",
+  "The white lines of a road at night, from behind the wheel":
+    "Las líneas blancas de una carretera de noche, vistas desde el volante",
   "On the record": "En el disco",
   "The same words, nearly. She was still moving them around until they ran.":
     "Son casi las mismas palabras. Todavía las estaba cambiando de lugar, hasta que corrieran.",
-  "In Augusta the road was something that had been done to her. Five days later, in Toronto, she was a prisoner.":
-    "En Augusta era víctima (“victim”) de las líneas blancas de la carretera. Cinco días después, en Toronto, ya era su prisionera (“prisoner”).",
-  "You’re reading and hearing the album, recorded in 1976. The words that changed come from “The evolution of Coyote,” by Les Irvin.":
-    "La letra y el audio son los del disco, grabado en 1976. Las palabras que cambiaron salen de “The evolution of Coyote”, de Les Irvin.",
-
-  // Try to catch him
-  "Try to catch him": "Intenta atraparlo",
-  "He’s hiding in the wheat, on the road to Baljennie. Look for his eyes and tap them. With a mouse, come slowly: if you rush, he runs.":
-    "Está escondido en el trigo, en el camino a Baljennie. Busca sus ojos y tócalos. Si usas el ratón, acércate despacio: si te apuras, sale corriendo.",
-  "Catch the coyote": "Atrapar al coyote",
-  "Found {n} of {total}.": "Encontrado {n} de {total} veces.",
-  "There he is. Found {n} of {total}.": "Ahí está. Encontrado {n} de {total} veces.",
-  "You can’t keep him": "No te lo puedes quedar",
-  "No more wheat to hide in. In the song he has only two choices. You pick.":
-    "Ya no queda trigo donde esconderse. En la canción solo tiene dos opciones. Elige tú.",
-  "Stand and fight": "Quedarse y pelear",
-  "Take off": "Salir corriendo",
-  "He stands there and looks right at you. It can’t last: in the song, nobody stays.":
-    "Se queda ahí y te mira de frente. No puede durar: en la canción no se queda nadie.",
-  "He’s gone. But then she admits it: she has been running away too.": "Se fue. Pero entonces ella lo admite: también ha estado huyendo.",
-  "Play again": "Jugar de nuevo",
+  "That night the first verse already ended with a prisoner, and this one with a victim. On the record she is a prisoner both times.":
+    "Esa noche la primera estrofa ya terminaba con una prisionera (“prisoner”), y esta con una víctima (“victim”). En el disco es prisionera las dos veces.",
+  "New in Augusta, Maine, on November 26, 1975": "Nueva en Augusta, Maine, el 26 de noviembre de 1975",
+  "New in Toronto, on December 1, 1975": "Nueva en Toronto, el 1 de diciembre de 1975",
+  "New in Montreal, on December 4, 1975": "Nueva en Montreal, el 4 de diciembre de 1975",
+  "Three days later": "Tres días después",
+  "Hear the whole song": "Escuchar toda la canción",
+  "Hear her tell how it grew": "Escuchar cómo cuenta que fue creciendo",
+  "“Coyote” wasn’t finished when she first sang it in public. Here are its four verses, drawn line by line. You can hear each one on the record, and also on the first night she sang it.":
+    "“Coyote” no estaba terminada cuando la cantó en público por primera vez. Aquí están sus cuatro estrofas, dibujadas verso por verso. Puedes escuchar cada una en el disco, y también en la primera noche en que la cantó.",
+  "This one was there from the first night. It came right after the ranch, and the song ended here.":
+    "Esta estuvo desde la primera noche. Venía justo después de la del rancho, y la canción terminaba aquí.",
+  "The last verse arrived the night before. She thinks the song is finished, she says, but there may be a couple more chapters.":
+    "La última estrofa llegó la noche anterior. Cree que la canción está terminada, dice, pero puede que falten un par de capítulos.",
+  "That night she was singing it to him. Three days later, in Montreal, “you” had already turned into “he.”":
+    "Esa noche se la cantaba a él. Tres días después, en Montreal, donde decía “tú” (“you”) ya decía “él” (“he”).",
+  "That night the end was only about the people he was leaving. On the record she says that she has tried to run away too.":
+    "Esa noche el final hablaba solo de la gente que él dejaba. En el disco, ella dice que también ha intentado escaparse.",
+  "The words on the page are from the album, recorded in 1976. Augusta was recorded by someone in the audience, so it sounds rough: James Milliken shared it on YouTube. MrBroaderSensibilities shared Toronto there. Montreal comes from her “Archives, Vol. 4,” published in 2024. The dates, and the words that changed, come from “The evolution of Coyote,” by Les Irvin.":
+    "La letra que lees es la del disco, grabado en 1976. Augusta la grabó alguien del público, y por eso suena áspera: James Milliken la compartió en YouTube. Allí mismo, MrBroaderSensibilities compartió Toronto. Montreal viene de sus “Archives, Vol. 4”, publicados en 2024. Las fechas y las palabras que cambiaron salen de “The evolution of Coyote”, de Les Irvin.",
+  "His hat hangs by a window with a ranch in the morning, and her beret by a window with a city at night":
+    "El sombrero de él cuelga junto a una ventana con un rancho de mañana, y la boina de ella junto a una ventana con una ciudad de noche",
+  "A microphone and a tape machine, after four in the morning":
+    "Un micrófono y una grabadora de cinta, pasadas las cuatro de la mañana",
+  "He brushes the tail of a mare while the sun comes up":
+    "Él cepilla la cola de una yegua mientras sale el sol",
+  "She gets home at dawn, with the tape machine in her hand":
+    "Ella llega a su casa al amanecer, con la grabadora en la mano",
+  "Two faces with their eyes closed, almost touching, and a thin line between them":
+    "Dos caras con los ojos cerrados, casi tocándose, y una línea fina entre las dos",
+  "Three radio towers on three hills, sending signals to each other":
+    "Tres antenas de radio en tres colinas, que se mandan señales",
+  "A car goes away fast, with its red lights on": "Un auto se aleja rápido, con las luces rojas encendidas",
+  "She stands by the freeway with her guitar and her thumb out":
+    "Ella hace dedo al lado de la autopista, con su guitarra",
+  "A bus drives past a farmhouse on fire, at night":
+    "Un autobús pasa de noche junto a una casa de campo en llamas",
+  "A band plays on a small stage, and people dance and kick":
+    "Una banda toca en un escenario pequeño, y la gente baila y patea",
+  "The coyote, in a hat and a denim jacket, leans on the door of her room":
+    "El coyote, con sombrero y chaqueta de mezclilla, se apoya en la puerta de su cuarto",
+  "She and the coyote dance very close": "Ella y el coyote bailan muy juntos",
+  "Three doors: a woman in the first, another in the second, and his hat on the third":
+    "Tres puertas: una mujer en la primera, otra en la segunda, y el sombrero de él en la tercera",
+  "The coyote rests his head on a bar, among empty glasses":
+    "El coyote apoya la cabeza en la barra de un bar, entre vasos vacíos",
+  "The white lines of the road stand up like the bars of a prison, with her behind them":
+    "Las líneas blancas de la carretera se levantan como los barrotes de una cárcel, y ella está detrás",
+  "A plate of scrambled eggs with a hole in them, and a cup of coffee":
+    "Un plato de huevos revueltos con un agujero, y una taza de café",
+  "The coyote sits at a table with his fingers near his nose, while a waitress goes by":
+    "El coyote, sentado a una mesa, se huele los dedos mientras pasa una camarera",
+  "A spotted horse on the beach, the tide coming in, and an eagle":
+    "Un caballo con manchas en la playa, la marea que sube y un águila",
+  "A typewriter with its ribbon loose, in an office full of cubicles":
+    "Una máquina de escribir con la cinta suelta, en una oficina llena de cubículos",
+  "The coyote stops where the road divides, and looks at you":
+    "El coyote se detiene donde el camino se divide, y te mira",
+  "A woman in a fur hood, in the snow, holds a small flame in her hands":
+    "Una mujer con capucha de piel, en la nieve, sostiene una llama pequeña en las manos",
+  "She walks away along the freeway with her guitar, and the coyote watches from the wheat":
+    "Ella se aleja por la autopista con su guitarra, y el coyote la mira desde el trigo",
 
   // Ghosts out of the bricks
   "Ghosts out of the bricks": "Fantasmas que salen de los ladrillos",

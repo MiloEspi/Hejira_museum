@@ -7,6 +7,24 @@ import { SONGS } from "./songs-data";
  * so nothing is hosted here and nobody needs an account.
  * YouTube asks for its player to stay in sight while it sounds: see RadioDock.
  */
+
+/**
+ * The night "Coyote" was sung for the first time: Augusta, Maine, November 26, 1975.
+ * It was recorded in the audience and shared by James Milliken. No label has published it,
+ * so it could be taken down one day. The library of jonimitchell.com links to it (id=6012).
+ */
+export const AUGUSTA = "coyote-augusta";
+
+/**
+ * Eight days later, in Montreal, December 4, 1975: the same tour, recorded with good microphones.
+ * Published by her label in "Joni Mitchell Archives, Vol. 4" (2024).
+ */
+export const MONTREAL = "coyote-montreal";
+/** Toronto, December 1, 1975: the first night of the verse about the fire. Shared by MrBroaderSensibilities, and like Augusta it could be taken down. */
+export const TORONTO = "coyote-toronto";
+/** Other nights of "Coyote", in 1975. Whoever asks for one does not want any other song instead. */
+export const NIGHTS: Record<string, string> = { [AUGUSTA]: "Augusta", [TORONTO]: "Toronto", [MONTREAL]: "Montreal" };
+
 const VIDEOS: Record<string, string> = {
   "coyote": "LsJunrvPw_g",
   "amelia": "BsWVRN8DDjs",
@@ -17,6 +35,9 @@ const VIDEOS: Record<string, string> = {
   "black-crow": "cuxJm33eGHU",
   "blue-motel": "4Raw8Hmlj4c",
   "refuge": "VfLH0xJByiI",
+  [AUGUSTA]: "6OYosh321MQ",
+  [TORONTO]: "tdg31R8Tf_c",
+  [MONTREAL]: "EhlKHPpFvS0",
 };
 
 export interface Radio {
@@ -30,6 +51,8 @@ export interface Radio {
   /** In seconds */
   position: number;
   duration: number;
+  /** Where it will stop by itself, when only a piece was asked for */
+  until?: number;
 }
 
 export const clock = (seconds: number) =>
@@ -198,7 +221,7 @@ function onState(state: number) {
 
 function onError() {
   live.failures += 1;
-  if (live.failures < 3) return playNext();
+  if (live.failures < 3 && !(live.radio.slug && live.radio.slug in NIGHTS)) return playNext();
   clearTimeout(live.waiting);
   clearInterval(live.ticking);
   set({ status: "failed" });
@@ -272,12 +295,15 @@ export function playSong(slug: string, from?: number, until?: number) {
   const { radio, ready, player } = live;
   if (radio.slug === slug && ready && (radio.status === "playing" || radio.status === "paused")) {
     if (from !== undefined) seek(from);
-    if (until !== undefined) live.clip = { until, begun: false };
+    if (until !== undefined) {
+      live.clip = { until, begun: false };
+      set({ until });
+    }
     player?.playVideo();
     return;
   }
   live.clip = until === undefined ? undefined : { until, begun: false };
-  set({ slug, status: "loading", position: from ?? 0, duration: 0 });
+  set({ slug, status: "loading", position: from ?? 0, duration: 0, until });
   wait();
   load(slug, from ?? 0);
 }
@@ -310,7 +336,7 @@ export function toggle() {
 export function seek(seconds: number) {
   live.clip = undefined;
   live.player?.seekTo(seconds, true);
-  set({ position: seconds });
+  set({ position: seconds, until: undefined });
 }
 
 export function stop() {

@@ -76,8 +76,8 @@ export const sayCredits = makeSay({
   // Tools
   "**When each line is sung.** The timings that let the lyrics follow the music come from [lrclib.net](https://lrclib.net), a free collection made by its users. We took the times, not the words.":
     "**Cuándo se canta cada verso.** Los tiempos que permiten que la letra siga a la música vienen de [lrclib.net](https://lrclib.net), una colección gratuita hecha por sus usuarios. Tomamos los tiempos, no las palabras.",
-  "**The music.** It plays from YouTube, in YouTube’s own player, from the album as her label publishes it there. No recording is kept on this site.":
-    "**La música.** Suena desde YouTube, en el reproductor de YouTube, tal como la publica allí la discográfica. En este sitio no se guarda ninguna grabación.",
+  "**The music.** It plays from YouTube, in YouTube’s own player, from the album as her label publishes it there. Two nights of 1975 were shared there by other people: Augusta by James Milliken, and Toronto by MrBroaderSensibilities. No recording is kept on this site.":
+    "**La música.** Suena desde YouTube, en el reproductor de YouTube, tal como la publica allí la discográfica. Dos noches de 1975 las compartieron allí otras personas: Augusta, James Milliken, y Toronto, MrBroaderSensibilities. En este sitio no se guarda ninguna grabación.",
   "**The maps.** Coastlines from [Natural Earth](https://www.naturalearthdata.com), and state borders from the US Census Bureau, prepared as [world-atlas](https://github.com/topojson/world-atlas) and [us-atlas](https://github.com/topojson/us-atlas).":
     "**Los mapas.** Las costas son de [Natural Earth](https://www.naturalearthdata.com), y las fronteras de los estados, de la Oficina del Censo de Estados Unidos, preparadas como [world-atlas](https://github.com/topojson/world-atlas) y [us-atlas](https://github.com/topojson/us-atlas).",
   "**The lights at night.** The globe on the last page is made from the Black Marble map, by [NASA Earth Observatory](https://visibleearth.nasa.gov/images/144898/earth-at-night-black-marble-2016-color-maps) (Joshua Stevens and Miguel Román). Public domain.":

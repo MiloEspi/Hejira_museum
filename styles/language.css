@@ -22,10 +22,3 @@
 }
 
 .umbral__language { position: absolute; top: 16px; right: 20px; z-index: 2; }
-
-/* Spanish words are longer: the section links stay on one line */
-@media (min-width: 961px) {
-  :lang(es) .song-page__nav-center { width: max-content; gap: 18px; white-space: nowrap; }
-  :lang(es) .song-page__jump-link { letter-spacing: 0.06em; }
-  :lang(es) .song-page__track-num { padding-left: 18px; letter-spacing: 0.06em; }
-}

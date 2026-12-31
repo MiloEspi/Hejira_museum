@@ -8,11 +8,10 @@ import { SONGS } from "@/lib/songs-data";
 import type { SongContent } from "@/lib/song-content";
 import { GALLERIES, JONI_PHOTOS } from "@/lib/gallery";
 import { clock, playSong, useRadio } from "@/lib/radio";
-import LanguageSwitch from "@/components/i18n/LanguageSwitch";
 import { useLocale, useSay, useT } from "@/components/i18n/hooks";
-import Listen from "./Listen";
+import RadioSlot from "@/components/radio/RadioSlot";
 import { LYRIC_TIMINGS } from "@/lib/lyric-timings";
-import NowPlaying from "./NowPlaying";
+import SongNav, { type Section } from "./SongNav";
 import Postcard from "./Postcard";
 import LyricNote from "./LyricNote";
 import Marked from "./Marked";
@@ -35,6 +34,8 @@ interface Props {
     name: string;
     lead: string;
     portrait: { src: string; width: number; height: number; alt: string };
+    /** What there is to do inside it */
+    activities: Section[];
     node: ReactNode;
   };
 }
@@ -81,6 +82,16 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
   const prevSong = songIndex > 0 ? SONGS[songIndex - 1] : null;
   const nextSong = songIndex < SONGS.length - 1 ? SONGS[songIndex + 1] : null;
 
+  const sections: Section[] = [
+    { id: "lyrics", label: t("The Song") },
+    { id: "story", label: t("The Story") },
+    ...(encounter ? [{ id: "encounter", label: encounter.navLabel }, ...encounter.activities] : []),
+    ...(content.references.length > 0 ? [{ id: "references", label: t("References") }] : []),
+    { id: "musicians", label: t("Musicians") },
+    ...(song.threads.length > 0 ? [{ id: "threads", label: t("Threads|short") }] : []),
+    { id: "gallery", label: t("Photos") },
+  ];
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -105,40 +116,7 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
 
   return (
     <div className="song-page" data-journey={song.journey}>
-      {/* Navigation */}
-      <nav className="song-page__nav">
-        <Link href="/the-map" className="song-page__back">
-          ← {t("Map")}
-        </Link>
-        <div className="song-page__nav-center">
-          <a href="#lyrics" className="song-page__jump-link">{t("The Song")}</a>
-          <a href="#story" className="song-page__jump-link">{t("The Story")}</a>
-          {encounter && (
-            <a href="#encounter" className="song-page__jump-link">{encounter.navLabel}</a>
-          )}
-          {content.references.length > 0 && (
-            <a href="#references" className="song-page__jump-link">{t("References")}</a>
-          )}
-          <a href="#gallery" className="song-page__jump-link">{t("Photos")}</a>
-          <span className="song-page__track-num">
-            {song.trackNumber} / 9
-          </span>
-        </div>
-        <div className="song-page__nav-arrows">
-          <LanguageSwitch />
-          {prevSong ? (
-            <Link href={`/song/${prevSong.slug}`} className="song-page__arrow" title={prevSong.title}>
-              ←
-            </Link>
-          ) : <span className="song-page__arrow song-page__arrow--disabled">←</span>}
-          {nextSong ? (
-            <Link href={`/song/${nextSong.slug}`} className="song-page__arrow" title={nextSong.title}>
-              →
-            </Link>
-          ) : <span className="song-page__arrow song-page__arrow--disabled">→</span>}
-        </div>
-        <NowPlaying slug={song.slug} words={words} />
-      </nav>
+      <SongNav song={song} sections={sections} words={words} />
 
       {/* Hero Section */}
       <header className="song-page__hero" style={{
@@ -156,6 +134,8 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
         />
         <div className="song-page__hero-overlay" />
         <Postcard song={song} drawing={drawing} place={place} person={encounter?.name} />
+        {/* The video lands on the cover, next to the print */}
+        <RadioSlot />
       </header>
 
       {/* Quote */}
@@ -177,8 +157,6 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
           </cite>
         </section>
       )}
-
-      <Listen slug={song.slug} title={song.title} />
 
       {/* Main Content */}
       <div className={`song-page__content${bgPhoto ? " song-page__section-bg-wrap" : ""}`}>
@@ -269,8 +247,6 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
               })()}
             </div>
           ))}
-          {/* On a phone the story comes after the lyrics, so the way there stays at hand */}
-          <a href="#story" className="song-page__skip song-page__skip--phone">{t("Skip to the story")} ↓</a>
         </section>
 
         {/* Story Column */}
@@ -344,7 +320,7 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
       )}
 
       {/* Personnel */}
-      <section className="song-page__personnel">
+      <section id="musicians" className="song-page__personnel">
         <h2 className="song-page__section-title">{t("Musicians")}</h2>
         <div className="players">
           {song.personnel.map((m) => (
@@ -358,7 +334,7 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
 
       {/* Thread Connections */}
       {song.threads.length > 0 && (
-        <section className="song-page__threads">
+        <section id="threads" className="song-page__threads">
           <h2 className="song-page__section-title">{t("Threads")}</h2>
           <div className="threads">
             {song.threads.map((thread) => {
