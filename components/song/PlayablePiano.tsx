@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useT } from "@/components/i18n/hooks";
 import { pluck } from "./pluck";
+import { usePrepared } from "./usePrepared";
 
 const WHITE = [
   { name: "C", hz: 261.63 }, { name: "D", hz: 293.66 }, { name: "E", hz: 329.63 }, { name: "F", hz: 349.23 },
@@ -18,11 +19,12 @@ const CHORD = [261.63, 392, 523.25, 659.25, 783.99];
 /** The old piano in the cellar of the inn, with the dolls watching. */
 export default function PlayablePiano({ still }: { still?: boolean }) {
   const t = useT();
+  const box = usePrepared<HTMLDivElement>("piano", still);
   const [pressed, setPressed] = useState<string | null>(null);
 
   const press = (name: string, hz: number) => {
     setPressed(name);
-    pluck(hz);
+    pluck(hz, { instrument: "piano" });
   };
   const keyProps = (name: string, hz: number) => (still ? {} : {
     onPointerDown: () => press(name, hz),
@@ -32,7 +34,7 @@ export default function PlayablePiano({ still }: { still?: boolean }) {
   });
 
   return (
-    <div className="strings">
+    <div ref={box} className="strings">
       <svg viewBox="0 0 400 300" role="img" aria-label={t("Drawing: an old upright piano in a dark cellar, under two shelves of antique dolls with glass eyes")} className="ref__drawing">
         <image href="/illustrations/ref/cellar-piano.svg" width="400" height="300" />
         {WHITE.map(({ name, hz }, i) => (
@@ -43,7 +45,7 @@ export default function PlayablePiano({ still }: { still?: boolean }) {
         ))}
       </svg>
       {!still && (
-        <button type="button" className="strings__button" onClick={() => CHORD.forEach((hz, i) => pluck(hz, i * 0.09))}>
+        <button type="button" className="strings__button" onClick={() => CHORD.forEach((hz, i) => pluck(hz, { instrument: "piano", delay: i * 0.09 }))}>
           {t("Play a sweet chord")}
         </button>
       )}

@@ -44,7 +44,7 @@ export const MUSICIANS: MusicianProfile[] = [
       hejira: "Voice and guitar, in a long, slow roll that never quite stops.",
       sharon: "Voice and guitar for almost nine minutes, with no chorus to rest on.",
       "black-crow": "Her hard, fast strumming does the work of the missing drums.",
-      "blue-motel": "The only song here where she plays electric guitar. She sings it like a late-night jazz singer.",
+      "blue-motel": "The only song where the credits say she plays electric guitar. She sings it like a late-night jazz singer.",
       refuge: "Voice and guitar, closing the album and the journey.",
     },
   },

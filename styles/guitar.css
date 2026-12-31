@@ -1,0 +1,276 @@
+/* The guitar of each song: a strip that opens */
+.guitar {
+  margin-top: 40px;
+  color: #22160a;
+  background: #f8f0dc;
+  border-radius: 8px;
+  box-shadow: 0 6px 22px rgba(43, 29, 16, 0.16);
+  scroll-margin-top: 84px;
+}
+.guitar summary { cursor: pointer; list-style: none; }
+.guitar summary::-webkit-details-marker { display: none; }
+.guitar summary:focus-visible { outline: 2px solid #2b1d10; outline-offset: 3px; border-radius: 6px; }
+
+.guitar__summary {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 16px 56px 16px 22px;
+}
+.guitar__summary::after,
+.guitar__more summary::after {
+  content: "+";
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 28px/1 var(--font-courier-prime), monospace;
+  color: #8a3b23;
+}
+.guitar[open] > .guitar__summary::after,
+.guitar__more[open] summary::after { content: "–"; }
+.guitar__title { font: 400 30px/1.1 var(--font-italiana), serif; }
+.guitar__notes { display: flex; gap: 5px; }
+.guitar__notes i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font: 700 15px/1 var(--font-courier-prime), monospace;
+  color: #f8f0dc;
+  background: #4a2c17;
+  border-radius: 50%;
+}
+.guitar__hint { flex-basis: 100%; font: italic 18px/1.3 var(--font-im-fell-english), serif; color: #5a4226; }
+.guitar[open] .guitar__hint, .guitar[open] .guitar__notes { display: none; }
+
+.guitar__inside { padding: 4px 22px 14px; }
+.guitar__inside h3 { margin: 24px 0 6px; font: italic 24px/1.2 var(--font-im-fell-english), serif; }
+.guitar__inside p,
+.guitar__inside li,
+.guitar__inside dd { font: 18px/1.6 var(--font-im-fell-english), serif; }
+.guitar__inside p + p { margin-top: 10px; }
+.guitar__inside a { color: #7a2f1a; text-decoration: underline; text-underline-offset: 3px; }
+.guitar__inside .guitar__does { font-size: 21px; line-height: 1.45; color: #7a2f1a; }
+
+/* The name of the tuning, like the plate under a picture */
+.plate { container-type: inline-size; padding: 16px 18px 14px; text-align: center; border: 1.5px solid #c9a86a; border-radius: 6px; }
+.guitar__inside .plate__label,
+.plate dt { font: 14px/1.3 var(--font-courier-prime), monospace; color: #6b5232; }
+.guitar__inside .plate__name { margin: 6px 0 4px; font: 700 clamp(24px, 12cqi, 44px)/1.15 var(--font-courier-prime), monospace; word-spacing: -0.2em; white-space: nowrap; }
+.guitar__inside .plate__alias { margin: 0; font-size: 17px; line-height: 1.45; color: #5a4226; text-wrap: balance; }
+.plate__strings { display: flex; justify-content: center; gap: min(8px, 2cqi); margin-top: 14px; padding: 0; list-style: none; }
+.guitar__inside .plate__strings li {
+  display: grid;
+  place-items: center;
+  width: min(42px, 14.5cqi);
+  aspect-ratio: 1;
+  font: 700 clamp(16px, 6cqi, 20px)/1 var(--font-courier-prime), monospace;
+  color: #f8f0dc;
+  background: #4a2c17;
+  border-radius: 50%;
+}
+.plate dl { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 10px 14px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(43, 29, 16, 0.18); }
+.guitar__inside .plate dd { text-wrap: balance; overflow-wrap: anywhere; font: 700 17px/1.3 var(--font-courier-prime), monospace; }
+
+/* A narrow column: one thing under the other */
+@container (max-width: 420px) {
+  .plate dl { grid-template-columns: 1fr 1fr; }
+  .plate dl div:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+}
+
+.guitar__more { position: relative; border-top: 1px solid rgba(43, 29, 16, 0.18); }
+.guitar__inside > p + .guitar__more { margin-top: 20px; }
+.guitar__inside .guitar__more--first { border-top: 0; }
+.guitar__more summary {
+  position: relative;
+  padding: 13px 40px 13px 0;
+  font: 16px/1.3 var(--font-courier-prime), monospace;
+}
+.guitar__more summary::after { right: 0; font-size: 22px; }
+.guitar__more[open] { padding-bottom: 16px; }
+.guitar__more dt { font: 700 16px/1.4 var(--font-courier-prime), monospace; }
+.guitar__more div + div { margin-top: 10px; }
+.guitar__more ul { margin-top: 10px; padding-left: 20px; list-style: disc; }
+.guitar__notation { font: 700 16px var(--font-courier-prime), monospace; white-space: nowrap; }
+
+/* ─── The neck ─── */
+.tuning { --peg: 46px; --moved: 74px; margin-top: 20px; }
+/* It stays in view while you try what her hand does */
+.tuning__body {
+  position: sticky;
+  z-index: 2;
+  top: 72px;
+  padding: 8px 0;
+  background: linear-gradient(90deg, #5b3419 0 var(--peg), #f8f0dc var(--peg));
+  box-shadow: 0 8px 10px -8px rgba(43, 29, 16, 0.4);
+  border-radius: 8px 0 0 8px;
+}
+.tuning__wood {
+  position: absolute;
+  inset: 0 var(--moved) 0 var(--peg);
+  overflow: hidden;
+  background: repeating-linear-gradient(2deg, #2c1a10 0 5px, #311d12 5px 9px, #2a180e 9px 13px);
+  border-left: 5px solid #efe3c4;
+}
+.tuning__wood i { position: absolute; }
+.tuning__fret { top: 0; bottom: 0; width: 2px; background: #b9a878; }
+.tuning__dot { top: 50%; width: 11px; height: 11px; margin: -5.5px; background: #e9dcb9; border-radius: 50%; opacity: 0.75; }
+/* Her fingers, over the strings. One row is one string. */
+.tuning__hand { position: absolute; inset: 8px var(--moved) 8px calc(var(--peg) + 5px); pointer-events: none; }
+.tuning__hand i {
+  position: absolute;
+  top: calc(var(--row) * 38px + 6px);
+  width: 22px;
+  height: calc(var(--size) * 38px - 12px);
+  margin-left: -14px;
+  background: linear-gradient(90deg, #d59a75, #edbd9b 45%, #c98d69);
+  border-radius: 11px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+  animation: finger-down 0.12s ease-out;
+}
+@keyframes finger-down { from { opacity: 0; transform: scale(1.35); } }
+
+.tuning__string {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--peg) minmax(0, 1fr) var(--moved);
+  align-items: center;
+  width: 100%;
+  height: 38px;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.tuning__string:focus-visible { outline: 2px solid #c8641f; outline-offset: -2px; }
+.tuning__peg { position: relative; display: grid; place-items: center; justify-self: center; width: 32px; height: 32px; }
+/* The peg turns as much as the string moved */
+.tuning__peg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#a8895a, #a8895a) 50% 0 / 5px 7px no-repeat, #f3e7c9;
+  border: 2px solid #a8895a;
+  border-radius: 50%;
+  transform: rotate(var(--turn));
+  transition: transform 0.5s ease-out;
+}
+.tuning__peg b { position: relative; font: 700 16px/1 var(--font-courier-prime), monospace; color: #22160a; }
+.tuning__line {
+  height: var(--thick);
+  background: linear-gradient(#fff3d2, #b99a5e);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
+}
+.tuning__string:hover .tuning__line { background: #fffaf0; }
+.tuning__string--ringing .tuning__line { background: #ffb02e; box-shadow: 0 0 9px 3px rgba(255, 150, 30, 0.85); animation: string-ring 0.08s linear 10 alternate; }
+.tuning__moved { padding-left: 12px; font: 700 15px/1 var(--font-courier-prime), monospace; color: #8a3b23; white-space: nowrap; }
+.tuning__moved--same { font-weight: 400; color: #75603f; }
+.tuning__string--off .tuning__line { opacity: 0.25; }
+
+.tuning__buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.tuning__buttons button {
+  min-height: 44px;
+  padding: 0 15px;
+  font: 15px/1 var(--font-courier-prime), monospace;
+  color: #2b1d10;
+  background: transparent;
+  border: 1.5px solid #2b1d10;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.tuning__buttons button[aria-pressed="true"] { color: #f7f0e0; background: #2b1d10; }
+.tuning__buttons button:focus-visible { outline: 2px solid #c8641f; outline-offset: 2px; }
+.guitar__inside .tuning__explain { margin-top: 10px; font-size: 17px; font-style: italic; color: #5a4226; }
+
+/* ─── With the record: her chords pass by, high when they ask and low when they answer ─── */
+.along { margin-top: 20px; }
+.guitar__inside .along h3 { margin-top: 0; }
+.along__now { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; min-height: 64px; }
+.guitar__inside .along__now p { margin: 0; }
+.guitar__inside .along__chord { line-height: 1.2; }
+.along__chord b { display: block; font: 700 30px/1.1 var(--font-courier-prime), monospace; }
+.guitar__inside .along__chord--none { grid-column: 2 / -1; font-size: 17px; line-height: 1.4; }
+.guitar__inside .along__next { font-size: 16px; line-height: 1.2; text-align: right; color: #6b5232; }
+.along__next b { display: block; font: 700 16px/1.3 var(--font-courier-prime), monospace; }
+
+.along__view { --side: 78px; --now: 24px; position: relative; padding-left: var(--side); margin-top: 10px; background: #2c1a10; border-radius: 8px; overflow: hidden; }
+/* Where the song is now */
+.along__view::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--side) + var(--now)); width: 2px; background: #ffc765; pointer-events: none; }
+.along__road { container-type: inline-size; overflow-x: auto; scrollbar-width: none; }
+.along__road::-webkit-scrollbar { display: none; }
+.along__line { position: relative; height: 148px; margin-left: var(--now); }
+/* So that the last chord can also reach the line */
+.along__line::after { content: ""; position: absolute; left: 100%; width: calc(100cqi - var(--now)); height: 1px; }
+.along__beat { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(239, 227, 196, 0.13); }
+.along__block {
+  position: absolute;
+  top: calc(var(--up) * 32px + 8px);
+  height: 36px;
+  padding: 0;
+  overflow: hidden;
+  font: 700 14px/1 var(--font-courier-prime), monospace;
+  white-space: nowrap;
+  color: #22160a;
+  background: #e9b27a;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.along__block--1 { background: #a9b7c6; }
+.along__block--2 { background: #e2d29a; }
+.along__block--3 { background: #a9c39a; }
+.along__block--on { box-shadow: 0 0 0 3px #fff6dd; }
+.along__block:focus-visible { outline: 3px solid #ffc765; outline-offset: -3px; }
+.along__side { position: absolute; left: 10px; font: 14px/36px var(--font-courier-prime), monospace; color: #efe3c4; }
+.along__side--up { top: 8px; }
+.along__side--down { bottom: 8px; }
+.along__mix { margin-top: 10px; }
+.guitar__inside .along__note { margin-top: 10px; font-size: 16px; color: #5a4226; }
+
+/* ─── What her hand does: a few chords in a row ─── */
+.move {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 8px 14px;
+  align-items: center;
+  padding: 14px;
+  border: 1.5px solid rgba(43, 29, 16, 0.2);
+  border-radius: 8px;
+}
+.move + .move { margin-top: 10px; }
+.move--on { background: #fffaf0; border-color: #a8895a; }
+.move h4 { font: italic 21px/1.25 var(--font-im-fell-english), serif; }
+.move ol, .guitar__inside .move p { grid-column: 1 / -1; }
+.move ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding: 0; list-style: none; }
+.move button { cursor: pointer; }
+.move button:focus-visible { outline: 2px solid #c8641f; outline-offset: 2px; }
+.move__play { width: 48px; height: 48px; padding: 0 0 0 3px; font-size: 17px; color: #f7f0e0; background: #8a3b23; border: 0; border-radius: 50%; }
+.guitar__inside .move p.move__from { font-size: 15px; font-style: italic; color: #75603f; }
+.move li button { width: 100%; height: 100%; min-height: 56px; padding: 8px 2px; color: #2b1d10; background: #efe2c3; border: 1.5px solid transparent; border-radius: 6px; }
+.move li button[aria-pressed="true"] { color: #f7f0e0; background: #2b1d10; }
+.move li b { display: block; font: 700 16px/1.2 var(--font-courier-prime), monospace; }
+.move li span { display: block; margin-top: 3px; font: 14px/1.2 var(--font-courier-prime), monospace; }
+
+@media (max-width: 768px) {
+  .guitar { scroll-margin-top: 122px; }
+  .guitar__summary { padding-left: 16px; }
+  .guitar__inside { padding: 4px 16px 12px; }
+  .tuning { --moved: 66px; }
+  .plate { padding: 14px 10px 12px; }
+  .tuning__buttons { display: grid; grid-template-columns: auto auto; gap: 6px; }
+  .along__mix { grid-template-columns: 1fr 1.4fr; }
+  .tuning__buttons button { padding: 0 4px; white-space: nowrap; }
+  .move { padding: 12px; }
+  .move li b { font-size: 14px; }
+  .tuning__body { top: 122px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tuning__peg::before { transition: none; }
+  .tuning__hand i { animation: none; }
+  .tuning__string--ringing .tuning__line { animation: none; }
+}

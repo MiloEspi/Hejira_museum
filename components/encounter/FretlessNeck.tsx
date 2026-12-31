@@ -3,9 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/components/i18n/hooks";
 import Rich from "@/components/shared/Rich";
-import { audioContext } from "@/components/song/pluck";
+import { audioContext, output, prepare } from "@/components/song/pluck";
+import { usePrepared } from "@/components/song/usePrepared";
 
-const OPEN_STRING = 110;
+/** Notes as numbers: 45 is the open A of the bass, and 52 the recording that slides from it */
+const OPEN_STRING = 45;
+const RECORDED = 52;
+/** Seconds until a note is nearly gone */
+const FADES = 3.2;
 const NECK = { left: 24, width: 932 };
 const NOTES = ["A", "A sharp", "B", "C", "C sharp", "D", "D sharp", "E", "F", "F sharp", "G", "G sharp", "A"] as const;
 
@@ -15,44 +20,72 @@ const toSemitone = (position: number) => -12 * Math.log2(1 - position / 2);
 /** Rounded, because server and browser don't agree on the last decimals */
 const x = (position: number) => Math.round((NECK.left + position * NECK.width) * 10) / 10;
 
-type Voice = { osc: OscillatorNode; gain: GainNode };
+type Voice = { source: AudioBufferSourceNode; gain: GainNode; since: number };
 
 /** One bass string to slide along: with the frets on it goes in steps, without them it sings. */
 export default function FretlessNeck() {
   const t = useT();
   const [frets, setFrets] = useState(true);
   const [position, setPosition] = useState(toPosition(3.5));
+  const box = usePrepared<HTMLDivElement>("bass");
+  const target = useRef(0);
   const voice = useRef<Voice | null>(null);
   const silence = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  const stop = () => {
+    const last = voice.current;
+    voice.current = null;
+    if (!last) return;
+    const now = audioContext().currentTime;
+    last.gain.gain.setTargetAtTime(0, now, 0.15);
+    last.source.stop(now + 1.2);
+  };
+
   useEffect(() => () => {
     clearTimeout(silence.current);
-    voice.current?.osc.stop();
+    voice.current?.source.stop();
   }, []);
 
   const semitone = toSemitone(position);
   const note = t(NOTES[Math.min(12, frets ? Math.ceil(semitone - 0.02) : Math.round(semitone))]);
   const inTune = Math.abs(semitone - Math.round(semitone)) < 0.12;
 
-  const sound = (at: number, hold = 380) => {
+  const sound = async (at: number) => {
     const ctx = audioContext();
-    if (!voice.current) {
-      const osc = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
+    target.current = frets ? Math.ceil(toSemitone(at) - 0.02) : toSemitone(at);
+    const recordings = await prepare("bass").catch(() => null);
+    if (!recordings) return;
+    const rate = 2 ** ((OPEN_STRING + target.current - RECORDED) / 12);
+    const now = ctx.currentTime;
+
+    // The finger moves on the same note. When that note is nearly gone, it is played again.
+    if (!voice.current || now - voice.current.since > FADES) {
+      voice.current?.gain.gain.setTargetAtTime(0, now, 0.05);
+      const source = ctx.createBufferSource();
       const gain = ctx.createGain();
-      osc.type = "sawtooth";
-      filter.frequency.value = 620;
-      gain.gain.value = 0;
-      osc.connect(filter).connect(gain).connect(ctx.destination);
-      osc.start();
-      voice.current = { osc, gain };
+      source.buffer = recordings.get(RECORDED)!;
+      source.playbackRate.value = rate;
+      gain.gain.value = 1.5;
+      source.connect(gain).connect(output());
+      source.start();
+      if (!frets) {
+        // His hand never stays quite still on the note
+        const wobble = ctx.createOscillator();
+        const depth = ctx.createGain();
+        wobble.frequency.value = 5;
+        depth.gain.setValueAtTime(0, now);
+        depth.gain.linearRampToValueAtTime(13, now + 0.8);
+        wobble.connect(depth).connect(source.detune);
+        wobble.start();
+        source.onended = () => wobble.stop();
+      }
+      voice.current = { source, gain, since: now };
+    } else {
+      voice.current.source.playbackRate.setTargetAtTime(rate, now, frets ? 0.003 : 0.03);
     }
-    const { osc, gain } = voice.current;
-    const pitch = frets ? Math.ceil(toSemitone(at) - 0.02) : toSemitone(at);
-    osc.frequency.setTargetAtTime(OPEN_STRING * 2 ** (pitch / 12), ctx.currentTime, frets ? 0.001 : 0.025);
-    gain.gain.setTargetAtTime(0.3, ctx.currentTime, 0.02);
+
     clearTimeout(silence.current);
-    silence.current = setTimeout(() => gain.gain.setTargetAtTime(0, ctx.currentTime, 0.12), hold);
+    silence.current = setTimeout(stop, 1800);
   };
 
   const move = (at: number) => {
@@ -61,7 +94,7 @@ export default function FretlessNeck() {
   };
 
   return (
-    <div className="piece piece--jaco">
+    <div ref={box} className="piece piece--jaco">
       <div className="piece__intro">
         <h3 className="piece__heading">{t("Take the frets out")}</h3>
         <p>
@@ -70,8 +103,8 @@ export default function FretlessNeck() {
       </div>
 
       <div className="piece__choices" role="group" aria-label={t("The neck of the bass")}>
-        <button type="button" aria-pressed={frets} onClick={() => setFrets(true)}>{t("With frets")}</button>
-        <button type="button" aria-pressed={!frets} onClick={() => setFrets(false)}>{t("Without frets")}</button>
+        <button type="button" aria-pressed={frets} onClick={() => { stop(); setFrets(true); }}>{t("With frets")}</button>
+        <button type="button" aria-pressed={!frets} onClick={() => { stop(); setFrets(false); }}>{t("Without frets")}</button>
       </div>
 
       <div className="neck">

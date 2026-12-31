@@ -3,6 +3,7 @@
 import type { ComponentType } from "react";
 import Image from "next/image";
 import { useSay, useT } from "@/components/i18n/hooks";
+import { GUITAR_SOUNDS } from "@/lib/guitar-sound";
 import PlayablePiano from "./PlayablePiano";
 import PlayableStrings, { type PlayableString } from "./PlayableStrings";
 
@@ -31,6 +32,8 @@ function Trails({ still }: DrawingProps) {
   return (
     <PlayableStrings
       strings={TRAILS}
+      instrument="guitar"
+      sound={GUITAR_SOUNDS.amelia}
       still={still}
       strum={t("Strum the sky")}
       label={t("Drawing: six jets leave six white trails, side by side, over a desert road with one small car on it")}
@@ -49,6 +52,7 @@ function Fretless({ still }: DrawingProps) {
   return (
     <PlayableStrings
       strings={BASS}
+      instrument="bass"
       still={still}
       strum={t("Play the open strings")}
       label={t("Drawing: the neck of a fretless bass, four strings over bare dark wood with only side dots to show the way")}
