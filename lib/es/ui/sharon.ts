@@ -31,6 +31,7 @@ export const SHARON = {
     "En ocho minutos y medio va de una vitrina a un hotel, y vuelve al pueblo de su infancia. Elige un lugar del mapa para abrir esa parte de la canción. Toca un dibujo para escucharla desde ahí.",
   "A letter unfolded as a map: New York harbour below, and above it a railway that goes to the prairie":
     "Una carta desplegada como un mapa: abajo, el puerto de Nueva York; arriba, una vía de tren que va hacia la pradera",
+  "See the map bigger": "Ver el mapa en grande",
   "Hear the whole song|letter": "Escuchar toda la canción",
   "Hear the song from here": "Escuchar la canción desde aquí",
   "Only this part": "Solo esta parte",
@@ -40,8 +41,8 @@ export const SHARON = {
   "The drawings of this part are still to come.": "Los dibujos de esta parte todavía no están hechos.",
   "If you are going through something like this, talk to somebody today. You don’t have to carry it by yourself.":
     "Si estás pasando por algo así, habla hoy con alguien. No tienes que cargarlo sin ayuda.",
-  "The harbour has its real shape. The prairie, the bridge and the railway are not to scale: the prairie is more than a thousand miles away. There were railways all the way when the two of them were children, but she only sings of “a North Dakota junction,” and we don’t know which. The drawings are imagined. About the ferry: Wikipedia, “Staten Island Ferry.” About the shop: New York Observer, 2008.":
-    "El puerto tiene su forma real. La pradera, el puente y la vía no están a escala: la pradera queda a más de dos mil kilómetros. Cuando ellas dos eran niñas había trenes en todo el camino, pero la canción solo dice “un cruce de vías de Dakota del Norte”, y no sabemos cuál. Los dibujos son imaginados. Sobre el ferry: Wikipedia, “Staten Island Ferry”. Sobre la tienda: New York Observer, 2008.",
+  "The harbour is drawn as if from a plane, looking north, and nothing is to scale: the prairie is more than a thousand miles away. There were railways all the way when the two of them were children, but she only sings of “a North Dakota junction,” and we don’t know which. The drawings are imagined. About the ferry: Wikipedia, “Staten Island Ferry.” About the shop: New York Observer, 2008.":
+    "El puerto está dibujado como desde un avión, mirando al norte, y nada está a escala: la pradera queda a más de dos mil kilómetros. Cuando ellas dos eran niñas había trenes en todo el camino, pero la canción solo dice “un cruce de vías de Dakota del Norte”, y no sabemos cuál. Los dibujos son imaginados. Sobre el ferry: Wikipedia, “Staten Island Ferry”. Sobre la tienda: New York Observer, 2008.",
 
   // Its eleven places
   "Staten Island": "Staten Island",

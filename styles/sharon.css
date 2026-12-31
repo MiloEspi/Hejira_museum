@@ -36,7 +36,7 @@
 .letter-map {
   position: relative;
   /* As big as fits in the window with the names below it */
-  width: min(100%, max(280px, calc((100vh - 470px) * 0.875)));
+  width: min(100%, max(280px, calc((100vh - 484px) * 0.875)));
   margin-inline: auto;
   box-shadow: 0 10px 26px rgba(5, 12, 20, 0.45);
 }
@@ -70,6 +70,42 @@
   pointer-events: none;
 }
 .letter-map__number--open { color: #fff; background: #6b1f2a; }
+.letter__larger {
+  display: block;
+  min-height: 44px;
+  margin: 8px auto 0;
+  padding: 4px 14px;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1.2;
+  color: #f0b765;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.letter__larger:hover { color: #fff; }
+
+/* The map by itself, as big as the window. On a small screen it is bigger than the window, and you move it with a finger */
+.letter__window { max-width: none; max-height: none; margin: auto; padding: 0; color: #f1e9d8; background: none; border: 0; overflow: visible; }
+.letter__window::backdrop { background: rgba(12, 20, 28, 0.9); }
+.letter__close {
+  display: block;
+  min-height: 44px;
+  margin: 0 0 6px auto;
+  padding: 4px 14px;
+  font: inherit;
+  font-size: 20px;
+  color: #2b1d10;
+  background: #f0b765;
+  border: 0;
+  cursor: pointer;
+}
+.letter__close:hover { background: #ffd08a; }
+.letter__view { max-width: 96vw; max-height: calc(100dvh - 74px); overflow: auto; }
+.letter-map.letter-map--large { width: min(96vw, calc((100dvh - 74px) * 0.875)); box-shadow: none; }
+.letter-map--large .letter-map__number { width: 38px; height: 38px; margin: -19px 0 0 -19px; font-size: 22px; line-height: 41px; }
 
 .letter__places {
   display: grid;
@@ -188,6 +224,9 @@
   .letter__table { grid-template-columns: minmax(0, 1fr); }
   .letter__board { position: static; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; gap: 22px; }
   .letter-map { width: 100%; }
+  .letter-map.letter-map--large { width: max(860px, 96vw); }
+  .letter__larger { grid-column: 1; }
+  .letter__places { grid-column: 2; grid-row: 1 / span 2; }
   .letter__places { grid-template-columns: minmax(0, 1fr); margin: 0; }
   .letter__turn .letter__back { display: block; flex: 0 1 auto; text-align: left; color: #f7f0e0; background: #2b1d10; }
   .letter__turn .letter__back:hover { background: #6b1f2a; }
@@ -195,14 +234,15 @@
 @media (max-width: 700px) {
   .letter { padding-inline: 12px; }
   .letter__intro, .letter__footnote { padding-inline: 6px; }
-  .letter__board { grid-template-columns: minmax(0, 1fr); }
+  .letter__board { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .letter__places { grid-column: 1; grid-row: auto; }
   .letter__places { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
   .letter__places button { padding-inline: 4px; }
   .letter__places span { width: 1.45em; }
 }
 /* On a low screen, the names come closer together so that all of them fit under the map */
 @media (min-width: 1041px) and (max-height: 820px) {
-  .letter-map { width: min(100%, max(250px, calc((100vh - 402px) * 0.875))); }
+  .letter-map { width: min(100%, max(250px, calc((100vh - 440px) * 0.875))); }
   .letter__places { margin-top: 10px; }
   .letter__places button { min-height: 38px; }
 }

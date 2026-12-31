@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useId, useRef } from "react";
 import Image from "next/image";
 import { useT } from "@/components/i18n/hooks";
 import { useSongClock } from "../song/clock";
@@ -15,6 +15,8 @@ interface Props {
   /** She is naming the lace */
   lit: boolean;
   onChoose: (place: number) => void;
+  /** On its own, as big as the window */
+  large?: boolean;
 }
 
 const part = (value: number, of: number) => (value / of) * 100;
@@ -36,8 +38,9 @@ const SPOTS = PLACES.map(({ box: [left, top, width, height], number: [x, y] }): 
  * The letter unfolded. A thread joins the places in the order she sings them, as far as the one that is open:
  * lace on the last stretch, and only a fine thread before it, so that the map can still be seen.
  */
-export default function LetterMap({ open, led, lit, onChoose }: Props) {
+export default function LetterMap({ open, led, lit, onChoose, large }: Props) {
   const t = useT();
+  const sewn = useId();
   const lace = open === null;
   const { drawing, lengthTo, pointAt } = lace ? LACE_THREAD : LETTER_THREAD;
   const fine = useRef<SVGPathElement>(null);
@@ -78,15 +81,15 @@ export default function LetterMap({ open, led, lit, onChoose }: Props) {
   const [x, y] = PLACES[0].sewn;
 
   return (
-    <div className="letter-map">
-      <Image src="/illustrations/sharon/letter-map.webp" {...MAP} sizes="(max-width: 1040px) 92vw, 440px" className="letter-map__ground"
+    <div className={large ? "letter-map letter-map--large" : "letter-map"}>
+      <Image src="/illustrations/sharon/letter-view.webp" {...MAP} sizes={large ? "(max-width: 1040px) 860px, 92vh" : "(max-width: 1040px) 92vw, 440px"} loading={large ? "eager" : "lazy"} className="letter-map__ground"
         alt={t("A letter unfolded as a map: New York harbour below, and above it a railway that goes to the prairie")} />
       <svg viewBox={`0 0 ${MAP.width} ${MAP.height}`} aria-hidden="true" className={lit || lace ? "letter-map__lace letter-map__lace--lit" : "letter-map__lace"}>
         <path ref={fine} d={drawing} className="letter-map__fine" strokeDasharray="0 99999" />
-        <mask id="letter-sewn" maskUnits="userSpaceOnUse" x="0" y="0" {...MAP}>
-          <path ref={shown} d={drawing} fill="none" stroke="#fff" strokeWidth="46" strokeDasharray="0 99999" />
+        <mask id={sewn} maskUnits="userSpaceOnUse" x="0" y="0" {...MAP}>
+          <path ref={shown} d={drawing} fill="none" stroke="#fff" strokeWidth="27" strokeDasharray="0 99999" />
         </mask>
-        <g mask="url(#letter-sewn)">
+        <g mask={`url(#${sewn})`}>
           <path d={drawing} className="letter-map__shade" />
           <path d={drawing} className="letter-map__scallops" />
           <path d={drawing} className="letter-map__band" />

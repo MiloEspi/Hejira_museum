@@ -1,12 +1,12 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from "react";
 import { useT } from "@/components/i18n/hooks";
 import { playSong, useRadio } from "@/lib/radio";
 import { COVERED, isStill, useSungLine } from "../song/clock";
 import LaceThread from "./LaceThread";
 import LetterMap from "./LetterMap";
-import { BEGINS, LACE, PLACES, SONG, STARTS, STOPS, WHOLE } from "./places";
+import { BEGINS, LACE, MAP, PLACES, SONG, STARTS, STOPS, WHOLE } from "./places";
 import Scene from "./Scene";
 import "@/styles/sharon.css";
 
@@ -22,6 +22,16 @@ export default function SongLetter() {
   const [open, setOpen] = useState<number | null>(0);
   const board = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDialogElement>(null);
+  const [large, setLarge] = useState(false);
+  // On a phone the big map doesn't fit: it begins at the place that is open
+  const begin = useEffectEvent(() => {
+    const view = frame.current?.querySelector(".letter__view");
+    frame.current?.showModal();
+    const [x, y] = PLACES[open ?? 0].sewn;
+    view?.scrollTo((x / MAP.width) * view.scrollWidth - view.clientWidth / 2, (y / MAP.height) * view.scrollHeight - view.clientHeight / 2);
+  });
+  useEffect(() => { if (large) begin(); }, [large]);
 
   const status = useRadio((r) => (r.slug === SONG ? r.status : "off"));
   const whole = useRadio((r) => r.slug === SONG && r.until === WHOLE);
@@ -62,6 +72,7 @@ export default function SongLetter() {
     e.currentTarget.querySelectorAll("button")[place]?.focus();
   };
 
+  const thread = { open, led: status !== "off" && singing >= 0 && singing === open, lit: LACE.some(({ line }, i) => i > 0 && line === sung) };
   const next = ((open ?? -1) + 1) % PLACES.length;
 
   return (
@@ -73,7 +84,8 @@ export default function SongLetter() {
 
       <div className="letter__table">
         <div ref={board} className="letter__board">
-          <LetterMap open={open} led={status !== "off" && singing >= 0 && singing === open} lit={LACE.some(({ line }, i) => i > 0 && line === sung)} onChoose={show} />
+          <LetterMap {...thread} onChoose={show} />
+          <button type="button" className="letter__larger" onClick={() => setLarge(true)}>{t("See the map bigger")}</button>
           <ol className="letter__places" onKeyDown={onKeyDown}>
             {PLACES.map(({ title }, i) => (
               <li key={title}>
@@ -95,8 +107,18 @@ export default function SongLetter() {
         </div>
       </div>
 
+      {large && (
+        <dialog ref={frame} className="letter__window" aria-label={t("The map|letter")} onClose={() => setLarge(false)}
+          onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
+          <button type="button" className="letter__close" onClick={() => frame.current?.close()}>{t("Close")} ×</button>
+          <div className="letter__view">
+            <LetterMap {...thread} large onChoose={(place) => { frame.current?.close(); show(place); }} />
+          </div>
+        </dialog>
+      )}
+
       <p className="letter__footnote">
-        {t("The harbour has its real shape. The prairie, the bridge and the railway are not to scale: the prairie is more than a thousand miles away. There were railways all the way when the two of them were children, but she only sings of “a North Dakota junction,” and we don’t know which. The drawings are imagined. About the ferry: Wikipedia, “Staten Island Ferry.” About the shop: New York Observer, 2008.")}
+        {t("The harbour is drawn as if from a plane, looking north, and nothing is to scale: the prairie is more than a thousand miles away. There were railways all the way when the two of them were children, but she only sings of “a North Dakota junction,” and we don’t know which. The drawings are imagined. About the ferry: Wikipedia, “Staten Island Ferry.” About the shop: New York Observer, 2008.")}
       </p>
     </div>
   );

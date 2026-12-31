@@ -32,7 +32,7 @@ export interface Place {
   sewn: [number, number];
 }
 
-/** The size of public/illustrations/sharon/letter-map.webp, painted by scripts/ilustracion/sharon_mapa.py */
+/** The size of public/illustrations/sharon/letter-view.webp, painted by scripts/ilustracion/sharon_mapa.py */
 export const MAP = { width: 1120, height: 1280 };
 
 /** The eleven parts of the letter, in the order she sings them */
@@ -50,7 +50,7 @@ export const PLACES: Place[] = [
       { name: "The mandolin", line: 1, text: "It was bigger than a mandolin. She took home a mandocello from 1915, with a deep voice, and an old guitar. But “mandolin” sings better." },
       { name: "The dress", line: 2, text: "We don’t know which shop it was. We know what she did next: she thought of Sharon." },
     ],
-    box: [240, 1008, 132, 116], number: [208, 1000], sewn: [306, 1126],
+    box: [155, 1024, 182, 180], number: [104, 1096], sewn: [246, 1214],
   },
   {
     title: "The ferry", gist: "She goes back on a boat full of cars, and the dress goes with her.",
@@ -66,43 +66,43 @@ export const PLACES: Place[] = [
       { name: "The white water", line: 5, text: "Here she names the lace for the first time. So much boat and so many cars, and what she carries home is a dress that she didn’t buy." },
       { name: "The next girl", line: 6, text: "Joni didn’t see her. She imagines her: somebody else will stop at that window, and want the same day." },
     ],
-    box: [470, 852, 180, 90], number: [424, 918], sewn: [560, 940],
+    box: [450, 914, 270, 110], number: [768, 1002], sewn: [582, 1032],
   },
   {
     title: "The bridge", gist: "Children who climb a bridge in Canada, and their fathers, who build New York.",
-    lines: [8, 12], box: [840, 60, 250, 146], number: [790, 104], sewn: [962, 150],
+    lines: [8, 12], box: [800, 104, 290, 150], number: [772, 122], sewn: [961, 208],
   },
   {
     title: "The harbour", gist: "The Statue, a game of bingo, and a face that can’t keep a secret.",
-    lines: [12, 21], box: [428, 706, 112, 136], number: [420, 742], sewn: [484, 806],
+    lines: [12, 21], box: [446, 680, 110, 186], number: [412, 790], sewn: [500, 838],
   },
   {
     title: "Bleecker Street", gist: "A fortune teller, a candle and eighteen dollars.",
-    lines: [21, 25], box: [612, 612, 96, 96], number: [574, 650], sewn: [655, 676],
+    lines: [21, 25], box: [716, 654, 90, 110], number: [880, 720], sewn: [754, 766],
   },
   {
     title: "The junction", gist: "The place where she left him, and the city she came to.",
-    lines: [25, 33], box: [396, 174, 112, 116], number: [530, 214], sewn: [446, 266],
+    lines: [25, 33], box: [446, 164, 84, 100], number: [566, 226], sewn: [470, 258],
   },
   {
     title: "The telephone", gist: "Bad news, and friends who call to help.",
-    lines: [33, 48], box: [706, 468, 150, 112], number: [838, 534], sewn: [760, 520],
+    lines: [33, 48], box: [680, 474, 100, 142], number: [634, 540], sewn: [724, 620],
   },
   {
     title: "Maidstone", gist: "Two little girls, and all the weddings in town.",
-    lines: [48, 56], box: [48, 76, 214, 128], number: [104, 240], sewn: [232, 190],
+    lines: [48, 56], box: [44, 94, 238, 150], number: [120, 300], sewn: [250, 234],
   },
   {
     title: "The town rink", gist: "First the kisses, and then the tears.",
-    lines: [56, 64], box: [286, 62, 136, 100], number: [466, 112], sewn: [352, 134],
+    lines: [56, 64], box: [282, 112, 140, 100], number: [472, 108], sewn: [350, 200],
   },
   {
     title: "Wollman Rink", gist: "Twenty-nine skaters, seen from a window.",
-    lines: [64, 72], box: [690, 376, 160, 88], number: [840, 424], sewn: [742, 440],
+    lines: [64, 72], box: [768, 440, 116, 68], number: [950, 508], sewn: [826, 492],
   },
   {
     title: "Two lives|place", gist: "What each of them has, and what each of them kept.",
-    lines: [72, 80], box: [590, 262, 100, 78], number: [650, 222], sewn: [636, 300],
+    lines: [72, 80], box: [634, 204, 114, 84], number: [806, 270], sewn: [690, 278],
   },
 ];
 
@@ -126,16 +126,16 @@ type Point = [x: number, y: number];
 
 /** Where the thread goes between one place and the next, so that it doesn't cover them */
 const THROUGH: Point[][] = [
-  [[420, 1090]],
-  [[840, 800], [1010, 470]],
-  [[780, 268], [540, 540]],
-  [[570, 760]],
-  [[470, 560], [340, 380]],
-  [[560, 400], [650, 500]],
-  [[540, 610], [190, 480], [120, 300]],
-  [[296, 214]],
-  [[520, 76], [690, 200]],
-  [[704, 366]],
+  [[440, 1120]],
+  [[850, 900], [908, 640], [926, 420]],
+  [[790, 310], [590, 500], [540, 680]],
+  [[620, 810]],
+  [[596, 640], [556, 430]],
+  [[560, 420], [620, 600]],
+  [[560, 650], [330, 520], [230, 350]],
+  [[300, 252]],
+  [[520, 330], [680, 420]],
+  [[766, 372]],
 ];
 
 /**
@@ -182,7 +182,7 @@ export const LETTER_THREAD = sew(PLACES.map(({ sewn }) => sewn), THROUGH);
 
 /** Only through the places where there is lace: the dress, the ferry, the weddings and the rink */
 const LACY = [0, 1, 7, 8];
-export const LACE_THREAD = sew(LACY.map((place) => PLACES[place].sewn), [THROUGH[0], [[400, 700], [170, 460], [120, 300]], THROUGH[7]]);
+export const LACE_THREAD = sew(LACY.map((place) => PLACES[place].sewn), [THROUGH[0], [[430, 760], [330, 480], [240, 330]], THROUGH[7]]);
 export const LACE_ENDS = LACY.length - 1;
 
 /** Where the thread is at that second of the song: it waits in each place, and goes to the next one while she doesn't sing */
