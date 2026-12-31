@@ -591,7 +591,6 @@
   padding: clamp(40px, 6vw, 72px) 20px;
 }
 .piece--jaco { --piece-bg: #1f2f38; }
-.piece--sharon { --piece-bg: #4b3322; }
 .piece--crow { --piece-bg: #1d232b; }
 .piece--earth { --piece-bg: #0e0f14; }
 .piece > * {
@@ -696,35 +695,6 @@
   outline-offset: 3px;
 }
 
-.lives {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  margin-top: 26px;
-}
-.lives__card {
-  color: #2b1d10;
-  background: #f7f0e0;
-  padding: 12px 12px 22px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
-}
-.lives__card:first-child { transform: rotate(-0.7deg); }
-.lives__card:last-child { transform: rotate(0.8deg); }
-.lives__scene { display: block; width: 100%; height: auto; }
-.lives__card h4 {
-  font-family: var(--font-italiana), serif;
-  font-size: 32px;
-  font-weight: 400;
-  margin: 14px 8px 4px;
-}
-.lives__card p {
-  font-family: var(--font-im-fell-english), serif;
-  font-size: 20px;
-  line-height: 1.45;
-  min-height: 2.9em;
-  margin: 0 8px;
-}
-
 .cape {
   position: relative;
   margin-top: 28px;
@@ -753,7 +723,6 @@
 .space__earth { object-fit: contain; }
 
 @media (max-width: 620px) {
-  .lives { grid-template-columns: minmax(0, 1fr); }
   .piece__slider { flex-wrap: wrap; justify-content: space-between; }
   .piece__slider input { order: -1; flex-basis: 100%; }
   .neck svg { height: 96px; }
