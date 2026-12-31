@@ -262,7 +262,7 @@
   .tuning { --moved: 66px; }
   .plate { padding: 14px 10px 12px; }
   .tuning__buttons { display: grid; grid-template-columns: auto auto; gap: 6px; }
-  .along__mix { grid-template-columns: repeat(3, 1fr); }
+  .along__mix { grid-template-columns: 1fr 1.4fr; }
   .tuning__buttons button { padding: 0 4px; white-space: nowrap; }
   .move { padding: 12px; }
   .move li b { font-size: 14px; }

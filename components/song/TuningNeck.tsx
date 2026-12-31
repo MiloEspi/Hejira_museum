@@ -87,9 +87,9 @@ export default function TuningNeck({ tuning, moves, sound, passage, linked }: Pr
   const strings = normal ? NORMAL_TUNING : tuning;
 
   /** The string moves on the screen */
-  const shake = (i: number, delay: number) => {
+  const shake = (i: number, delay: number, lasts = 900) => {
     later(() => setRinging((on) => new Set(on).add(i)), delay * 1000);
-    later(() => setRinging((on) => new Set([...on].filter((n) => n !== i))), delay * 1000 + 900);
+    later(() => setRinging((on) => new Set([...on].filter((n) => n !== i))), delay * 1000 + lasts);
   };
 
   const ring = (i: number, note: number, delay = 0, strength = 1) => {
@@ -104,7 +104,7 @@ export default function TuningNeck({ tuning, moves, sound, passage, linked }: Pr
     hush("neck");
   };
 
-  const record = useRecord({ passage, tuning, sound, onStart: quiet, onChord: (chord) => setShown({ frets: chord }), onString: shake });
+  const record = useRecord({ passage, onStart: quiet, onChord: (chord) => setShown({ frets: chord }), onString: (i, delay) => shake(i, delay, 200) });
 
   const stop = () => {
     record.pause();
@@ -140,9 +140,18 @@ export default function TuningNeck({ tuning, moves, sound, passage, linked }: Pr
       const lasts = ((shape.steps ?? 16) * 15) / sound.bpm;
       if (step) later(() => setShown({ move: index, step }), after * 1000);
       else setShown({ move: index, step });
-      for (const { string, delay, strength } of touches(sound, shape.steps)) {
+      let late = 0;
+      let force = 1;
+      let was = -1;
+      for (const { step: beat, string, delay, strength } of touches(sound, shape.steps)) {
+        // Every stroke comes a little early or late, softer or harder: as much as we measured on the record
+        if (beat !== was) {
+          was = beat;
+          late = beat ? (Math.random() + Math.random() - 1) * 0.055 : Math.random() * 0.012;
+          force = 0.55 + Math.random() * 0.45;
+        }
         const fret = pressed[string];
-        if (fret !== null) ring(string, midi(tuning[string]) + fret, after + delay, strength);
+        if (fret !== null) ring(string, midi(tuning[string]) + fret, Math.max(0, after + delay + late), strength * force);
       }
       after += lasts;
       if (last) strum(tuning, pressed, sound.gap * 1.5, after);

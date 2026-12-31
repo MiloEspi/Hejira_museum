@@ -105,7 +105,7 @@ export default function Guitar({ slug }: { slug: string }) {
             frets, from the thickest string to the thinnest, and a zero is a string left open.
           </p>
           <p>
-            The guitar you hear is a real one, recorded note by note, but it isn’t hers. We measured the record to bring it closer: the pitch, the speed,
+            In “With the record” you hear Joni. When you touch the neck or a chord, you hear another guitar: a real one, recorded note by note, but it isn’t hers. We measured the record to bring it closer: the pitch, the speed,
             the colour, the two guitars that never quite match and the swirl. The rhythm is simpler than what she plays.
           </p>
           <p>

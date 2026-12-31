@@ -8,7 +8,7 @@ import type { Mix, RecordPlayer } from "./useRecord";
 const SECOND = 64;
 /** How high each chord floats: the ones that ask are up in the air, and the ones that answer are on the ground */
 const HEIGHT: Record<Says, number> = { asks: 0, "won’t say": 1, sad: 1, almost: 2, answers: 3 };
-const MIXES: [Mix, string][] = [["both", "Both"], ["record", "Record"], ["guitar", "Guitar"]];
+const MIXES: [Mix, string][] = [["song", "The song"], ["guitars", "Only her guitars"]];
 
 /** Thirty seconds of the record, with its chords passing by */
 export default function PlayAlong({ passage, record }: { passage: Passage; record: RecordPlayer }) {
@@ -33,7 +33,7 @@ export default function PlayAlong({ passage, record }: { passage: Passage; recor
   const next = changes[chord + 1];
 
   return (
-    <section className="along" aria-label="Play along with the record">
+    <section className="along" aria-label="With the record">
       <h3>With the record</h3>
       <div className="along__now">
         <button type="button" className="move__play" onClick={() => (playing || status === "loading" ? pause() : void play())} aria-label={playing ? "Pause" : "Play thirty seconds of the song, with her chords"}>
@@ -43,7 +43,7 @@ export default function PlayAlong({ passage, record }: { passage: Passage; recor
           <p className="along__chord"><b>{name}</b> {says}</p>
         ) : (
           <p className="along__chord along__chord--none">
-            {status === "loading" ? "Loading…" : "Thirty seconds of the song. A guitar plays her chords on top, and you see them on the neck."}
+            {status === "loading" ? "Loading…" : "Thirty seconds of the song. The neck shows her chords, and a string lights up when she touches it."}
           </p>
         )}
         {name && <p className="along__next">{next ? <>then <b>{chords[next[1]][0]}</b></> : "the end"}</p>}
@@ -84,7 +84,10 @@ export default function PlayAlong({ passage, record }: { passage: Passage; recor
         ))}
       </div>
       <p className="along__note">
-        Touch a chord to start there. The sample comes from <a href={APPLE_PAGE + passage.page} target="_blank" rel="noreferrer">Apple Music, where the whole song is</a>.
+        {mix === "guitars"
+          ? "This is really her. She recorded the guitar twice, one to each side, so we took out what both sides share: the voice, the bass and the drums. A little of them can stay behind. "
+          : "Touch a chord to start there. "}
+        The sample comes from <a href={APPLE_PAGE + passage.page} target="_blank" rel="noreferrer">Apple Music, where the whole song is</a>.
       </p>
     </section>
   );
