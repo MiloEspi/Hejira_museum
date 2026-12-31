@@ -285,7 +285,7 @@ export default function SkateRide() {
   return (
     <div className="ride">
       <div className="ride__intro">
-        <h3 className="ride__heading">{t("The skateboard ride")}</h3>
+        <h2 className="ride__heading">{t("The skateboard ride")}</h2>
         <p>{t("One long drawing that goes past while she sings. Press play and ride with him, or drag the picture. Watch the cars.")}</p>
       </div>
       <div className="ride__whole" ref={whole}>
@@ -338,7 +338,7 @@ export default function SkateRide() {
           <div className="ride__told" aria-live="polite">
             {sight ? (
               <>
-                <h4>{t(sight.name)}</h4>
+                <h3>{t(sight.name)}</h3>
                 <p>{t(sight.text)}</p>
                 <Listen key={open} slug={SONG} from={sight.hear[0]} until={sight.hear[1]} label={sight.label} onStart={() => { ride.current.free = sight.hear[0] < FROM; }} />
               </>

@@ -37,7 +37,7 @@
 .ride__sights button:hover { background: #f5ecd8; }
 .ride__sights button[aria-pressed="true"] { color: #fbf3df; background: #37596a; box-shadow: none; }
 .ride__told { height: 212px; overflow-y: auto; }
-.ride__told h4 { font-family: var(--font-italiana), serif; font-size: 27px; font-weight: 400; line-height: 1.15; margin-bottom: 4px; }
+.ride__told h3 { font-family: var(--font-italiana), serif; font-size: 27px; font-weight: 400; line-height: 1.15; margin-bottom: 4px; }
 .ride__told p { font-size: 19px; line-height: 1.36; }
 .ride__told .hear { width: auto; min-height: 44px; margin-top: 3px; padding: 6px 16px; font-size: 19px; }
 .ride :is(button, input):focus-visible { outline: 3px solid #37596a; outline-offset: 3px; }
