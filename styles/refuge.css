@@ -1,0 +1,91 @@
+/* ─── REFUGE OF THE ROADS: from the wall to the Moon ─── */
+.away {
+  background: #1b2038;
+  color: #f3e9d4;
+  padding: clamp(36px, 5vw, 64px) 20px;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: clamp(20px, 1.7vw, 22px);
+  line-height: 1.5;
+}
+.away > * { max-width: 1280px; margin-inline: auto; }
+.away__heading {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.away__intro p { max-width: 38em; }
+.away__buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.away__buttons .hear { width: auto; color: #2b1d10; background: #f0b765; }
+.away__buttons .hear:hover { background: #f7f0e0; }
+.away__buttons .hear span { color: #6b1f2a; }
+.away__buttons .hear + .hear { color: #f3e9d4; background: none; box-shadow: inset 0 0 0 2px #8d87a0; }
+.away__buttons .hear + .hear:hover { background: #2c3357; }
+.away__buttons .hear + .hear span { color: #f0b765; }
+
+/* The drawing and what moves it fit in the window together, under the bars of the page */
+.away__view {
+  position: relative;
+  height: clamp(340px, calc(100svh - 400px), 760px);
+  margin-top: 24px;
+  overflow: hidden;
+  background: #0f1020;
+  cursor: ns-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+.away__view--whole { cursor: grab; }
+.away__view--whole:active { cursor: grabbing; }
+.away__view canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s ease; }
+.away__view--on canvas { opacity: 1; }
+.away__view p { position: absolute; inset: 0; margin: auto; height: fit-content; max-width: 26em; padding: 20px; text-align: center; }
+
+.away__desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 28px;
+  padding-top: 14px;
+}
+.away__desk .sung-line { min-height: 1.35em; }
+.away__where { font-size: 20px; line-height: 1.35; color: #d9cfc0; grid-row: 2; }
+.away__meter {
+  display: inline-block;
+  min-width: 10.5em;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 21px;
+  color: #ffd08a;
+}
+.away__line { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
+.away__line input { flex: 1 1 auto; min-width: 80px; height: 48px; accent-color: #f0b765; cursor: pointer; }
+.away__line button, .away__home {
+  min-height: 48px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 19px;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.away__line button:hover { text-decoration: underline; }
+.away__home { grid-column: 2; grid-row: 1 / span 2; padding: 10px 20px; box-shadow: inset 0 0 0 2px #8d87a0; }
+.away__home:hover { background: #2c3357; }
+.away :is(button, input):focus-visible { outline: 2px solid #f3ead6; outline-offset: 3px; }
+.away__note { margin-top: 18px; font-size: 19px; color: #cfc6bb; }
+
+/* The place of the longest text, so that the line under it never moves */
+@media (max-width: 1240px) { .away__where { min-height: 2.7em; } }
+@media (max-width: 860px) {
+  .away__view { height: min(116vw, calc(100svh - 350px)); min-height: 320px; margin-inline: -20px; }
+  .away__desk { grid-template-columns: minmax(0, 1fr); }
+  .away__desk .sung-line { min-height: 2.7em; }
+  .away__where { grid-row: auto; min-height: 4.2em; }
+  .away__meter { display: block; }
+  .away__home { grid-column: auto; grid-row: auto; }
+  .away__line { flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+  .away__line input { order: -1; flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .away__view canvas { transition: none; }
+}
