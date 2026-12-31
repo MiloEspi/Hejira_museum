@@ -786,8 +786,8 @@ export const TEXTS: Record<string, string> = {
   "Voice and guitar for almost nine minutes, with no chorus to rest on.":
     "Voz y guitarra durante casi nueve minutos, sin un estribillo donde descansar.",
   "Her hard, fast strumming does the work of the missing drums.": "Su rasgueo, fuerte y rápido, hace el trabajo de la batería que no está.",
-  "The only song here where she plays electric guitar. She sings it like a late-night jazz singer.":
-    "La única canción del disco en la que toca la guitarra eléctrica. La canta como una cantante de jazz a altas horas de la noche.",
+  "The only song where the credits say she plays electric guitar. She sings it like a late-night jazz singer.":
+    "La única canción en la que los créditos dicen que toca la guitarra eléctrica. La canta como una cantante de jazz a altas horas de la noche.",
   "Voice and guitar, closing the album and the journey.": "Voz y guitarra, para cerrar el disco y el viaje.",
   "His lead guitar answers her from the side, in short phrases between the lines.":
     "Su guitarra solista le contesta desde un costado, con frases cortas entre verso y verso.",
