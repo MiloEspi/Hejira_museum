@@ -84,8 +84,14 @@ export default function SongRoute({ locale, slug }: Props) {
     ),
   };
 
+  // A song without a person shows what there is to do by itself
+  const alone = !person && activities.length > 0 ? {
+    sections: activities.map(({ id, label }) => ({ id, label, activity: true })),
+    node: activities.map(({ id, node }) => <div key={id} id={id}>{node}</div>),
+  } : undefined;
+
   const { drawing, where } = SONG_PLACES[slug];
 
   // Keyed by song so open annotations and reveals reset between songs.
-  return <SongPageLayout key={slug} song={say(song)} content={content} drawing={say(drawing)} place={say(where)} encounter={encounter} />;
+  return <SongPageLayout key={slug} song={say(song)} content={content} drawing={say(drawing)} place={say(where)} encounter={encounter} alone={alone} />;
 }

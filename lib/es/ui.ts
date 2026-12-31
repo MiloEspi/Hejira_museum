@@ -48,6 +48,7 @@ export const UI = {
   "our translation": "traducción nuestra",
   "Play from {time}": "Escuchar desde {time}",
   "Skip the lyrics": "Saltar la letra",
+  "Go to the activity: {name}": "Ir a la actividad: {name}",
   "The Photoshoot": "La sesión de fotos",
   "Musicians": "Músicos",
   "Threads": "Hilos entre canciones",

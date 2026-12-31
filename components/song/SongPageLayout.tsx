@@ -39,6 +39,8 @@ interface Props {
     activities: Section[];
     node: ReactNode;
   };
+  /** What there is to do on a song without a person */
+  alone?: { sections: Section[]; node: ReactNode };
 }
 
 /* Journey colors now come from CSS custom properties via data-journey attribute */
@@ -63,7 +65,7 @@ function onActivate(e: KeyboardEvent, action: () => void) {
   action();
 }
 
-export default function SongPageLayout({ song, content, drawing, place, encounter }: Props) {
+export default function SongPageLayout({ song, content, drawing, place, encounter, alone }: Props) {
   const t = useT();
   const say = useSay();
   // The lyrics are always in English, and a screen reader has to know
@@ -83,10 +85,15 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
   const prevSong = songIndex > 0 ? SONGS[songIndex - 1] : null;
   const nextSong = songIndex < SONGS.length - 1 ? SONGS[songIndex + 1] : null;
 
+  // Where the link under the lyrics goes
+  const onward = encounter ? { id: "encounter", text: t("Meet {name}", { name: encounter.name }) }
+    : alone ? { id: alone.sections[0].id, text: t("Go to the activity: {name}", { name: alone.sections[0].label }) }
+    : { id: "references", text: t("Skip the lyrics") };
+
   const sections: Section[] = [
     { id: "lyrics", label: t("The Song") },
     { id: "story", label: t("The Story") },
-    ...(encounter ? [{ id: "encounter", label: encounter.navLabel }, ...encounter.activities] : []),
+    ...(encounter ? [{ id: "encounter", label: encounter.navLabel }, ...encounter.activities] : alone?.sections ?? []),
     ...(content.references.length > 0 ? [{ id: "references", label: t("References") }] : []),
     { id: "musicians", label: t("Musicians") },
     ...(song.threads.length > 0 ? [{ id: "threads", label: t("Threads|short") }] : []),
@@ -289,7 +296,7 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
           <Guitar slug={song.slug} />
 
           {/* The lyrics run on after the story ends: this keeps them company, and is the way past them */}
-          <a href={encounter ? "#encounter" : "#references"} className="song-page__onward">
+          <a href={`#${onward.id}`} className="song-page__onward">
             {encounter && (
               <Image
                 src={encounter.portrait.src}
@@ -302,13 +309,13 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
             )}
             <span className="song-page__onward-text">
               {encounter && <span className="song-page__onward-lead">{encounter.lead}</span>}
-              <span className="song-page__skip">{encounter ? t("Meet {name}", { name: encounter.name }) : t("Skip the lyrics")} ↓</span>
+              <span className="song-page__skip">{onward.text} ↓</span>
             </span>
           </a>
         </section>
       </div>
 
-      {encounter?.node}
+      {encounter?.node ?? alone?.node}
 
       {/* References */}
       {content.references.length > 0 && (
