@@ -53,6 +53,11 @@
 .motel__light--first { opacity: 0.4; }
 .motel__light--on { opacity: 1; transition-duration: 0.7s; }
 
+/* The two colours come out of the television, and go back into it. The silence is the same blue light as the beginning. */
+.motel__light--tv { clip-path: inset(56% 0.5% 26% 90%); transition: opacity 1.4s ease, clip-path 1.6s ease; }
+.motel__light--tv.motel__light--on { clip-path: inset(0); transition-duration: 0.7s, 1.6s; }
+.motel__light--quiet:not(.motel__light--on) { opacity: 0; }
+
 .motel__rain { opacity: 0; transition: opacity 1.2s ease; }
 .motel__rain--on { opacity: 0.8; }
 .motel__rain span {
@@ -73,6 +78,10 @@
 .motel__side > .hear:first-child + .motel__card { margin-top: 22px; }
 .motel__card h4 { margin-bottom: 6px; font-size: 25px; font-weight: 400; line-height: 1.2; color: #a9d3ea; }
 .motel__card p { font-size: 20px; line-height: 1.45; }
+.motel__choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 12px; }
+.motel__choices button { min-height: 48px; padding: 8px 10px; font: inherit; font-size: 20px; color: #ffdf9f; background: none; border: 1px solid #8a7a62; cursor: pointer; }
+.motel__choices button:hover { background: #22355c; }
+.motel__choices button[aria-pressed="true"] { color: #101831; background: #ffdf9f; border-color: #ffdf9f; }
 .motel__card ~ .hear { color: #e6ecee; background: #2a416b; }
 .motel__card ~ .hear:hover { background: #3a5a8c; }
 .motel__card ~ .hear span { color: #f0c98a; }
@@ -107,6 +116,7 @@
   font-style: italic;
   color: #a9bccb;
 }
+.motel__footnote a { color: #ffdf9f; }
 
 @media (max-width: 1100px) {
   .motel__table { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 24px; }
@@ -133,5 +143,6 @@
 @media (prefers-reduced-motion: reduce) {
   .motel__room { transition-duration: 2.8s !important; }
   .motel__light, .motel__light--on, .motel__rain { transition-duration: 1.6s !important; }
+  .motel__light--tv, .motel__light--tv.motel__light--on { transition-duration: 1.6s, 2.6s !important; }
   .motel__rain--on span { animation-duration: 2.4s !important; animation-iteration-count: infinite !important; }
 }
