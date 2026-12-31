@@ -1,0 +1,147 @@
+/* ─── BLUE MOTEL ROOM: ONE ROOM AT NIGHT ─── */
+.motel {
+  background: #101831;
+  color: #e6ecee;
+  padding: clamp(36px, 5vw, 64px) 20px;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: clamp(20px, 1.6vw, 22px);
+  line-height: 1.5;
+}
+.motel > * {
+  max-width: 1400px;
+  margin-inline: auto;
+}
+.motel__heading {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 14px;
+}
+.motel__intro p { max-width: 44em; }
+.motel__table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: auto 1fr;
+  gap: 16px 32px;
+  margin-top: 28px;
+}
+
+/* The room. The camera comes closer to what is lit. */
+.motel__frame {
+  align-self: start;
+  overflow: hidden;
+  background: #0f1731;
+}
+.motel__room {
+  position: relative;
+  aspect-ratio: 5 / 3;
+  transform-origin: 0 0;
+  transform: translate(var(--shift-x), var(--shift-y)) scale(var(--zoom));
+  transition: transform 1.8s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+.motel__room img { display: block; max-width: none; }
+.motel__dark { width: 100%; height: 100%; }
+.motel__light {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+/* A light that has been on leaves a little of itself. From far away, all of them can be seen again. */
+.motel__light--seen { opacity: 0.2; }
+.motel__light--all { opacity: 0.75; }
+.motel__light--first { opacity: 0.4; }
+.motel__light--on { opacity: 1; transition-duration: 0.7s; }
+
+/* The two colours come out of the television, and go back into it. The silence is the same blue light as the beginning. */
+.motel__light--tv { clip-path: inset(56% 0.5% 26% 90%); transition: opacity 1.4s ease, clip-path 1.6s ease; }
+.motel__light--tv.motel__light--on { clip-path: inset(0); transition-duration: 0.7s, 1.6s; }
+.motel__light--quiet:not(.motel__light--on) { opacity: 0; }
+
+.motel__rain { opacity: 0; transition: opacity 1.2s ease; }
+.motel__rain--on { opacity: 0.8; }
+.motel__rain span {
+  position: absolute;
+  background: url("/illustrations/blue-motel/rain.webp") 0 0 / 240px auto;
+}
+.motel__rain--on span { animation: motel-rain 1.1s linear infinite; }
+/* As far as the picture is big, so that it never jumps */
+@keyframes motel-rain { to { background-position: -48px 232.94px; } }
+
+/* What she sings, and what it means */
+.motel__side { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; }
+.motel__side .hear { flex: none; padding-inline: 16px; font-size: 19px; color: #101831; background: #f0c98a; }
+.motel__side .hear:hover { background: #fbf3e0; }
+.motel__side .hear span { color: #8c3436; }
+.motel__side .sung-line { min-height: 4.05em; margin-block: 18px 10px; color: #ffdf9f; font-size: 27px; }
+.motel__card { min-height: 292px; margin-bottom: 14px; }
+.motel__side > .hear:first-child + .motel__card { margin-top: 22px; }
+.motel__card h4 { margin-bottom: 6px; font-size: 25px; font-weight: 400; line-height: 1.2; color: #a9d3ea; }
+.motel__card p { font-size: 20px; line-height: 1.45; }
+.motel__choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 12px; }
+.motel__choices button { min-height: 48px; padding: 8px 10px; font: inherit; font-size: 20px; color: #ffdf9f; background: none; border: 1px solid #8a7a62; cursor: pointer; }
+.motel__choices button:hover { background: #22355c; }
+.motel__choices button[aria-pressed="true"] { color: #101831; background: #ffdf9f; border-color: #ffdf9f; }
+.motel__card ~ .hear { color: #e6ecee; background: #2a416b; }
+.motel__card ~ .hear:hover { background: #3a5a8c; }
+.motel__card ~ .hear span { color: #f0c98a; }
+
+.motel__things {
+  align-content: start;
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.motel__thing {
+  min-height: 48px;
+  padding: 8px 18px;
+  font: inherit;
+  font-size: 20px;
+  color: #c4d6e2;
+  background: none;
+  border: 1px solid #47628c;
+  cursor: pointer;
+}
+.motel__thing--seen { color: #ffdf9f; border-color: #8a7a62; }
+.motel__thing:hover { background: #22355c; }
+.motel__thing[aria-pressed="true"] { color: #101831; background: #f0c98a; border-color: #f0c98a; }
+.motel button:focus-visible { outline: 3px solid #fbf3e0; outline-offset: 2px; }
+.motel__footnote {
+  margin-top: 24px;
+  font-size: 19px;
+  font-style: italic;
+  color: #a9bccb;
+}
+.motel__footnote a { color: #ffdf9f; }
+
+@media (max-width: 1100px) {
+  .motel__table { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 24px; }
+}
+@media (max-width: 960px) {
+  .motel__table { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .motel__side { grid-area: 3 / 1; }
+  .motel__side .sung-line { min-height: 1.35em; }
+  .motel__card { min-height: 0; }
+}
+/* On a phone the room is wider than the screen: you look around it */
+@media (max-width: 860px) {
+  .motel__frame { margin-inline: -20px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .motel__frame::-webkit-scrollbar { display: none; }
+  .motel__room { width: max(100%, calc(clamp(290px, 43svh, 460px) * 5 / 3)); transform: none; }
+  .motel__things { flex-wrap: nowrap; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
+  .motel__thing { white-space: nowrap; }
+  .motel__side .hear { min-height: 52px; }
+  .motel__side .sung-line { min-height: 2.6em; margin-block: 12px 6px; font-size: 23px; line-height: 1.3; }
+  .motel__table { row-gap: 12px; }
+}
+/* What moves is the song, and it has been asked for: it stays, slower. globals.css stops the rest with !important. */
+@media (prefers-reduced-motion: reduce) {
+  .motel__room { transition-duration: 2.8s !important; }
+  .motel__light, .motel__light--on, .motel__rain { transition-duration: 1.6s !important; }
+  .motel__light--tv, .motel__light--tv.motel__light--on { transition-duration: 1.6s, 2.6s !important; }
+  .motel__rain--on span { animation-duration: 2.4s !important; animation-iteration-count: infinite !important; }
+}

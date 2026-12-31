@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SongPageLayout from "./SongPageLayout";
 import Encounter from "@/components/encounter/Encounter";
+import BlueMotelRoom from "@/components/encounter/blue-motel/BlueMotelRoom";
 import CapeWings from "@/components/encounter/CapeWings";
 import FretlessNeck from "@/components/encounter/FretlessNeck";
 import GhostStreet from "@/components/encounter/GhostStreet";
 import LastFlight from "@/components/encounter/LastFlight";
 import StepBack from "@/components/encounter/refuge/StepBack";
 import TwoLives from "@/components/encounter/TwoLives";
-import WhereHePlays from "@/components/encounter/WhereHePlays";
 import WrittenOnTour from "@/components/encounter/WrittenOnTour";
 import { getTourRoad } from "@/lib/tour-road";
 import { getSongBySlug } from "@/lib/songs-data";
@@ -51,7 +51,7 @@ function activitiesOf(slug: string, locale: Locale): [UIText, ReactNode][] {
     case "hejira": return [["The Frets", <FretlessNeck key="frets" />]];
     case "sharon": return [["Two Lives", <TwoLives key="lives" />]];
     case "black-crow": return [["The Cape", <CapeWings key="cape" />]];
-    case "blue-motel": return [["Where Is He?", <WhereHePlays key="where" />]];
+    case "blue-motel": return [["The Room", <BlueMotelRoom key="room" />]];
     case "refuge": return [["Step Back", <StepBack key="back" />]];
     default: return [];
   }
