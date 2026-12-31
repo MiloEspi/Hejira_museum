@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { NORMAL_TUNING, type SongGuitar } from "@/lib/guitar";
-import { pluck } from "./pluck";
+import { hush, pluck } from "./pluck";
 
 type Tuning = SongGuitar["tuning"];
-type Mode = "hers" | "normal" | "finger";
+type Fret = number | null;
 
+const LETTERS = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"];
+/** The black keys have two names. A tuning with flats uses flats, and the others use sharps. */
+const name = (note: number, tuning: Tuning) =>
+  tuning.some((open) => open[1] === "b") ? LETTERS[note % 12] : LETTERS[note % 12].replace("G♭", "F♯");
 const SEMITONES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 /** Notes as numbers, one per fret: C4 is 60 */
 const midi = (note: string) =>
@@ -14,34 +18,64 @@ const midi = (note: string) =>
 const hz = (n: number) => 440 * 2 ** ((n - 69) / 12);
 export const letter = (note: string) => note.slice(0, -1).replace("b", "♭");
 
-const FINGER = 5;
-const FRETS = [1, 2, 3, 4, 5, 6, 7];
+const OPEN: Fret[] = [0, 0, 0, 0, 0, 0];
+const toFrets = (shape: string): Fret[] =>
+  (shape.includes(" ") ? shape.split(" ") : [...shape]).map((fret) => (fret === "x" ? null : Number(fret)));
+
+const FRETS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 /** Where a fret goes on the part of the neck that shows, in % */
-const at = (fret: number) => (1 - 2 ** (-fret / 12)) * 277;
+const at = (fret: number) => (1 - 2 ** (-fret / 12)) * 221;
 /** Rounded, so that the server and the browser write the same */
 const percent = (n: number) => `${n.toFixed(2)}%`;
-const STRUM_GAP = 0.13;
 
-const EXPLAIN: Record<Mode, string> = {
-  hers: "Her strings, with nothing pressed. The numbers say how many frets each one moved. Touch a string to hear it alone.",
-  normal: "How most guitars are tuned. With nothing pressed, it isn’t a chord yet.",
-  finger: "One finger flat across all six of her strings, and the whole chord moves up.",
-};
+/** Between one string and the next, in seconds: slowly to hear each one, or all in one go */
+const SLOW = 0.16;
+const STRUM = 0.028;
+/** How long each chord of a move lasts */
+const CHORD_MS = 1700;
+
+/** Where her fingers are. Row 0 is the thinnest string. A flat finger goes on under the ones that press further up. */
+function fingers(frets: Fret[]) {
+  const rows = [...frets].reverse();
+  const found: { fret: number; row: number; size: number }[] = [];
+  rows.forEach((fret, row) => {
+    if (!fret || found.some((one) => one.fret === fret && row < one.row + one.size)) return;
+    let size = 1;
+    for (let next = row + 1; next < rows.length && (rows[next] ?? 0) >= fret; next++) {
+      if (rows[next] === fret) size = next - row + 1;
+    }
+    found.push({ fret, row, size });
+  });
+  return found;
+}
 
 function moved(frets: number) {
   if (!frets) return "same";
   return `${Math.abs(frets)} ${frets < 0 ? "down" : "up"}`;
 }
 
-/** The neck of her guitar: six strings to play, and how far each one is from a normal guitar. */
-export default function TuningNeck({ tuning }: { tuning: Tuning }) {
-  const [mode, setMode] = useState<Mode>("hers");
+/** What is on the neck: a tuning with nothing pressed, or one chord of a move */
+type Shown = { tuning: "hers" | "normal" } | { move: number; step: number };
+
+interface Props {
+  tuning: Tuning;
+  moves: SongGuitar["moves"];
+  /** Puts the links in a text */
+  linked: (text: string) => ReactNode;
+}
+
+/** The neck of her guitar. It shows how she tuned it, and what her hand does in this song. */
+export default function TuningNeck({ tuning, moves, linked }: Props) {
+  const [shown, setShown] = useState<Shown>({ tuning: "hers" });
   const [ringing, setRinging] = useState<ReadonlySet<number>>(new Set());
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
 
   useEffect(() => {
     const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
+    return () => {
+      pending.forEach(clearTimeout);
+      hush("neck");
+    };
   }, []);
 
   const later = (action: () => void, ms: number) => {
@@ -52,56 +86,126 @@ export default function TuningNeck({ tuning }: { tuning: Tuning }) {
     timers.current.add(timer);
   };
 
-  const ring = (i: number, now: Mode, delay = 0) => {
-    const open = midi((now === "normal" ? NORMAL_TUNING : tuning)[i]);
-    pluck(hz(open + (now === "finger" ? FINGER : 0)), delay);
+  const move = "move" in shown ? shown.move : null;
+  const normal = "tuning" in shown && shown.tuning === "normal";
+  const frets = "move" in shown ? toFrets(moves[shown.move].shapes[shown.step].frets) : OPEN;
+  const strings = normal ? NORMAL_TUNING : tuning;
+
+  const ring = (i: number, note: number, delay = 0) => {
+    void pluck(hz(note), { delay, string: `neck/${i}` });
     later(() => setRinging((on) => new Set(on).add(i)), delay * 1000);
     later(() => setRinging((on) => new Set([...on].filter((n) => n !== i))), delay * 1000 + 900);
   };
 
-  const strum = (next: Mode) => {
+  const stop = () => {
     timers.current.forEach(clearTimeout);
     timers.current.clear();
     setRinging(new Set());
-    setMode(next);
-    tuning.forEach((_, i) => ring(i, next, i * STRUM_GAP));
+    hush("neck");
   };
 
-  const shown = mode === "normal" ? NORMAL_TUNING : tuning;
+  const strum = (of: Tuning, shape: Fret[], gap: number, after = 0) => {
+    let played = 0;
+    shape.forEach((fret, i) => {
+      if (fret !== null) ring(i, midi(of[i]) + fret, after + played++ * gap);
+    });
+  };
+
+  const playTuning = (which: "hers" | "normal") => {
+    stop();
+    setShown({ tuning: which });
+    strum(which === "normal" ? NORMAL_TUNING : tuning, OPEN, SLOW);
+  };
+
+  const playChord = (index: number, step: number) => {
+    stop();
+    setShown({ move: index, step });
+    strum(tuning, toFrets(moves[index].shapes[step].frets), STRUM);
+  };
+
+  const playMove = (index: number) => {
+    stop();
+    moves[index].shapes.forEach((shape, step) => {
+      const after = step * CHORD_MS;
+      if (step) later(() => setShown({ move: index, step }), after);
+      else setShown({ move: index, step });
+      strum(tuning, toFrets(shape.frets), STRUM, after / 1000);
+    });
+  };
 
   return (
     <div className="tuning">
       <div className="tuning__body">
         <div className="tuning__wood" aria-hidden="true">
           {FRETS.map((fret) => <i key={fret} className="tuning__fret" style={{ left: percent(at(fret)) }} />)}
-          {[3, 5, 7].map((fret) => <i key={fret} className="tuning__dot" style={{ left: percent((at(fret - 1) + at(fret)) / 2) }} />)}
-          <i className={`tuning__finger${mode === "finger" ? " tuning__finger--down" : ""}`} style={{ left: percent((at(FINGER - 1) + 2 * at(FINGER)) / 3) }} />
+          {[3, 5, 7, 9].map((fret) => <i key={fret} className="tuning__dot" style={{ left: percent((at(fret - 1) + at(fret)) / 2) }} />)}
         </div>
         {/* The thinnest string on top, as guitar players write it */}
         {[5, 4, 3, 2, 1, 0].map((i) => {
-          const frets = midi(shown[i]) - midi(NORMAL_TUNING[i]);
+          const fret = frets[i];
+          const change = midi(strings[i]) - midi(NORMAL_TUNING[i]);
+          const note = fret === null ? null : name(midi(strings[i]) + fret, tuning);
           return (
             <button
               key={i}
               type="button"
-              className={`tuning__string${ringing.has(i) ? " tuning__string--ringing" : ""}`}
-              style={{ "--thick": `${1.4 + (5 - i) * 0.55}px`, "--turn": `${frets * 28}deg` } as CSSProperties}
-              onClick={() => ring(i, mode)}
-              aria-label={`Play ${letter(shown[i])}, ${frets ? `${moved(frets)} from a normal guitar` : "the same as on a normal guitar"}`}
+              className={`tuning__string${ringing.has(i) ? " tuning__string--ringing" : ""}${fret === null ? " tuning__string--off" : ""}`}
+              style={{ "--thick": `${1.4 + (5 - i) * 0.55}px`, "--turn": `${change * 28}deg` } as CSSProperties}
+              onClick={() => ring(i, midi(strings[i]) + (fret ?? 0))}
+              aria-label={move === null
+                ? `Play ${letter(strings[i])}, ${change ? `${moved(change)} from a normal guitar` : "the same as on a normal guitar"}`
+                : `Play this string: ${note ?? letter(strings[i])}`}
             >
-              <span className="tuning__peg"><b>{letter(shown[i])}</b></span>
+              <span className="tuning__peg"><b>{letter(strings[i])}</b></span>
               <span className="tuning__line" />
-              <span className={`tuning__moved${frets ? "" : " tuning__moved--same"}`}>{moved(frets)}</span>
+              {move === null
+                ? <span className={`tuning__moved${change ? "" : " tuning__moved--same"}`}>{moved(change)}</span>
+                : <span className={`tuning__moved${fret ? "" : " tuning__moved--same"}`}>{note ?? "–"}</span>}
             </button>
           );
         })}
+        <div className="tuning__hand" aria-hidden="true">
+          {fingers(frets).map(({ fret, row, size }) => (
+            <i key={`${fret}-${row}-${size}`} style={{ left: percent((at(fret - 1) + 2 * at(fret)) / 3), "--row": row, "--size": size } as CSSProperties} />
+          ))}
+        </div>
       </div>
+
       <div className="tuning__buttons">
-        {([["hers", "Her tuning"], ["normal", "Normal"], ["finger", "One finger"]] as const).map(([id, text]) => (
-          <button key={id} type="button" aria-pressed={mode === id} onClick={() => strum(id)}><span aria-hidden="true">▶ </span>{text}</button>
-        ))}
+        <button type="button" aria-pressed={"tuning" in shown && !normal} onClick={() => playTuning("hers")}>▶ Her tuning</button>
+        <button type="button" aria-pressed={normal} onClick={() => playTuning("normal")}>▶ A normal guitar</button>
       </div>
-      <p className="tuning__explain" aria-live="polite">{EXPLAIN[mode]}</p>
+      <p className="tuning__explain" aria-live="polite">
+        {move === null
+          ? normal
+            ? "With nothing pressed, a normal guitar doesn’t make a chord."
+            : "On the right, how many frets she moved each string. Touch one to hear it."
+          : "The bars are her fingers. On the right, the notes you hear."}
+      </p>
+
+      <h3>What her hand does</h3>
+      {moves.map(({ title, text, shapes }, index) => (
+        <section key={title} className={`move${move === index ? " move--on" : ""}`}>
+          <button type="button" className="move__play" onClick={() => playMove(index)} aria-label={`Play: ${title}`}><span aria-hidden="true">▶</span></button>
+          <h4>{title}</h4>
+          <ol>
+            {shapes.map((shape, step) => (
+              <li key={step}>
+                <button
+                  type="button"
+                  aria-pressed={"move" in shown && shown.move === index && shown.step === step}
+                  aria-label={`Chord ${step + 1}: ${shape.says}`}
+                  onClick={() => playChord(index, step)}
+                >
+                  <b>{shape.says}</b>
+                  <span>{shape.frets}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <p>{linked(text)}</p>
+        </section>
+      ))}
     </div>
   );
 }

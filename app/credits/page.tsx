@@ -161,6 +161,13 @@ export default function CreditsPage() {
         <ul className="credits__list">
           <li><strong>When each line is sung.</strong> The timings that let the lyrics follow the music come from <a href="https://lrclib.net" target="_blank" rel="noreferrer">lrclib.net</a>, a free collection made by its users. We took the times, not the words.</li>
           <li><strong>The music.</strong> It plays from YouTube, in YouTube’s own player, from the album as her label publishes it there. No recording is kept on this site.</li>
+          <li>
+            <strong>The guitar, the bass and the piano that you can play.</strong> They are real instruments, recorded note by note by people who gave the recordings away
+            (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>). The guitar is
+            {" "}<a href="https://github.com/sfzinstruments/karoryfer.shinyguitar" target="_blank" rel="noreferrer">Shinyguitar</a>, an archtop played by D. Smolken for Karoryfer. The bass is
+            {" "}<a href="https://github.com/cleary/samples-flbass" target="_blank" rel="noreferrer">flbass</a>, a fretless Maton recorded by cleary. The piano is an old upright Knight, recorded by Simon Dalzell, from the
+            {" "}<a href="https://github.com/sgossner/VCSL" target="_blank" rel="noreferrer">Versilian Community Sample Library</a>. None of them is the instrument on the record.
+          </li>
           <li><strong>The maps.</strong> Coastlines from <a href="https://www.naturalearthdata.com" target="_blank" rel="noreferrer">Natural Earth</a>, and state borders from the US Census Bureau, prepared as <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noreferrer">world-atlas</a> and <a href="https://github.com/topojson/us-atlas" target="_blank" rel="noreferrer">us-atlas</a>.</li>
           <li><strong>The lights at night.</strong> The globe on the last page is made from the Black Marble map, by <a href="https://visibleearth.nasa.gov/images/144898/earth-at-night-black-marble-2016-color-maps" target="_blank" rel="noreferrer">NASA Earth Observatory</a> (Joshua Stevens and Miguel Román). Public domain.</li>
           <li><strong>The letters.</strong> Italiana, Cormorant Garamond, IM Fell English, Courier Prime, Reenie Beanie and Homemade Apple, all free, from <a href="https://fonts.google.com" target="_blank" rel="noreferrer">Google Fonts</a>.</li>

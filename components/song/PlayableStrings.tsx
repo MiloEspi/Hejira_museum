@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { pluck } from "./pluck";
+import { pluck, type Instrument } from "./pluck";
+import { usePrepared } from "./usePrepared";
 
 export interface PlayableString {
   /** Pitch in Hz */
@@ -12,6 +13,7 @@ export interface PlayableString {
 
 interface Props {
   strings: PlayableString[];
+  instrument: Instrument;
   /** What the drawing shows, for people who can't see it */
   label: string;
   /** Text on the button that plays all of them in turn */
@@ -26,7 +28,8 @@ interface Props {
 const STRUM_GAP = 0.13;
 
 /** A drawing whose lines are strings: strum them all, or pluck them one at a time. */
-export default function PlayableStrings({ strings, label, strum, still, children, front }: Props) {
+export default function PlayableStrings({ strings, instrument, label, strum, still, children, front }: Props) {
+  const box = usePrepared<HTMLDivElement>(instrument, still);
   const [ringing, setRinging] = useState<ReadonlySet<number>>(new Set());
   const [awake, setAwake] = useState(false);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -46,7 +49,7 @@ export default function PlayableStrings({ strings, label, strum, still, children
 
   const ring = (i: number, delay = 0) => {
     setAwake(true);
-    pluck(strings[i].hz, delay);
+    pluck(strings[i].hz, { instrument, delay, string: `${instrument}/${i}` });
     later(() => setRinging((now) => new Set(now).add(i)), delay * 1000);
     later(
       () => setRinging((now) => { const next = new Set(now); next.delete(i); return next; }),
@@ -55,7 +58,7 @@ export default function PlayableStrings({ strings, label, strum, still, children
   };
 
   return (
-    <div className="strings">
+    <div ref={box} className="strings">
       <svg viewBox="0 0 400 300" role="img" aria-label={label} className="ref__drawing">
         {children}
         {strings.map(({ from, to }, i) => (

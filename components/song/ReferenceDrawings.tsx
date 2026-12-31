@@ -27,6 +27,7 @@ function Trails({ still }: DrawingProps) {
   return (
     <PlayableStrings
       strings={TRAILS}
+      instrument="guitar"
       still={still}
       strum="Strum the sky"
       label="Drawing: six jets leave six white trails, side by side, over a desert road with one small car on it"
@@ -44,6 +45,7 @@ function Fretless({ still }: DrawingProps) {
   return (
     <PlayableStrings
       strings={BASS}
+      instrument="bass"
       still={still}
       strum="Play the open strings"
       label="Drawing: the neck of a fretless bass, four strings over bare dark wood with only side dots to show the way"
