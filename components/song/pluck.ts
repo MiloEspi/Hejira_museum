@@ -180,6 +180,13 @@ export async function pluck(hz: number, { instrument = "guitar", sound, strength
   sources[0].onended = () => voices.delete(voice);
 }
 
+/** One string goes quiet, in so many seconds */
+export function mute(string: string, delay = 0) {
+  if (!ctx) return;
+  const at = ctx.currentTime + delay;
+  for (const voice of voices) if (voice.string === string && voice.at <= at) quiet(voice, at);
+}
+
 /** A hand flat on the strings: stops "neck/0", "neck/1"... and the notes that were still to come */
 export function hush(group: string) {
   stops.set(group, (stops.get(group) ?? 0) + 1);

@@ -162,6 +162,10 @@ export default function CreditsPage() {
           <li><strong>When each line is sung.</strong> The timings that let the lyrics follow the music come from <a href="https://lrclib.net" target="_blank" rel="noreferrer">lrclib.net</a>, a free collection made by its users. We took the times, not the words.</li>
           <li><strong>The music.</strong> It plays from YouTube, in YouTube’s own player, from the album as her label publishes it there. No recording is kept on this site.</li>
           <li>
+            <strong>The thirty seconds of each song, with her chords.</strong> They are the samples that Apple Music offers, and they play from there. The whole songs
+            come from the label’s videos on YouTube.
+          </li>
+          <li>
             <strong>The guitar, the bass and the piano that you can play.</strong> They are real instruments, recorded note by note by people who gave the recordings away
             (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>). The guitar is
             {" "}<a href="https://github.com/sfzinstruments/karoryfer.shinyguitar" target="_blank" rel="noreferrer">Shinyguitar</a>, an archtop played by D. Smolken for Karoryfer. The bass is

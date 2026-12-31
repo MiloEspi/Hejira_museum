@@ -16,6 +16,8 @@ export interface SongGuitar {
   /** Joni's own way of writing it: the lowest note, then the fret where each string gives the next one */
   notation: string;
   /** The name guitar players give it, when it has one */
+  called?: string;
+  /** Something to know about the name */
   alias?: string;
   /** The chord of the six open strings, in musicians' words */
   chord: string;
@@ -45,6 +47,15 @@ const both = (who: string, id: number): Source => ({ name: `The tuning and her c
 const by = (who: string, id: number): Source => ({ name: `The tuning, worked out by ${who}`, url: `${TRANSCRIPTION}${id}` });
 
 export const NORMAL_TUNING: SongGuitar["tuning"] = ["E2", "A2", "D3", "G3", "B3", "E4"];
+
+/** Joni sorts her tunings by the first two numbers: how far the second string is from the thickest, and the third from the second */
+export const FAMILIES: Record<string, string> = {
+  "7-7": "She started from two families, and this is one of them. On this record it’s the one she uses most: {Coyote|coyote}, {Furry Sings the Blues|furry}, {Hejira|hejira} and {Blue Motel Room|blue-motel} all belong to it.",
+  "7-5": "She started from two families, and this is the other one. The third string repeats the note of the thickest, an octave up. On this record, only {Amelia|amelia} uses it.",
+  "7-3": "The third string is very close to the second, so the bottom of the chord is dark. {A Strange Boy|strange-boy} and {Song for Sharon|sharon} belong to it.",
+  "12-3": "It has no family. The two thickest strings are the same note, an octave apart. A magazine called it a renegade, because she wrote only one song in it: this one.",
+  "9-3": "It’s alone on this record. Between the two thickest strings there are nine frets, more than in the two families she started from.",
+};
 
 /** True for the whole record, so it goes with every song */
 export const WHICH_GUITAR = [
@@ -102,7 +113,7 @@ export const GUITARS: Record<string, SongGuitar> = {
   amelia: {
     tuning: ["C2", "G2", "C3", "E3", "G3", "C4"],
     notation: "C 7 5 4 3 5",
-    alias: "Open C",
+    called: "Open C",
     chord: "C major",
     says: "It answers",
     does: "It lets her take her hand away, right after the words “false alarm.”",
@@ -190,7 +201,7 @@ export const GUITARS: Record<string, SongGuitar> = {
   hejira: {
     tuning: ["B1", "F#2", "C#3", "E3", "F#3", "B3"],
     notation: "B 7 7 3 2 5",
-    alias: "C G D F G C, when it’s written half a step higher",
+    alias: "You will often find it written half a step higher, as C G D F G C, because it’s easier to tune.",
     chord: "B, with C# and E in place of D#",
     says: "It asks",
     does: "It keeps the thin strings ringing while everything under them moves.",
@@ -306,7 +317,8 @@ export const GUITARS: Record<string, SongGuitar> = {
   refuge: {
     tuning: ["C2", "A2", "C3", "F3", "A3", "C4"],
     notation: "C 9 3 5 4 3",
-    alias: "Open F, with a C at the bottom",
+    called: "Open F",
+    alias: "With a C at the bottom, where other guitar players put an F.",
     chord: "F major, over C",
     says: "It answers",
     does: "It sounds complete, but it leans forward.",
