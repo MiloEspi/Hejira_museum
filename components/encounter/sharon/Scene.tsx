@@ -1,16 +1,18 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { useT } from "@/components/i18n/hooks";
 import { lyrics } from "@/lib/lyrics";
 import { useRadio } from "@/lib/radio";
+import { useFollow } from "../song/clock";
 import Listen from "../song/Listen";
-import Strip from "../song/Strip";
+import Strip, { type Moment } from "../song/Strip";
 import { BEGINS, ENDS, PLACES, SONG, STARTS, STOPS, WHOLE, type Fact } from "./places";
+import Rink from "./Rink";
+import TwoLives from "./TwoLives";
 
 const LINES = lyrics["song-for-sharon"].flat();
-/** The death of a woman she knew. Nothing here is drawn as a game, moves, or can be tapped. */
-const HARD = [33, 37];
 
 /** What there is to know about the drawings, one thing at a time */
 function Facts({ facts }: { facts: Fact[] }) {
@@ -37,24 +39,15 @@ function Facts({ facts }: { facts: Fact[] }) {
   );
 }
 
-/** The words of a part that has no drawings yet */
-function Words({ first, last, sung }: { first: number; last: number; sung: number }) {
+/** The death of a woman she knew. This isn't drawn as a game: it doesn't move, and there's nothing to tap. */
+function Still({ still, lines }: { still: Moment; lines: string[] }) {
   const t = useT();
-  const line = (index: number) => (
-    <span key={index} className={`strip__line${sung === index ? " strip__line--sung" : ""}`}>{LINES[index]}</span>
-  );
-  const between = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => line(from + i));
-  const hard = first === HARD[0];
   return (
-    <div className="scene__words">
-      {hard && (
-        <div className="scene__hard">
-          <p lang="en">{LINES.slice(HARD[0], HARD[1]).map((words) => <span key={words} className="strip__line">{words}</span>)}</p>
-          <p className="scene__help">{t("If you are going through something like this, talk to somebody today. You don’t have to carry it by yourself.")}</p>
-        </div>
-      )}
-      <p lang="en">{between(hard ? HARD[1] : first, last)}</p>
-      <p className="scene__soon">{t("The drawings of this part are still to come.")}</p>
+    <div className="scene__still">
+      <Image src={`/illustrations/${still.art}.svg`} width={800} height={600} alt={t(still.alt)} unoptimized />
+      <p lang="en">{lines.map((line) => <span key={line} className="strip__line">{line}</span>)}</p>
+      <p>{t("A woman she knew has taken her own life. She doesn’t tell us who, and we don’t need to know.")}</p>
+      <p className="scene__help">{t("If you are going through something like this, talk to somebody today. You don’t have to carry it by yourself.")}</p>
     </div>
   );
 }
@@ -63,10 +56,15 @@ function Words({ first, last, sung }: { first: number; last: number; sung: numbe
 export default function Scene({ place, sung }: { place: number; sung: number }) {
   const t = useT();
   const sheet = useRef<HTMLElement>(null);
-  const { title, gist, lines: [first, last], moments, facts } = PLACES[place];
+  const { title, gist, lines: [first, last], moments, facts, still, rink } = PLACES[place];
+  // The strip begins after what is told apart
+  const strip = first + (still ?? rink ?? { lines: 0 }).lines;
   const here = sung >= first && sung < last;
   // Whoever is listening to all of it goes on listening to all of it
   const whole = useRadio((r) => r.slug === SONG && r.status !== "off" && r.until === WHOLE);
+
+  const until = whole ? WHOLE : STOPS[place];
+  const leadRef = useFollow<HTMLDivElement>(here && sung < strip ? 0 : -1, sheet);
 
   return (
     <article ref={sheet} className="scene">
@@ -78,11 +76,16 @@ export default function Scene({ place, sung }: { place: number; sung: number }) 
         <Listen slug={SONG} from={place ? BEGINS[place] : 0} until={WHOLE} label={place ? "Hear the song from here" : "Hear the whole song|letter"} />
         <Listen slug={SONG} from={BEGINS[place]} until={STOPS[place]} label="Only this part" />
       </div>
-      {moments ? (
-        <Strip moments={moments} lines={LINES.slice(first, last)} slug={SONG} starts={STARTS.slice(first, last)}
-          until={whole ? WHOLE : STOPS[place]} sung={here ? sung - first : -1} sheet={sheet} />
-      ) : <Words first={first} last={last} sung={sung} />}
-      {facts && <Facts facts={facts} />}
+      {strip > first && (
+        <div ref={(el) => { leadRef.current[0] = el; }}>
+          {still && <Still still={still} lines={LINES.slice(first, strip)} />}
+          {rink && <Rink rink={rink} first={first} sung={sung} until={until} />}
+        </div>
+      )}
+      <Strip moments={moments} lines={LINES.slice(strip, last)} slug={SONG} starts={STARTS.slice(strip, last)}
+        until={until} sung={here ? sung - strip : -1} sheet={sheet} />
+      <Facts facts={facts} />
+      {place === PLACES.length - 1 && <TwoLives />}
     </article>
   );
 }

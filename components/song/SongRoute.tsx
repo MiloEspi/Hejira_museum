@@ -8,7 +8,6 @@ import FretlessNeck from "@/components/encounter/FretlessNeck";
 import GhostStreet from "@/components/encounter/GhostStreet";
 import LastFlight from "@/components/encounter/LastFlight";
 import Perspective from "@/components/encounter/Perspective";
-import TwoLives from "@/components/encounter/TwoLives";
 import SongLetter from "@/components/encounter/sharon/SongLetter";
 import WhereHePlays from "@/components/encounter/WhereHePlays";
 import WrittenOnTour from "@/components/encounter/WrittenOnTour";
@@ -50,7 +49,7 @@ function activitiesOf(slug: string, locale: Locale): [UIText, ReactNode][] {
     case "amelia": return [["Last Flight", <LastFlight key="flight" {...getFlightIn(locale)} width={MAP_WIDTH} height={MAP_HEIGHT} />]];
     case "furry": return [["The Ghosts", <GhostStreet key="ghosts" />]];
     case "hejira": return [["The Frets", <FretlessNeck key="frets" />]];
-    case "sharon": return [["The Letter", <SongLetter key="letter" />], ["Two Lives", <TwoLives key="lives" />]];
+    case "sharon": return [["The Letter", <SongLetter key="letter" />]];
     case "black-crow": return [["The Cape", <CapeWings key="cape" />]];
     case "blue-motel": return [["Where Is He?", <WhereHePlays key="where" />]];
     case "refuge": return [["Step Back", <Perspective key="back" />]];

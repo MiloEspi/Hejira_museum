@@ -22,8 +22,18 @@ export const AUGUSTA = "coyote-augusta";
 export const MONTREAL = "coyote-montreal";
 /** Toronto, December 1, 1975: the first night of the verse about the fire. Shared by MrBroaderSensibilities, and like Augusta it could be taken down. */
 export const TORONTO = "coyote-toronto";
-/** Other nights of "Coyote", in 1975. Whoever asks for one does not want any other song instead. */
-export const NIGHTS: Record<string, string> = { [AUGUSTA]: "Augusta", [TORONTO]: "Toronto", [MONTREAL]: "Montreal" };
+/**
+ * "Song for Sharon" in Fort Worth, Texas, May 16, 1976, six months before the record.
+ * Published by her label in "Joni Mitchell Archives, Vol. 4" (2024).
+ */
+export const FORT_WORTH = "sharon-fort-worth";
+/** Other nights of a song. Whoever asks for one does not want any other song instead. */
+export const NIGHTS: Record<string, { song: string; place: string; year: number }> = {
+  [AUGUSTA]: { song: "coyote", place: "Augusta", year: 1975 },
+  [TORONTO]: { song: "coyote", place: "Toronto", year: 1975 },
+  [MONTREAL]: { song: "coyote", place: "Montreal", year: 1975 },
+  [FORT_WORTH]: { song: "sharon", place: "Fort Worth", year: 1976 },
+};
 
 const VIDEOS: Record<string, string> = {
   "coyote": "LsJunrvPw_g",
@@ -38,6 +48,7 @@ const VIDEOS: Record<string, string> = {
   [AUGUSTA]: "6OYosh321MQ",
   [TORONTO]: "tdg31R8Tf_c",
   [MONTREAL]: "EhlKHPpFvS0",
+  [FORT_WORTH]: "vYQtbG5drBs",
 };
 
 export interface Radio {

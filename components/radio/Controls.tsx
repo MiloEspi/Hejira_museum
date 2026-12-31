@@ -34,7 +34,8 @@ export function RadioState() {
 /** The song in the player */
 export function useSong() {
   const slug = useRadio((r) => r.slug);
-  if (slug && slug in NIGHTS) return { slug: "coyote", title: `Coyote, ${NIGHTS[slug]} 1975` };
+  const night = slug && NIGHTS[slug];
+  if (night) return { slug: night.song, title: `${getSongBySlug(night.song)?.title}, ${night.place} ${night.year}` };
   return slug ? getSongBySlug(slug) : undefined;
 }
 

@@ -160,12 +160,24 @@
 .scene__play { display: grid; grid-template-columns: 3fr 2fr; gap: 1px; margin-inline: var(--side); }
 /* The third drawing closes the part, as wide as the other two together */
 .scene .strip__moment:nth-child(3):last-child { grid-column: 1 / -1; }
-.scene__words { padding: 24px var(--side) 8px; }
-.scene__words > p { padding-inline: 10px; }
-.scene__hard { margin-bottom: 28px; padding: 20px 10px; border-block: 1px solid #b9a98b; }
-.scene__hard p { padding-inline: 10px; }
-.scene__help { margin-top: 16px; }
-.scene__soon { margin-top: 22px; font-style: italic; color: #6d5a42; }
+/* The telephone: it's told apart, and nothing in it moves */
+.scene__still { padding: 24px var(--side) 22px; }
+.scene__still img { display: block; width: 100%; height: auto; }
+.scene__still p { margin-top: 14px; padding-inline: 10px; max-width: 36em; }
+.scene__still .scene__help { padding: 14px 16px; border-left: 5px solid #6b1f2a; background: #ecdfc4; }
+
+/* The skaters, who are counted */
+.rink { padding: 24px var(--side) 0; }
+.rink__picture { position: relative; }
+.rink--now .rink__picture { box-shadow: 0 0 0 5px #f0a92e; }
+.rink__marks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rink__marks ellipse { fill: #f0a92e55; stroke: #d9801e; stroke-width: 2.4; }
+.rink__marks .rink__last { fill: #f0a92eaa; stroke: #a8321e; stroke-width: 4; }
+.rink__under { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px 24px; margin-top: 12px; padding-inline: 10px; }
+.rink__count { display: flex; align-items: center; gap: 18px; }
+.rink__count .hear { flex: 1; }
+.rink__number { min-width: 1.3em; font-family: var(--font-italiana), serif; font-size: 52px; line-height: 1; color: #6b1f2a; }
+.rink__end { grid-column: 1 / -1; min-height: 1.55em; font-style: italic; }
 
 .facts { padding: 20px var(--side) 30px; }
 .facts__title { font-family: var(--font-courier-prime), monospace; font-size: 19px; font-weight: 400; color: #6b1f2a; }
@@ -182,10 +194,27 @@
   cursor: pointer;
 }
 .facts__names button:hover { background: #ecdfc4; }
+.facts__names button[aria-pressed="true"],
 .facts__names button[aria-expanded="true"] { color: #f7f0e0; background: #6b1f2a; }
 .facts__text { margin-top: 18px; }
 .facts__text p { max-width: 34em; margin-bottom: 14px; }
 .facts .hear, .lace .hear { width: auto; min-height: 48px; padding-block: 8px; }
+
+/* The end of the letter */
+.lives { margin-inline: var(--side); padding: 26px 0 34px; border-top: 1px solid #b9a98b; }
+.lives__title { font-family: var(--font-italiana), serif; font-size: clamp(30px, 3.4vw, 40px); font-weight: 400; line-height: 1.15; margin-bottom: 6px; }
+.lives__both { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 20px; }
+.lives__both img { display: block; width: 100%; height: auto; }
+.lives__both h6 { margin-top: 12px; font-family: var(--font-italiana), serif; font-size: 30px; font-weight: 400; line-height: 1.2; }
+
+/* Another night */
+.live { margin-top: 34px; padding: clamp(20px, 3vw, 34px); color: #f1e9d8; background: #132532; }
+.live__title { font-family: var(--font-italiana), serif; font-size: clamp(30px, 3.4vw, 40px); font-weight: 400; line-height: 1.15; }
+.live p { max-width: 38em; margin-block: 8px 16px; }
+.live .hear { max-width: 460px; color: #2b1d10; background: #f0b765; }
+.live .hear span { color: #6b1f2a; }
+.live .hear:hover { background: #e3a04a; }
+.live .live__note { margin-block: 16px 0; font-size: 19px; line-height: 1.5; color: #c9d3d8; }
 
 .lace { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: 28px; padding: 6px var(--side) 30px; }
 .lace__dress { position: sticky; top: 146px; display: block; width: 100%; height: auto; }
@@ -237,6 +266,7 @@
   .letter__board { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .letter__places { grid-column: 1; grid-row: auto; }
   .letter__places { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+  .rink__under, .lives__both { grid-template-columns: minmax(0, 1fr); }
   .letter__places button { padding-inline: 4px; }
   .letter__places span { width: 1.45em; }
 }

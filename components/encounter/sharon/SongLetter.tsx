@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from 
 import { useT } from "@/components/i18n/hooks";
 import { playSong, useRadio } from "@/lib/radio";
 import { COVERED, isStill, useSungLine } from "../song/clock";
+import FortWorth from "./FortWorth";
 import LaceThread from "./LaceThread";
 import LetterMap from "./LetterMap";
 import { BEGINS, LACE, MAP, PLACES, SONG, STARTS, STOPS, WHOLE } from "./places";
@@ -117,8 +118,10 @@ export default function SongLetter() {
         </dialog>
       )}
 
+      <FortWorth />
+
       <p className="letter__footnote">
-        {t("The harbour is drawn as if from a plane, looking north, and nothing is to scale: the prairie is more than a thousand miles away. There were railways all the way when the two of them were children, but she only sings of “a North Dakota junction,” and we don’t know which. The drawings are imagined. About the ferry: Wikipedia, “Staten Island Ferry.” About the shop: New York Observer, 2008.")}
+        {t("The harbour is drawn as if from a plane, looking north, and nothing is to scale: the prairie is more than a thousand miles away. There were railways all the way when the two of them were children, but she only sings of “a North Dakota junction,” and we don’t know which. The drawings are imagined. About the ferry: Wikipedia, “Staten Island Ferry.” About the shop: New York Observer, 2008. About the ironworkers: History.com and NPR. About the bingo: Ballotpedia. About the Big Apple: Barry Popik.")}
       </p>
     </div>
   );

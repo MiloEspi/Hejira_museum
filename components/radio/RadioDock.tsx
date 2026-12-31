@@ -22,7 +22,10 @@ export default function RadioDock() {
   const dock = useRef<HTMLElement>(null);
   const off = useRadio((r) => r.status === "off");
   const tap = useRadio((r) => r.status === "tap");
-  const where = useRadio((r) => (r.slug && r.slug in NIGHTS ? `${NIGHTS[r.slug]}, 1975` : "Hejira, 1976"));
+  const where = useRadio((r) => {
+    const night = r.slug && NIGHTS[r.slug];
+    return night ? `${night.place}, ${night.year}` : "Hejira, 1976";
+  });
   const t = useT();
   const path = usePathname();
 
