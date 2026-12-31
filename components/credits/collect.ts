@@ -32,7 +32,6 @@ export interface Picture {
 const PIECES: Record<string, Photo[]> = {
   amelia: buildLastFlight().steps.flatMap((step) => step.photo ?? []),
   furry: GHOST_STREET_PHOTOS,
-  refuge: [PHOTOS.gasStation, PHOTOS.clouds, PHOTOS.blueMarble],
 };
 
 /** The photos behind the marked words of a text: {phrase|id} */
