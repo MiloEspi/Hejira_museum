@@ -17,6 +17,7 @@ import Marked from "./Marked";
 import Prose from "@/components/shared/Prose";
 import ReferencePlate from "./ReferencePlate";
 import Gallery from "./Gallery";
+import Guitar from "./Guitar";
 import MusicianCard from "@/components/musician/MusicianCard";
 import { PHOTOS, type Photo } from "@/lib/photos";
 import type { Drawing } from "@/lib/map-stops";
@@ -300,6 +301,8 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
               <p>{content.photoshootNote}</p>
             </div>
           )}
+
+          <Guitar slug={song.slug} />
 
           {/* The lyrics run on after the story ends: this keeps them company, and is the way past them */}
           <a href={encounter ? "#encounter" : "#references"} className="song-page__onward">

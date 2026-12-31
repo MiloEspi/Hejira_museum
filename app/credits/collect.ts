@@ -4,6 +4,7 @@
  */
 import { ENCOUNTERS } from "@/lib/encounters";
 import { EPILOGUE_PHOTOS } from "@/lib/epilogue";
+import { GUITARS, GUITAR_SOURCES } from "@/lib/guitar";
 import { EXTRA_SOURCES, GALLERIES, GHOST_STREET_PHOTOS, JONI_PHOTOS } from "@/lib/gallery";
 import { KEYWORDS } from "@/lib/keywords";
 import { buildLastFlight } from "@/lib/last-flight";
@@ -83,7 +84,7 @@ function toPicture(photo: Photo, also: string[]): Picture {
 
 function sourcesOfSong(slug: string): Source[] {
   const quote = getSongContent(slug)?.joniQuote?.source;
-  const all = [...(ENCOUNTERS[slug]?.sources ?? []), ...(quote ? [quote] : []), ...(EXTRA_SOURCES[slug] ?? [])];
+  const all = [...(ENCOUNTERS[slug]?.sources ?? []), ...(quote ? [quote] : []), ...(EXTRA_SOURCES[slug] ?? []), ...GUITARS[slug].sources, ...GUITAR_SOURCES];
   return [...new Map(all.map((source) => [source.url, source])).values()];
 }
 
