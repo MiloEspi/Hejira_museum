@@ -1,0 +1,113 @@
+/* ─── BLACK CROW: THE JOURNEY FROM ABOVE ─── */
+.flight {
+  background: #20272f;
+  color: #ece8da;
+  padding: clamp(36px, 5vw, 64px) 20px;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: clamp(20px, 1.6vw, 22px);
+  line-height: 1.5;
+}
+.flight > * { max-width: 1400px; margin-inline: auto; }
+.flight__heading {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.flight__intro p { max-width: 44em; }
+
+/* The drawing, the words and the buttons fit in the window together, under the bars of the page */
+.flight__stage {
+  --below: 84px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0 28px;
+  height: clamp(470px, calc(100svh - 150px - var(--below)), 900px);
+  margin-top: 24px;
+}
+@media (min-width: 1360px) { .flight__stage { --below: 12px; } }
+.flight__view {
+  position: relative;
+  overflow: hidden;
+  background: #58858f;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.flight__view:active { cursor: grabbing; }
+.flight__view canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s ease; }
+.flight__view--on canvas { opacity: 1; }
+.flight__still { object-fit: cover; }
+.flight__spot {
+  position: absolute;
+  aspect-ratio: 1;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.flight__spot--crow { aspect-ratio: 2.4; }
+.flight__spot--ferry, .flight__spot--train { aspect-ratio: 0.45; border-radius: 40px; }
+
+.flight__desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 24px;
+  padding-top: 10px;
+}
+.flight__desk .sung-line { min-height: 1.35em; color: #f6e3b4; }
+.flight__rides { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.flight__rides button {
+  min-height: 46px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1.2;
+  color: #c9d3cf;
+  background: none;
+  border: 1px solid #56707a;
+  cursor: pointer;
+}
+.flight__rides span { color: #8fb0b2; }
+.flight__rides button:hover { background: #33454f; }
+.flight__rides .is-on { color: #20272f; background: #f0bd4c; border-color: #f0bd4c; }
+.flight__rides .is-on:hover { background: #f6d27e; }
+.flight__rides .is-on span { color: #7d3420; }
+.flight__line { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
+.flight__line input { flex: 1 1 auto; min-width: 80px; height: 44px; accent-color: #f0bd4c; cursor: pointer; }
+.flight__time { min-width: 3em; font-family: var(--font-courier-prime), monospace; font-size: 20px; color: #c9d3cf; }
+
+.flight__side { grid-area: 1 / 2 / span 2; }
+.flight__side .hear { min-height: 68px; padding-inline: 18px; font-size: 21px; color: #20272f; background: #f0bd4c; }
+.flight__side .hear:hover { background: #f6e3b4; }
+.flight__side .hear span { color: #7d3420; }
+.flight__note { margin-top: 26px; }
+.flight__note h4 { margin-bottom: 8px; font-family: var(--font-italiana), serif; font-size: 31px; font-weight: 400; line-height: 1.15; color: #f6e3b4; }
+.flight__note p { font-size: 21px; line-height: 1.45; }
+.flight :is(button, input):focus-visible { outline: 3px solid #fbf5e6; outline-offset: 2px; }
+
+@media (max-width: 1100px) {
+  .flight__desk { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 960px) {
+  .flight__stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(230px, 1fr) auto auto; height: auto; min-height: 0; }
+  .flight__side { display: contents; }
+  .flight__side .hear { grid-row: 1; min-height: 54px; margin-bottom: 10px; }
+  .flight__view { grid-row: 2; height: clamp(250px, calc(100svh - 150px - 84px - 274px), 620px); }
+  .flight__desk { grid-row: 3; }
+  .flight__note { grid-row: 4; margin-top: 14px; min-height: 13em; }
+}
+@media (max-width: 860px) {
+  .flight__view { margin-inline: -20px; }
+  .flight__desk .sung-line { min-height: 2.6em; font-size: 23px; line-height: 1.3; }
+  .flight__rides { gap: 6px; }
+  .flight__rides button { min-height: 44px; padding: 4px 10px; font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flight__view canvas { transition: none; }
+}

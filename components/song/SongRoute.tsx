@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SongPageLayout from "./SongPageLayout";
 import Encounter from "@/components/encounter/Encounter";
+import Flight from "@/components/encounter/black-crow/Flight";
 import BlueMotelRoom from "@/components/encounter/blue-motel/BlueMotelRoom";
 import CapeWings from "@/components/encounter/CapeWings";
 import FretlessNeck from "@/components/encounter/FretlessNeck";
@@ -50,7 +51,7 @@ function activitiesOf(slug: string, locale: Locale): [UIText, ReactNode][] {
     case "furry": return [["The Ghosts", <GhostStreet key="ghosts" />]];
     case "hejira": return [["The Frets", <FretlessNeck key="frets" />]];
     case "sharon": return [["The Letter", <SongLetter key="letter" />]];
-    case "black-crow": return [["The Cape", <CapeWings key="cape" />]];
+    case "black-crow": return [["The Flight", <Flight key="flight" />], ["The Cape", <CapeWings key="cape" />]];
     case "blue-motel": return [["The Room", <BlueMotelRoom key="room" />]];
     case "refuge": return [["Step Back", <StepBack key="back" />]];
     default: return [];
