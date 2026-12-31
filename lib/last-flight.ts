@@ -4,6 +4,11 @@
  * The coastlines are drawn by scripts/build-flight-land.mjs with the same projection.
  *
  * Dates and distances: https://en.wikipedia.org/wiki/Amelia_Earhart (Second attempt)
+ *
+ * What happened at each stop is told in our own words. Where it comes from:
+ * - LF: Earhart’s own pages (“Last Flight”, 1937), as quoted day by day in https://www.thisdayinaviation.com/tag/amelia-earhart/
+ * - Briand: Paul L. Briand Jr., “Daughter of the Sky” (1960), part 4, https://gutenberg.org/ebooks/70263
+ * - Rich: Doris L. Rich, “Amelia Earhart: A Biography” (1989), chapters 20 and 21
  */
 import { geoGraticule, geoMercator, geoPath } from "d3-geo";
 import type { EncounterPhoto } from "./encounters";
@@ -21,6 +26,8 @@ interface Stop {
   coords: [number, number];
   note?: string;
   photo?: EncounterPhoto;
+  /** A drawing of what the note tells, in public/illustrations/amelia. Where there is a photo, the photo stays. */
+  art?: { src: string; alt: string };
 }
 
 export interface FlightStep extends Omit<Stop, "coords" | "nm"> {
@@ -39,14 +46,49 @@ const COMMONS = "https://commons.wikimedia.org/wiki/File:";
 
 const STOPS: Stop[] = [
   { city: "Oakland", place: "California", date: "May 20", nm: 0, coords: [-122.2, 37.7], note: "The second attempt begins without an announcement." },
-  { city: "Burbank", place: "California", date: "May 20", nm: 283, coords: [-118.36, 34.2] },
-  { city: "Tucson", place: "Arizona", date: "May 21", nm: 393, coords: [-110.9, 32.1], note: "Arizona, where Joni will look up thirty-nine years later." },
-  { city: "New Orleans", place: "Louisiana", date: "May 22", nm: 1070, coords: [-90.03, 30.04] },
-  { city: "Miami", place: "Florida", date: "May 23", nm: 586, coords: [-80.28, 25.9], note: "Now she says it out loud: around the world, heading east. They leave on June 1." },
-  { city: "San Juan", place: "Puerto Rico", date: "June 1", nm: 908, coords: [-66.1, 18.46] },
-  { city: "Caripito", place: "Venezuela", date: "June 2", nm: 492, coords: [-63.1, 10.1] },
-  { city: "Paramaribo", place: "Surinam", date: "June 3", nm: 610, coords: [-55.2, 5.8] },
-  { city: "Fortaleza", place: "Brazil", date: "June 4", nm: 1142, coords: [-38.5, -3.8] },
+  {
+    city: "Burbank", place: "California", date: "May 20", nm: 283, coords: [-118.36, 34.2],
+    // LF (May 20); Rich, ch. 20: the crash of March 20 at Honolulu, and the plane ready on May 19
+    note: "The plane was built here. It was rebuilt here too, after it crashed in Hawaii in March. It left the workshop only yesterday.",
+  },
+  {
+    city: "Tucson", place: "Arizona", date: "May 21", nm: 393, coords: [-110.9, 32.1],
+    // LF (May 21); Arizona Daily Star, May 22, 1937, p. 1
+    note: "On the ground, the left engine catches fire. It’s soon out: a false alarm. This is Arizona, where Joni will look up thirty-nine years later.",
+    art: { src: "/illustrations/amelia/tucson.webp", alt: "Smoke and a small flame come out of the left engine of a silver plane, on an airfield in the desert" },
+  },
+  {
+    city: "New Orleans", place: "Louisiana", date: "May 22", nm: 1070, coords: [-90.03, 30.04],
+    // LF (May 22): the storm, El Paso, 8,000 feet, the yellow sea; Rich, ch. 20: almost six o’clock, and dinner
+    note: "A sandstorm hides the desert. She climbs to 8,000 feet, and the sand below her looks like a yellow sea. She lands in time for dinner.",
+  },
+  {
+    city: "Miami", place: "Florida", date: "May 23", nm: 586, coords: [-80.28, 25.9],
+    // Rich, ch. 20: the landing, and the news given to the papers
+    note: "She lands so hard that the whole airfield hears it. Here she says it out loud: around the world, heading east. They leave on June 1.",
+  },
+  {
+    city: "San Juan", place: "Puerto Rico", date: "June 1", nm: 908, coords: [-66.1, 18.46],
+    // Briand, part 4, 3: the sandwiches, Clara Livingston’s plantation, eight o’clock, the surf
+    note: "She had sandwiches on the plane and forgot to eat them. A friend gives her a bed near the sea. At eight she is asleep.",
+  },
+  {
+    city: "Caripito", place: "Venezuela", date: "June 2", nm: 492, coords: [-63.1, 10.1],
+    // LF (June 2): the first jungle; Briand, part 4, 3: the night at the house of the manager of Standard Oil
+    note: "The first jungle of her life. She looks at it as a pilot: there is nowhere to land. She sleeps at the house of an oil company’s manager.",
+  },
+  {
+    city: "Paramaribo", place: "Surinam", date: "June 3", nm: 610, coords: [-55.2, 5.8],
+    // Briand, part 4, 3: the bonfire, the strips of cloth, and what Noonan told her at the Palace Hotel
+    note: "They light a bonfire, so that its smoke shows her the wind. Noonan, once a sailor, tells her of a voyage of 152 days.",
+    art: { src: "/illustrations/amelia/paramaribo.webp", alt: "Seen from the air: a field cut out of the jungle, white strips of cloth on the grass, and a bonfire with its smoke leaning in the wind" },
+  },
+  {
+    city: "Fortaleza", place: "Brazil", date: "June 4", nm: 1142, coords: [-38.5, -3.8],
+    // Briand, part 4, 3: her letter about the hotel, the rain on the roofs, and the field in the morning
+    note: "The hotel gives her and Noonan one room. They ask for two. At night it pours, and she’s afraid that the runway will be mud. By morning the water is gone.",
+    art: { src: "/illustrations/amelia/fortaleza.webp", alt: "Night rain over tiled roofs, seen from a hotel window. On the table, two room keys and a map" },
+  },
   {
     city: "Natal", place: "Brazil", date: "June 5", nm: 235, coords: [-35.25, -5.9],
     note: "The last land on this side of the Atlantic.",
@@ -115,7 +157,7 @@ export interface LastFlightData {
 /** Cities named on the map from the start, and which side their name goes */
 const LABELS: Record<string, FlightStep["label"]> = {
   Oakland: "above", Miami: "above", Natal: "below", Dakar: "left", Khartoum: "above",
-  Karachi: "above", Calcutta: "above", Singapore: "left", Darwin: "below", Lae: "above",
+  Karachi: "left", Calcutta: "above", Singapore: "left", Darwin: "below", Lae: "left",
   "Howland Island": "below",
 };
 
