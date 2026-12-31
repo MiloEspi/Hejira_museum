@@ -25,6 +25,8 @@ export interface MapTarget {
   box: [number, number, number, number];
   /** Where a small screen looks, since not everything fits there */
   center: [number, number];
+  /** The center moves with every frame, so nothing else should smooth it */
+  following?: boolean;
   /** How much closer a small screen gets than what fits the box */
   phoneZoom?: number;
 }
@@ -252,7 +254,7 @@ export default function MapView({
         onFocus={onFocus}
       >
         <div
-          className={`map-view__layer${view ? "" : " is-still"}`}
+          className={`map-view__layer${view ? "" : " is-still"}${target.following && size && size.w < SMALL ? " is-following" : ""}`}
           style={view ? {
             width: MAP_WIDTH * view.k,
             height: MAP_HEIGHT * view.k,

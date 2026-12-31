@@ -10,6 +10,7 @@ import SongCut from "./SongCut";
 /** The nine songs as plain links, in the order of the record */
 export default function SongList() {
   return (
+    <>
     <nav className="map-songs" aria-labelledby="map-songs-title">
       <div className="map-songs__things">
         {/* On a phone the corners of the map are for the songs, so all four lie here */}
@@ -36,5 +37,12 @@ export default function SongList() {
         })}
       </ol>
     </nav>
+    <p className="map-sources">
+      After the last song: <Link href="/refuge-of-the-roads">What happened next</Link>
+    </p>
+    <p className="map-sources">
+      <Link href="/credits">Credits and sources</Link>
+    </p>
+    </>
   );
 }

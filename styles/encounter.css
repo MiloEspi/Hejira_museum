@@ -116,7 +116,7 @@
 .encounter__credit {
   display: block;
   font-family: var(--font-courier-prime), monospace;
-  font-size: 11px;
+  font-size: 12px;
   color: #7a6246;
   margin-top: 4px;
 }

@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Song } from "@/lib/songs-data";
 import { SONGS } from "@/lib/songs-data";
 import type { SongContent } from "@/lib/song-content";
+import { GALLERIES, JONI_PHOTOS } from "@/lib/gallery";
 import { clock, playSong, useRadio } from "@/lib/radio";
 import Listen from "./Listen";
 import { LYRIC_TIMINGS } from "@/lib/lyric-timings";
@@ -15,6 +16,7 @@ import LyricNote from "./LyricNote";
 import Marked from "./Marked";
 import Prose from "@/components/shared/Prose";
 import ReferencePlate from "./ReferencePlate";
+import Gallery from "./Gallery";
 import MusicianCard from "@/components/musician/MusicianCard";
 import { PHOTOS, type Photo } from "@/lib/photos";
 import type { Drawing } from "@/lib/map-stops";
@@ -36,30 +38,6 @@ interface Props {
 }
 
 /* Journey colors now come from CSS custom properties via data-journey attribute */
-
-const p = (filename: string) => `/photos/${encodeURIComponent(filename)}`;
-
-const SONG_BG_PHOTOS: Record<string, { file: string; pos: string }> = {
-  "coyote":      { file: "Joni black crow skiing no look.jpg", pos: "10% center" },
-  "amelia":      { file: "Joni smiling pretty, session with sky on her lap.jpg", pos: "center" },
-  "furry":       { file: "joni smoking.webp", pos: "center" },
-  "strange-boy": { file: "another skiing, very white joni.jfif", pos: "60% center" },
-  "hejira":      { file: "Hejira winter ice black crow smiling.jfif", pos: "35% center" },
-  "sharon":      { file: "Joni unedited album art.jpg", pos: "40% center" },
-  "black-crow":  { file: "Joni french model, black crow sitting down.webp", pos: "center 30%" },
-  "blue-motel":  { file: "Hejira_good_definition_albumart.jpg", pos: "15% center" },
-  "refuge":      { file: "Very edited photo, hand man, black crow.webp", pos: "center" },
-};
-
-/* Only photos with enough resolution to be shown at gallery size */
-const GALLERY_PHOTOS: { file: string; pos: string; alt: string }[] = [
-  { file: "Joni black crow skiing no look.jpg", pos: "10% center", alt: "Joni Mitchell skating across a frozen lake, her black cape spread like wings" },
-  { file: "Joni smiling pretty, session with sky on her lap.jpg", pos: "center", alt: "Joni Mitchell smiling in a black beret, a pair of black ice skates hanging in front of her" },
-  { file: "Hejira_good_definition_albumart.jpg", pos: "15% center", alt: "Cover of Hejira: Joni Mitchell with a highway running through her" },
-  { file: "Joni unedited album art.jpg", pos: "40% center", alt: "Joni Mitchell in a black beret and fur cape, holding a cigarette" },
-  { file: "Joni french model, black crow sitting down.webp", pos: "center 30%", alt: "Joni Mitchell crouching in a studio, wrapped in a black fur cape and feathered cap" },
-  { file: "Very edited photo, hand man, black crow.webp", pos: "center", alt: "Joni Mitchell in a feathered cap with her arms spread, eyes closed, behind a man's raised hand" },
-];
 
 /** The picture that stands for each song in the threads */
 const THREAD_PHOTOS: Record<string, Photo> = {
@@ -91,12 +69,10 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
   const playing = useRadio((radio) => radio.status === "playing");
   const words = liveLine < 0 ? undefined : content.lyrics.flatMap((section) => section.lines)[liveLine]?.text;
   const storyRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const bgPhoto = SONG_BG_PHOTOS[song.slug];
+  const bgPhoto = JONI_PHOTOS.find((photo) => photo.background?.song === song.slug);
 
   const songIndex = SONGS.findIndex((s) => s.slug === song.slug);
   const prevSong = songIndex > 0 ? SONGS[songIndex - 1] : null;
-  // Three photos per song, rotating through the set
-  const gallery = [0, 1, 2].map((i) => GALLERY_PHOTOS[(songIndex + i * 2) % GALLERY_PHOTOS.length]);
   const nextSong = songIndex < SONGS.length - 1 ? SONGS[songIndex + 1] : null;
 
   useEffect(() => {
@@ -199,7 +175,7 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
         {bgPhoto && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p(bgPhoto.file)} alt="" className="song-page__section-bg-img" style={{ objectPosition: bgPhoto.pos }} aria-hidden="true" />
+            <img src={`/photos/${encodeURIComponent(bgPhoto.file)}`} alt="" className="song-page__section-bg-img" style={{ objectPosition: bgPhoto.background?.position }} aria-hidden="true" />
             <div className="song-page__section-bg-tint" aria-hidden="true" />
           </>
         )}
@@ -404,14 +380,7 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
       {/* Photo Gallery */}
       <section id="gallery" className="song-page__gallery">
         <h2 className="song-page__section-title">Gallery</h2>
-        <div className="song-page__gallery-grid">
-          {gallery.map((photo) => (
-            <div key={photo.file} className="song-page__gallery-item">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p(photo.file)} alt={photo.alt} loading="lazy" style={{width: "100%", height: "100%", objectFit: "cover", objectPosition: photo.pos}} />
-            </div>
-          ))}
-        </div>
+        <Gallery photos={GALLERIES[song.slug]} />
       </section>
 
       {/* Navigation Footer */}
@@ -428,11 +397,19 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
               <span className="song-page__footer-label">Next</span>
               <span className="song-page__footer-song">{nextSong.title}</span>
             </Link>
-          ) : <div />}
+          ) : (
+            <Link href="/refuge-of-the-roads" className="song-page__footer-link song-page__footer-link--next">
+              <span className="song-page__footer-label">After the last song</span>
+              <span className="song-page__footer-song">What happened next</span>
+            </Link>
+          )}
         </div>
         <div className="song-page__footer-divider" />
         <Link href="/the-map" className="song-page__footer-back">
           ← Back to the Map
+        </Link>
+        <Link href={`/credits#${song.slug}`} className="song-page__footer-credits">
+          Credits and sources
         </Link>
       </footer>
     </div>

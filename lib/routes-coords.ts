@@ -98,40 +98,156 @@ export const ROUTES: Record<JourneySlug, Waypoint[]> = {
   ],
 };
 
+/**
+ * Towns on the big roads between two waypoints, so that a line looks like a road and
+ * not like a throw. Nobody kept the drivers' maps: these are the likely highways.
+ */
+const ROADS: Record<JourneySlug, Record<string, [number, number][]>> = {
+  thunder: {
+    "new-haven>niagara": [[-73.5, 41.4], [-74.69, 41.38], [-75.91, 42.1], [-77.05, 42.14], [-78.5, 42.75]],
+    "rochester>worcester": [[-76.15, 43.02], [-75.23, 43.09], [-73.8, 42.63], [-72.59, 42.14]],
+    "boston>hartford": [[-72.08, 42.12]],
+    "hartford>augusta": [[-72.0, 42.2], [-71.3, 42.7], [-70.78, 43.07], [-70.3, 43.68]],
+    "augusta>bangor": [[-69.62, 44.55]],
+    "bangor>quebec": [[-69.3, 44.83], [-69.88, 45.06], [-70.25, 45.62], [-70.67, 46.12]],
+    "quebec>toronto": [[-72.55, 46.33], [-73.8, 45.62], [-75.7, 45.38], [-76.9, 44.8], [-78.3, 44.32]],
+    "toronto>montreal": [[-78.17, 43.97], [-76.5, 44.27], [-74.75, 45.05]],
+    "montreal>clinton": [[-73.45, 44.7], [-73.72, 43.4], [-73.82, 42.65], [-74.02, 41.93], [-74.3, 41.15]],
+  },
+  guerin: {
+    "minneapolis>lafayette": [[-91.5, 44.78], [-90.5, 43.98], [-89.3, 43.18], [-88.95, 42.25], [-87.75, 41.7]],
+    "lafayette>st-louis": [[-87.75, 40.12], [-88.9, 39.95], [-89.65, 39.7]],
+    "st-louis>houston": [[-90.4, 36.76], [-92.29, 34.72], [-94.05, 33.4], [-94.65, 31.6]],
+    "houston>san-antonio": [[-96.54, 29.72]],
+    "san-antonio>norman": [[-98.4, 30.75], [-98.3, 32.2], [-98.5, 33.88]],
+    "norman>dallas": [[-97.14, 34.17], [-97.1, 33.2]],
+    "dallas>austin": [[-97.15, 31.55]],
+    "austin>baton-rouge": [[-96.87, 29.98], [-95.4, 29.95], [-94.1, 30.08], [-92.02, 30.24]],
+    "baton-rouge>charlotte": [[-90.0, 30.42], [-88.1, 30.8], [-86.3, 32.35], [-84.45, 33.6], [-82.4, 34.8]],
+    "charlotte>tuscaloosa": [[-82.55, 35.55], [-84.0, 35.12], [-85.31, 34.98], [-86.8, 33.55]],
+    "tuscaloosa>athens": [[-85.8, 33.35], [-84.4, 33.72]],
+    "athens>memphis": [[-85.16, 34.3], [-86.59, 34.68], [-88.52, 34.9]],
+    "memphis>williamsburg": [[-88.8, 35.65], [-86.78, 36.14], [-83.95, 35.97], [-82.19, 36.6], [-79.94, 37.3], [-77.5, 37.52]],
+    "williamsburg>durham": [[-77.45, 37.1], [-78.13, 36.7]],
+    "durham>lexington": [[-79.79, 36.07], [-81.05, 36.93], [-81.6, 38.3], [-82.6, 38.35]],
+    "oxford>cleveland": [[-84.19, 39.78], [-83.0, 39.98], [-82.4, 40.75]],
+    "cleveland>pittsburgh": [[-80.7, 41.05]],
+    "pittsburgh>philadelphia": [[-79.0, 40.02], [-77.8, 40.05], [-76.88, 40.2]],
+    "philadelphia>providence": [[-74.7, 40.25], [-73.9, 40.88], [-72.95, 41.33], [-72.1, 41.37]],
+    "boston>uniondale": [[-72.0, 42.14], [-72.68, 41.78], [-73.6, 41.3]],
+    "uniondale>college-park": [[-74.15, 40.6], [-75.4, 39.8], [-76.5, 39.32]],
+    "college-park>new-haven": [[-76.6, 39.42], [-75.5, 39.88], [-74.3, 40.65], [-73.7, 41.03]],
+    "new-haven>syracuse": [[-72.68, 41.76], [-72.75, 42.3], [-73.85, 42.68], [-75.23, 43.09]],
+    "syracuse>ann-arbor": [[-77.6, 43.02], [-78.8, 42.85], [-80.08, 42.08], [-81.75, 41.42], [-83.5, 41.62]],
+    "ann-arbor>normal": [[-85.59, 42.27], [-86.95, 41.7], [-88.08, 41.48]],
+    "normal>madison": [[-89.08, 41.5], [-89.08, 42.25]],
+  },
+  solo: {
+    "los-angeles>ontario": [[-117.0, 34.92], [-115.14, 36.17], [-113.06, 37.7], [-109.5, 38.95], [-104.99, 39.72], [-100.8, 41.1], [-95.94, 41.26], [-90.6, 41.55], [-87.6, 41.65], [-85.6, 42.9], [-84.72, 45.8], [-83.9, 46.35]],
+    "ontario>damariscotta": [[-79.46, 46.28], [-75.7, 45.4], [-73.5, 45.45], [-71.9, 45.35], [-70.6, 44.5]],
+    "damariscotta>new-york": [[-70.27, 43.66], [-71.15, 42.45], [-71.41, 41.82], [-72.92, 41.32]],
+    "new-york>savannah": [[-75.2, 39.9], [-77.0, 38.88], [-77.44, 37.54], [-78.88, 35.05], [-80.2, 33.4]],
+    "savannah>florida": [[-81.62, 30.5], [-81.1, 29.35]],
+    "florida>gulf": [[-82.14, 29.2], [-83.58, 30.05], [-84.4, 29.98]],
+    "gulf>point-clear": [[-85.75, 30.18], [-87.22, 30.4]],
+    "point-clear>new-orleans": [[-88.04, 30.66], [-89.0, 30.42]],
+    "new-orleans>fort-worth": [[-91.15, 30.42], [-92.45, 31.3], [-93.75, 32.45], [-95.3, 32.45]],
+    "fort-worth>boulder": [[-98.5, 33.88], [-101.83, 35.2], [-104.44, 36.9], [-104.65, 38.3], [-104.9, 39.5]],
+    "boulder>arizona": [[-106.1, 39.55], [-106.93, 38.54], [-107.88, 37.28], [-109.0, 35.65]],
+    "arizona>home": [[-111.65, 35.2], [-114.05, 35.19], [-115.5, 34.75], [-117.02, 34.88]],
+  },
+};
+
+type Point = [number, number];
+
 export interface Segment {
   /** SVG path from one waypoint to the next */
   d: string;
-  /** Point at t, from 0 to 1 */
-  at: (t: number) => [number, number];
+  /** In units of the drawing */
+  length: number;
+  /** Point after a part of the way, from 0 to 1. The same part always takes the same distance. */
+  at: (t: number) => Point;
+  /** The path as far as there */
+  upTo: (t: number) => string;
 }
 
-/** Soft curves through every waypoint, one per leg (Catmull-Rom as cubic Béziers). */
-export function segmentsOf(points: [number, number][]): Segment[] {
-  const bend = 7;
-  return points.slice(1).map((to, i) => {
-    const from = points[i];
-    const before = points[i - 1] ?? from;
-    const after = points[i + 2] ?? to;
-    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    // A short leg after a long one would loop: keep the handles shorter than the leg
-    const handle = (dx: number, dy: number): [number, number] => {
-      const size = Math.hypot(dx, dy) / bend;
-      const k = size > length * 0.35 ? (length * 0.35) / size : 1;
-      return [(dx / bend) * k, (dy / bend) * k];
-    };
-    const [ax, ay] = handle(to[0] - before[0], to[1] - before[1]);
-    const [bx, by] = handle(after[0] - from[0], after[1] - from[1]);
-    const c1 = [from[0] + ax, from[1] + ay];
-    const c2 = [to[0] - bx, to[1] - by];
-    const f = (n: number) => n.toFixed(1);
-    return {
-      d: `M${f(from[0])},${f(from[1])}C${f(c1[0])},${f(c1[1])} ${f(c2[0])},${f(c2[1])} ${f(to[0])},${f(to[1])}`,
-      at: (t) => {
-        const u = 1 - t;
-        const mix = (k: 0 | 1) =>
-          u ** 3 * from[k] + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t ** 3 * to[k];
-        return [mix(0), mix(1)];
-      },
-    };
+/** The legs of a journey, one for each pair of waypoints */
+export function legsOf(journey: JourneySlug): Segment[] {
+  const route = ROUTES[journey];
+  return route.slice(1).map((to, i) => {
+    const via = ROADS[journey][`${route[i].id}>${to.id}`] ?? [];
+    return legOf([route[i].coords, ...via, to.coords].map(project));
   });
+}
+
+type Piece = [Point, Point, Point, Point];
+const STEPS = 12;
+
+const mix = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const far = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+
+/** The first part of a Bézier curve, up to u */
+function split([a, b, c, d]: Piece, u: number): Piece {
+  const ab = mix(a, b, u);
+  const bc = mix(b, c, u);
+  const abc = mix(ab, bc, u);
+  return [a, ab, abc, mix(abc, mix(bc, mix(c, d, u), u), u)];
+}
+
+/** One leg: it bends at the towns on the way, and never swings past them */
+function legOf(points: Point[]): Segment {
+  // At each town the road points from the last one to the next one
+  const aim = points.map((p, i): Point => {
+    const a = points[i - 1] ?? p;
+    const b = points[i + 1] ?? p;
+    const size = far(a, b) || 1;
+    return [(b[0] - a[0]) / size, (b[1] - a[1]) / size];
+  });
+  const pieces = points.slice(1).map((to, i): Piece => {
+    const from = points[i];
+    const h = far(from, to) / 3;
+    return [
+      from,
+      [from[0] + aim[i][0] * h, from[1] + aim[i][1] * h],
+      [to[0] - aim[i + 1][0] * h, to[1] - aim[i + 1][1] * h],
+      to,
+    ];
+  });
+
+  // How far along the leg each step is
+  const marks: { piece: number; u: number; length: number }[] = [{ piece: 0, u: 0, length: 0 }];
+  pieces.forEach((piece, i) => {
+    let last = piece[0];
+    for (let step = 1; step <= STEPS; step++) {
+      const point = split(piece, step / STEPS)[3];
+      marks.push({ piece: i, u: step / STEPS, length: marks[marks.length - 1].length + far(last, point) });
+      last = point;
+    }
+  });
+  const length = marks[marks.length - 1].length;
+
+  const find = (t: number) => {
+    const goal = Math.min(Math.max(t, 0), 1) * length;
+    const next = Math.max(1, marks.findIndex((m) => m.length >= goal));
+    const b = marks[next];
+    const before = marks[next - 1];
+    const u = before.piece === b.piece ? before.u : 0;
+    return { piece: b.piece, u: u + (b.u - u) * ((goal - before.length) / (b.length - before.length || 1)) };
+  };
+
+  const f = (p: Point) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  const draw = (list: Piece[]) => `M${f(points[0])}` + list.map((p) => `C${f(p[1])} ${f(p[2])} ${f(p[3])}`).join("");
+
+  return {
+    d: draw(pieces),
+    length,
+    at: (t) => {
+      const { piece, u } = find(t);
+      return split(pieces[piece], u)[3];
+    },
+    upTo: (t) => {
+      const { piece, u } = find(t);
+      return draw([...pieces.slice(0, piece), split(pieces[piece], u)]);
+    },
+  };
 }

@@ -9,14 +9,26 @@ export default function StopCard({ stop, journey, number, total }: {
   number: number;
   total: number;
 }) {
+  const { venue } = stop;
   return (
     <article className="map-card" data-journey={journey}>
       <p className="map-card__when">{stop.date}</p>
       <h2 className="map-card__title">{stop.title}</h2>
       <p className="map-card__where">Stop {number} of {total}</p>
-      {stop.photo && <PhotoPlate photo={stop.photo} />}
+      {(stop.photo ?? venue?.photo) && <PhotoPlate photo={(stop.photo ?? venue?.photo)!} />}
       {stop.text.map((paragraph) => <p key={paragraph} className="map-card__text">{paragraph}</p>)}
       {stop.songs?.map((slug) => <SongTicket key={slug} song={getSongBySlug(slug)!} />)}
+      {venue && (
+        <section className="map-venue">
+          <p className="map-venue__label">The venue</p>
+          <h3>{venue.name}</h3>
+          <p className="map-card__text">{venue.note}</p>
+          <p className="map-venue__source">
+            Source: <a href={venue.source} target="_blank" rel="noreferrer">Wikipedia, on this place</a>
+          </p>
+          {stop.photo && venue.photo && <PhotoPlate photo={venue.photo} />}
+        </section>
+      )}
     </article>
   );
 }

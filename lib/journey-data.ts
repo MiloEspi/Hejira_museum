@@ -33,7 +33,7 @@ export const JOURNEYS: Journey[] = [
     dateRange: "Spring 1976",
     description: [
       "She had been home a few days when two friends asked if she wanted to drive to Maine. She said yes, left them there, and came back alone, the long way: down the coast to Florida, around the Gulf of Mexico, and across the desert.",
-      "She had no driving licence. She drove only by day and stayed behind the trucks, because truckers warn each other about the police. When somebody asked her name, she gave a different one.",
+      "She drove only by day. When somebody asked her name, she gave a different one.",
     ],
   },
 ];

@@ -3,12 +3,16 @@ import type { JourneySlug } from "@/lib/songs-data";
 const INK = "#2b1d10";
 
 /** A tour bus for the two tours, and her white Mercedes for the drive. Both face left. */
-export default function Vehicle({ journey, facing }: { journey: JourneySlug; facing: "left" | "right" }) {
+export default function Vehicle({ journey, facing, width = 72 }: {
+  journey: JourneySlug;
+  facing: "left" | "right";
+  width?: number;
+}) {
   return (
     <svg
       viewBox="0 0 72 36"
-      width="72"
-      height="36"
+      width={width}
+      height={width / 2}
       aria-hidden="true"
       style={{ transform: facing === "right" ? "scaleX(-1)" : undefined }}
     >

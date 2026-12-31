@@ -108,6 +108,11 @@
   align-items: start;
 }
 
+/* The map comes along while you read a long stop */
+@media (min-width: 901px) and (min-height: 640px) {
+  .map-body__map { position: sticky; top: 14px; }
+}
+
 .map-view { position: relative; }
 
 .map-view__frame {
@@ -133,7 +138,8 @@
   transform-origin: 0 0;
   transition: width 0.8s ease, height 0.8s ease, transform 0.8s ease;
 }
-.is-held .map-view__layer { transition: none; }
+.is-held .map-view__layer,
+.map-view__layer.is-following { transition: none; }
 /* Before the script has measured the frame */
 .map-view__layer.is-still {
   min-width: 100%;
@@ -224,7 +230,9 @@
 .map-routes .is-quiet { opacity: 0.26; }
 .map-routes .is-faint { opacity: 0.14; }
 .map-routes .is-chosen path { stroke-width: 2.5; stroke-dasharray: 2 7; opacity: 0.85; }
-.map-routes .is-chosen path.is-done { stroke-width: 4; stroke-dasharray: none; opacity: 1; }
+.map-routes .is-chosen path.is-done { stroke-width: 3; stroke-dasharray: none; opacity: 0.5; }
+/* The road that brought us here, on top of all the others */
+.map-routes .is-chosen path.is-latest { stroke-width: 5.5; opacity: 1; }
 
 .map-pass,
 .map-stop {
@@ -241,6 +249,39 @@
   border: 2px solid var(--j);
   border-radius: 50%;
 }
+.map-pass.is-seen { background: var(--j); }
+
+/* Every dot answers to the pointer, and the small ones have a bigger hand than they look */
+.map-dot { pointer-events: auto; cursor: pointer; }
+.map-pass::before { content: ""; position: absolute; inset: -11px; border-radius: 50%; }
+.map-pass:is(:hover, .is-open) { scale: 1.5; }
+.map-pass:is(:hover, .is-open) .map-tip { scale: 0.6667; transform-origin: top center; }
+.map-pass:is(:hover, .is-open) .map-tip[data-above] { bottom: calc(100% + 3px); transform-origin: bottom center; }
+.map-dot:is(:hover, .is-open) { z-index: 5; }
+
+/* While it goes through a town */
+.map-passing {
+  position: absolute;
+  z-index: 4;
+  translate: -50% 12px;
+  padding: 4px 9px 5px;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: 18px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  color: #22160a;
+  background: #fbf4e2;
+  border: 1.5px solid var(--j);
+  border-radius: 3px;
+  pointer-events: none;
+}
+.map-passing small {
+  display: block;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 14px;
+  color: var(--j);
+}
 
 .map-stop i {
   display: grid;
@@ -253,8 +294,18 @@
   border-radius: 50%;
 }
 .map-stop.is-seen i { color: #fbf4e2; background: var(--j); }
-.map-stop.is-here i { box-shadow: 0 0 0 4px rgba(251, 244, 226, 0.95), 0 0 0 6.5px var(--j); }
+/* Where you are: a big dot with the number of the stop, the same as on the slider */
 .map-stop.is-here { z-index: 2; }
+.map-stop.is-here i {
+  width: 32px;
+  height: 32px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 4px #fbf4e2, 0 0 0 7px var(--j), 0 3px 12px 7px rgba(43, 29, 16, 0.35);
+}
 
 .map-stop b,
 .map-marker b {
@@ -278,16 +329,41 @@
 .map-stop[data-side="w"] b { left: auto; right: calc(100% + 7px); }
 .map-stop[data-side="n"] b { top: auto; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; }
 .map-stop[data-side="s"] b { top: calc(100% + 6px); left: 50%; translate: -50% 0; }
-.map-stop.is-here b { font-size: 21px; }
+/* Its name is on a label, so that nothing else can run through it */
+.map-stop.is-here b {
+  left: calc(100% + 13px);
+  padding: 6px 10px 7px;
+  font-size: 21px;
+  color: #fbf4e2;
+  text-shadow: none;
+  background: var(--j);
+  border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(43, 29, 16, 0.4);
+}
+.map-stop.is-here b small {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 17px;
+  line-height: 1;
+}
+.map-stop.is-here[data-side="w"] b { left: auto; right: calc(100% + 13px); }
 /* The vehicle stands on top, so the name goes below */
-.map-stop.is-here[data-side="n"] b { top: calc(100% + 8px); bottom: auto; }
+.map-stop.is-here:is([data-side="n"], [data-side="s"]) b { top: calc(100% + 13px); bottom: auto; left: 50%; }
 
 .map-vehicle {
   position: absolute;
   z-index: 3;
-  translate: -50% calc(-100% - 9px);
+  translate: -50% -100%;
   pointer-events: none;
 }
+
+/* These move with every frame. A transition, even a very short one, leaves them one frame behind. */
+.map-routes path,
+.map-vehicle,
+.map-passing,
+.map-travel__gone,
+.map-travel__vehicle { transition: none; }
 
 /* ───────── Song markers ───────── */
 
@@ -397,10 +473,17 @@
   color: var(--ink-soft);
 }
 
-.map-marker[aria-expanded="false"]:focus-visible .map-tip { opacity: 1; visibility: visible; }
+.map-tip .map-tip__date { font-size: 16px; color: var(--j); }
+
+.map-marker[aria-expanded="false"]:focus-visible .map-tip,
+.map-dot.is-open .map-tip { opacity: 1; visibility: visible; }
 @media (hover: hover) {
-  .map-marker:hover .map-tip { opacity: 1; visibility: visible; }
+  .map-marker:hover .map-tip,
+  .map-dot:hover .map-tip { opacity: 1; visibility: visible; }
 }
+.map-dot .map-tip { --off: 10px; }
+.map-stop[data-side="s"] .map-tip { --off: 30px; }
+.map-stop[data-side="n"] .map-tip[data-above] { bottom: calc(100% + 30px); }
 .map-view__frame.is-held .map-tip { display: none; }
 
 .map-hint {
@@ -467,6 +550,9 @@
   font-weight: 400;
   line-height: 1.12;
 }
+
+/* The longest one is "Cross-country solo" */
+.map-button--next .map-way strong { font-size: 21px; }
 
 .map-arrow {
   flex: none;
@@ -540,9 +626,31 @@
 
 .map-travel {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
+  gap: 2px 18px;
   margin-top: 10px;
+}
+
+.map-travel__here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 14px;
+  width: 100%;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: 19px;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.map-travel__here strong { font-weight: 400; color: var(--j); }
+.map-travel__here time {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--j);
 }
 
 .map-travel__slider { position: relative; flex: 1; min-width: 0; }
@@ -558,48 +666,54 @@
   appearance: none;
   -webkit-appearance: none;
 }
-.map-travel input::-webkit-slider-runnable-track { height: 30px; background: none; }
+/* The handle is there for the finger. What you see is the road under it. */
+.map-travel input::-webkit-slider-runnable-track { height: 46px; background: none; }
 .map-travel input::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 30px;
-  height: 30px;
-  background: #fbf4e2;
-  border: 5px solid var(--j);
-  border-radius: 50%;
+  width: 56px;
+  height: 46px;
+  background: none;
+  border: 0;
 }
-.map-travel input::-moz-range-track { height: 2px; background: none; }
-.map-travel input::-moz-range-thumb {
-  box-sizing: border-box;
-  width: 30px;
-  height: 30px;
-  background: #fbf4e2;
-  border: 5px solid var(--j);
-  border-radius: 50%;
-}
+.map-travel input::-moz-range-track { height: 46px; background: none; }
+.map-travel input::-moz-range-thumb { width: 56px; height: 46px; background: none; border: 0; }
 
-.map-travel__ticks {
+.map-travel__road {
   position: absolute;
-  inset: 0 9px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  inset: auto 28px 9px;
+  height: 8px;
+  background: color-mix(in srgb, var(--j) 22%, transparent);
+  border-radius: 4px;
+  pointer-events: none;
 }
-.map-travel__ticks::before {
-  content: "";
+.map-travel__gone {
   position: absolute;
-  inset: calc(50% - 1px) 6px auto;
-  height: 2px;
-  background: color-mix(in srgb, var(--j) 45%, transparent);
+  inset: 0 auto 0 0;
+  width: calc(var(--gone) * 100%);
+  background: var(--j);
+  border-radius: 4px;
 }
-.map-travel__ticks i {
-  position: relative;
-  width: 12px;
-  height: 12px;
+.map-travel__road i {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  translate: -50% -50%;
   background: var(--paper);
   border: 2px solid var(--j);
   border-radius: 50%;
 }
-.map-travel__ticks i[data-on] { background: var(--j); }
+.map-travel__road i[data-on] { background: var(--j); }
+.map-travel__road i[data-here] { width: 20px; height: 20px; border-width: 4px; background: #fbf4e2; }
+.map-travel__vehicle {
+  position: absolute;
+  bottom: 9px;
+  left: calc(var(--gone) * 100%);
+  /* At the end of the road there is no room left, and it would shrink to nothing */
+  width: max-content;
+  translate: -50% 0;
+}
+.map-travel__vehicle svg { display: block; }
 
 /* ───────── The page beside the map ───────── */
 
@@ -609,8 +723,9 @@
 
 .map-card__when {
   font-family: var(--font-courier-prime), monospace;
-  font-size: 16px;
-  line-height: 1.3;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.25;
   color: var(--j, var(--ink-soft));
 }
 
@@ -675,9 +790,99 @@
 .map-photo a,
 .map-sources a { text-decoration: underline; text-underline-offset: 2px; }
 
+/* The hall, under the story of the stop */
+.map-venue,
+.map-born {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(61, 40, 24, 0.35);
+}
+.map-venue__label {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--j);
+}
+.map-venue h3,
+.map-born h3 {
+  font-family: var(--font-italiana), serif;
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.map-venue .map-card__text { margin-top: 5px; }
+.map-venue__source {
+  margin-top: 6px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.map-venue__source a { text-decoration: underline; text-underline-offset: 2px; }
+
+/* The songs that came out of a journey */
+.map-born ul { display: grid; gap: 8px; margin-top: 10px; list-style: none; }
+.map-born button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 9px 13px 10px;
+  text-align: left;
+  color: var(--ink);
+  background: rgba(255, 250, 236, 0.6);
+  border: 1px solid color-mix(in srgb, var(--j) 45%, transparent);
+  border-left: 5px solid var(--j);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.map-born button:hover { background: #fffaec; }
+.map-born strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.map-born strong svg { flex: none; color: var(--j); }
+.map-born button > span {
+  font-family: var(--font-im-fell-english), serif;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.map-born small {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--j);
+}
+
 @media (min-width: 901px) {
   .map-card--intro.is-behind { display: none; }
 }
+
+/* The concerts between the stops */
+.map-nights { margin-top: 30px; padding-top: 18px; border-top: 1px solid rgba(61, 40, 24, 0.35); }
+.map-nights h2 {
+  font-family: var(--font-italiana), serif;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.map-nights .map-card__text { max-width: 760px; margin-top: 4px; }
+.map-nights ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
+  gap: 14px 22px;
+  margin-top: 16px;
+  list-style: none;
+}
+.map-nights li { padding-left: 12px; border-left: 3px solid var(--j); }
+.map-nights :is(time, strong, span) { display: block; line-height: 1.25; }
+.map-nights time { font-family: var(--font-courier-prime), monospace; font-size: 16px; color: var(--j); }
+.map-nights strong { font-family: var(--font-im-fell-english), serif; font-size: 21px; font-weight: 400; }
+.map-nights span { font-family: var(--font-im-fell-english), serif; font-size: 17px; font-style: italic; color: var(--ink-soft); }
 
 .map-sources {
   max-width: 1000px;
@@ -829,6 +1034,22 @@
   .map-tabs button { padding: 6px 10px 7px; }
   .map-tabs strong { font-size: 17px; }
 
+  /* Under the dot there is always room */
+  .map-stop.is-here[data-side] b {
+    top: calc(100% + 13px);
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    translate: -50% 0;
+    font-size: 18px;
+    text-align: center;
+  }
+  .map-travel__here { gap: 0 10px; font-size: 17px; line-height: 1.2; }
+  .map-travel__here time { font-size: 19px; }
+  .map-stop.is-in-the-way b { display: none; }
+  .map-stop.is-here b small { font-size: 15px; }
+  .map-travel__road i { width: 9px; height: 9px; }
+
   .map-region { font-size: 20px; }
   .map-marker { --cut: 0.66px; }
   .map-marker b::after { width: 22px; }
@@ -837,6 +1058,7 @@
   /* The slider on top, and the whole width for the thumb */
   .map-travel { flex-wrap: wrap; gap: 4px 10px; }
   .map-travel__slider { order: -1; flex: 1 0 100%; }
+  .map-travel__here { order: -2; }
   .map-travel input { height: 40px; }
   .map-button--back { min-height: 62px; }
   .map-button--next { flex: 1; width: auto; min-height: 62px; }
