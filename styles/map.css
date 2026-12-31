@@ -509,6 +509,9 @@
   line-height: 1.12;
 }
 
+/* The longest one is "Cross-country solo" */
+.map-button--next .map-way strong { font-size: 21px; }
+
 .map-arrow {
   flex: none;
   display: grid;

@@ -67,6 +67,12 @@ const REGIONS: { text: string; coords: [number, number]; turn?: number }[] = [
   { text: "the South", coords: [-86.4, 31.9], turn: -3 },
 ];
 
+/** Where the names of the stops need the paper for themselves */
+const QUIET_LAND: Partial<Record<JourneySlug, string[]>> = {
+  guerin: ["Texas"],
+  solo: ["Texas", "the South", "the desert"],
+};
+
 /** The nine songs, with room for their names */
 const ALL: [number, number, number, number] = [240, 80, 1210, 770];
 
@@ -122,6 +128,17 @@ function goTo(journey: JourneySlug | null, stop = 0) {
   const hash = journey ? `#${journey}${stop ? `/${stop}` : ""}` : "";
   window.history.replaceState(window.history.state, "", `${window.location.pathname}${hash}`);
   window.dispatchEvent(new Event(CHANGE));
+  // After the new card is there: its height moves the page
+  if (stop) requestAnimationFrame(showMap);
+}
+
+/** On a phone the map may be out of sight, above the text. The trip is worth seeing. */
+function showMap() {
+  const frame = document.querySelector(".map-view__frame")?.getBoundingClientRect();
+  const bar = document.querySelector(".map-travel")?.getBoundingClientRect();
+  if (!frame || !bar || (frame.top >= 0 && frame.bottom <= bar.top + 1)) return;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollBy({ top: frame.top - 12, behavior: still ? "auto" : "smooth" });
 }
 
 /* ───────── The vehicle ───────── */
@@ -395,7 +412,7 @@ export default function JourneyMap() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="map-paint" src="/maps/journey-relief.webp" alt="" draggable={false} />
 
-            {REGIONS.map((region) => (
+            {REGIONS.filter((region) => !journey || !QUIET_LAND[journey]?.includes(region.text)).map((region) => (
               <span key={region.text} className="map-region" aria-hidden="true" style={{ ...placed(project(region.coords)), rotate: `${region.turn ?? 0}deg` }}>
                 {region.text}
               </span>
