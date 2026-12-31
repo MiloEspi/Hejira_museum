@@ -8,7 +8,7 @@ The coasts are those of public/maps. What is smaller than them (the beach, the t
 import json, math, os, random, sys, time
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 DRAFT = '--draft' in sys.argv
@@ -119,6 +119,14 @@ def near_line(S, P, reach):
         if i1 <= i0 or j1 <= j0: continue
         X, Y = S.X[j0:j1, i0:i1], S.Y[j0:j1, i0:i1]; dx, dy = x1 - x0, y1 - y0; t = np.clip(((X - x0) * dx + (Y - y0) * dy) / (dx * dx + dy * dy), 0, 1); out[j0:j1, i0:i1] = np.minimum(out[j0:j1, i0:i1], np.hypot(X - x0 - t * dx, Y - y0 - t * dy))
     return out
+def bend(P, step=9):
+    """The same points, with the corners rounded"""
+    out = []; Q = [P[0]] + list(P) + [P[-1]]
+    for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]):
+        n = max(1, int(math.dist(b, c) / step))
+        for i in range(n): t = i / n; out.append(tuple(.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3) for k in (0, 1)))
+    return out + [tuple(P[-1])]
+
 def crooked(P, seed, by, step):
     """A line traced by hand, with the bends that the hand left out"""
     out = []; r = random.Random(seed); ph = [r.uniform(0, 6.3) for _ in range(8)]; L = 0
@@ -127,6 +135,12 @@ def crooked(P, seed, by, step):
         for i in range(n):
             q = (L + d * i / n) / step; b = by * (math.sin(q * .9 + ph[0]) + .7 * math.sin(q * .43 + ph[1]) + .5 * math.sin(q * 1.9 + ph[2]) + 1.2 * math.sin(q * .17 + ph[3])); out.append((x0 + (x1 - x0) * i / n - (y1 - y0) / d * b, y0 + (y1 - y0) * i / n + (x1 - x0) / d * b))
         L += d
+    return out + [P[-1]]
+def winding(P, seed, by, wave):
+    """A river: the points of the hand, rounded, and the bends that no hand would draw"""
+    out = []; r = random.Random(seed); ph = [r.uniform(0, 6.3) for _ in range(6)]; L = 0; P = bend(P, wave / 6)
+    for (x0, y0), (x1, y1) in zip(P, P[1:]):
+        d = math.dist((x0, y0), (x1, y1)) or 1; q = L / wave * 6.283; k = .55 + .45 * math.sin(q * .13 + ph[4]); b = by * k * (math.sin(q + 1.6 * math.sin(q * .31 + ph[0]) + ph[1]) + .5 * math.sin(q * 1.7 + ph[2]) + .8 * math.sin(q * .37 + ph[3])); out.append((x0 - (y1 - y0) / d * b, y0 + (x1 - x0) / d * b)); L += d
     return out + [P[-1]]
 def grow(a, n): return np.asarray(Image.fromarray(a.astype(np.float32)).resize((n, n), Image.BICUBIC))
 def blur(a, r):
@@ -205,7 +219,7 @@ def earth():
     col = tones(col, H, 1, col * rgb('#6d5f72') * 1.05, col * .5 + rgb('#f5dcae') * .5, 1.15 * EW / 4096, .16); snow = smooth(.95, 1.2, high * ridge + (np.abs(lat) / 90) ** 2 * .7 - .12); col = mix(col, rgb('#eceae2'), snow * .85)
     near = blur(land, 5 * EW / 4096) * .55 + blur(land, 15 * EW / 4096) * .45; far = blur(land, 48 * EW / 4096)
     sea = mix(SEA[0], SEA[1], smooth(-.35, .4, n1 + 1.6 * far - .1)); sea = mix(sea, SEA[2], smooth(.12, .3, near + .08 * n2)); sea = mix(sea, SEA[3], smooth(.42, .56, near + .1 * fine) * .8)
-    sea = mix(sea, sea * .86, smooth(.4, .55, lonlat_noise(14, 21, 5, .55))); ice = smooth(72, 77, lat + 3 * n2) + smooth(63, 67, -lat + 3 * n2); sea = mix(sea, rgb('#e4e9e8'), np.clip(ice, 0, 1))
+    sea = mix(sea, sea * .86, smooth(.4, .55, lonlat_noise(14, 21, 7, .72))); ice = smooth(72, 77, lat + 3 * n2) + smooth(63, 67, -lat + 3 * n2); sea = mix(sea, rgb('#e4e9e8'), np.clip(ice, 0, 1))
     return np.clip(mix(sea, col, smooth(.4, .6, land)), 0, 1), high
 
 def clouds():
@@ -232,38 +246,119 @@ PINE, PINE_D, PINE_L = rgb('#677b50'), rgb('#41574a'), rgb('#94995d'); GRASS = r
 WATER = [rgb(c) for c in ('#a3c0a6', '#74a9a0', '#4a8c97', '#34748c', '#295f7c')]
 FIELDS = [rgb(c) for c in ('#c9b070', '#b39c5c', '#9aa062', '#cda66e', '#d8c38c', '#8a955a')]
 ROOFS = ['#b8583f', '#8f8a8a', '#ddd2bd', '#80594b', '#a3aaa8', '#eae1ce', '#a86a50', '#6f7580']
-ROAD_Y, STREET, BLOCK = SHORE - 24, 132., 150.   # the coast road and the streets, measured from the water
-
-STATION = [(-5, 0, 5, 6, 5.4), (-4.6, -7.2, -4, -6.6, 2.6), (-2.8, -7.2, -2.2, -6.6, 2.6), (1.7, -10.2, 6.3, -8.4, 2.1), (-13.1, -11.1, -12.9, -10.9, 11)]  # what stands there: west, south, east, north, and how long its shadow is
+ROAD_Y = SHORE - 24                           # the coast road, measured from the water
+SLOPE = .0378                                 # the coast goes up a little towards the east
+CARS = ['#c9b99a', '#7f3f3a', '#4f6f86', '#e6dfcf', '#8b7a4e', '#56685a', '#b8863e', '#a9b3b6']; SHADES = ['#c2553f', '#e6c069', '#f3ead6', '#4f7f8a', '#d98a5a', '#8aa58a']
+STATION = [(-5, 0, 5, 6, 5.4), (.3, -8.85, .8, -8.55, 2.5), (-4.6, -7.2, -4, -6.6, 2.6), (-2.8, -7.2, -2.2, -6.6, 2.6), (1.7, -10.2, 6.3, -8.4, 2.1), (-13.1, -11.1, -12.9, -10.9, 11)]  # what stands there: west, south, east, north, and how long its shadow is
 def town_of(x, s): return smooth(1.25, .8, np.hypot(x / 1500, (s - 420) / 620))   # 1 in the town
+
+# ───────── The town, laid out by hand: x to the east and y to the north of the door of the station ─────────
+
+inland = lambda x, y: y + SHORE - SLOPE * x                      # metres from the water
+# The creek that comes down to the harbour: how wide, and where
+CREEK = [(40, [(252,-150),(246,-95),(244,-50),(258,-5),(292,40)]), (62, [(270,14),(290,38),(296,62)]), (24, [(292,40),(312,88),(300,130),(262,172),(262,232),(322,288),(410,326)]), (15, [(410,326),(468,410),(456,520),(530,640),(690,750),(760,900),(720,1100),(820,1400)])]
+RAIL = [(-2700,560),(-1500,520),(-900,478),(-400,446),(-100,430),(200,452),(480,470),(900,520),(1600,560),(2700,660)]
+# c: the paved streets of the middle. r: streets of houses, of crushed shell. d: tracks.
+MAIN = [(-62,-26),(-65,30),(-72,78),(-86,150),(-96,202),(-112,262),(-118,330),(-116,430),(-98,520),(-90,640),(-60,800),(-120,1000),(-80,1300),(0,1600)]
+STREETS = [
+ ('c', 9, MAIN[:7]), ('r', 7, MAIN[6:]), ('c', 7.5, [(-86,150),(-24,152)]), ('c', 7.5, [(-24,152),(-27,206)]), ('c', 7.5, [(-96,202),(-27,206)]),
+ ('r', 7, [(-420,68),(-330,56),(-230,62),(-150,73),(-72,78),(-8,80),(48,74),(130,58),(206,46)]),
+ ('r', 6.5, [(48,-22),(50,30),(48,74),(30,118),(12,158),(4,215),(26,290),(74,350),(128,400),(200,430),(262,560),(330,700),(300,900),(420,1100)]),
+ ('r', 6.5, [(-430,232),(-380,190),(-270,168),(-160,150),(-86,150)]), ('r', 6.5, [(-24,152),(12,158),(110,152),(190,138),(236,146)]),
+ ('r', 6.5, [(-430,232),(-300,240),(-180,216),(-96,202)]), ('r', 6.5, [(-118,330),(-30,304),(26,290),(110,268),(180,232),(228,236)]),
+ ('r', 7, [(-230,62),(-248,118),(-270,168),(-300,240),(-306,330),(-345,442),(-420,560),(-560,700),(-700,820),(-900,900),(-1300,950)]),
+ ('r', 6, [(-420,-38),(-424,68),(-430,232),(-470,330),(-530,450)]), ('r', 6, [(-150,-29),(-150,73),(-160,150),(-180,216),(-192,300),(-198,400)]), ('r', 6, [(-306,330),(-192,300),(-118,330)]),
+ ('r', 6, [(-470,330),(-306,330)]), ('r', 6, [(130,-18),(130,58),(110,152),(110,268),(122,340),(128,400)]),
+ ('r', 6.5, [(385,-8),(376,58),(392,138),(400,225),(372,268)]), ('r', 6, [(520,-3),(532,110),(562,220),(640,330),(660,480)]), ('r', 6, [(346,104),(440,94),(532,110),(660,132),(820,110)]), ('r', 6, [(400,225),(480,214),(562,220),(700,262),(840,250)]), ('r', 6, [(660,3),(660,132),(700,262)]), ('r', 6, [(820,8),(820,110),(840,250),(800,380)]),
+ ('r', 6, [(-600,-46),(-590,80),(-560,190),(-430,232)]), ('r', 6, [(-424,68),(-590,80),(-760,60)]), ('r', 6, [(-760,-52),(-760,60),(-700,200),(-560,190)]),
+ ('d', 5, [(-90,640),(80,662),(262,560)]), ('d', 5, [(-420,560),(-250,600),(-98,520)]), ('d', 4.5, [(190,-14),(196,20),(206,46)]) ]
+_r = random.Random(31)
+for _side in (-1, 1):   # further along the coast, short streets that go in and get lost among the trees
+    _x = 930
+    while _x < 2500:
+        _l = _r.uniform(150, 560); _b = _r.uniform(-60, 60); _y = lambda t, x=_side * _x: ROAD_Y - SHORE + SLOPE * x + t; STREETS.append(('r' if _r.random() < .7 else 'd', 5.5, [(_side * _x, _y(0)), (_side * _x + _b * .3, _y(_l * .5)), (_side * _x + _b, _y(_l))]))
+        if _r.random() < .55: STREETS.append(('d', 5, [(_side * _x + _b * .3, _y(_l * .5)), (_side * _x + _b * .3 + _r.uniform(70, 150), _y(_l * .5 + _r.uniform(-30, 30)))]))
+        _x += _r.uniform(110, 260)
+STREETS = [(k, w, bend(P)) for k, w, P in STREETS]; CREEK = [(w, bend(P)) for w, P in CREEK]; RAIL = bend(RAIL, 30)
+GREEN = [(-80,155),(-29,157),(-32,201),(-89,197)]   # the square
+
+COTTAGE, SHOTGUN, ELL, GALLERY, TALL, SHOP, SHED, MOTEL, CHURCH, SCHOOL, TRAILER = range(11)
+LANDMARKS = [ # x, y, width, depth, turn, roof, kind, wall
+ [-60, 229, 11, 24, .03, 7, CHURCH, 5], [68, 206, 40, 15, -.05, 2, SCHOOL, 7], [148, 6, 44, 9, .03, 0, MOTEL, 3], [212, 14, 15, 30, .06, 4, SHED, 6], [226, 62, 26, 12, -.35, 1, SHED, 1], [-62, 418, 26, 8, -.03, 0, SHED, 4], [336, 20, 12, 22, .2, 3, SHED, 0], [-190, -4, 26, 11, .03, 0, SHOP, 4], [-112, -6, 16, 13, .03, 6, GALLERY, 5]]
+TOWER = (-214, 372)      # of the water
+LIGHT = (212, -43)       # a small lighthouse at the mouth of the creek
+
+def away_from(P, x, y):
+    """Metres from some places to a line"""
+    A = np.array(P, float); d = np.diff(A, axis=0); x, y = np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(y, float)); t = np.clip(((x[:, None] - A[:-1, 0]) * d[:, 0] + (y[:, None] - A[:-1, 1]) * d[:, 1]) / np.maximum(1e-9, (d ** 2).sum(1)), 0, 1)
+    return np.hypot(x[:, None] - A[:-1, 0] - t * d[:, 0], y[:, None] - A[:-1, 1] - t * d[:, 1]).min(1)
+def free(x, y):
+    """Metres to the nearest street, creek or railway"""
+    return np.minimum.reduce([away_from(P, x, y) - w / 2 for _, w, P in STREETS] + [away_from(P, x, y) - w / 2 - 3 for w, P in CREEK] + [away_from(RAIL, x, y) - 5])
 
 def things():
     """Where every house, tree and boat stands. The same list paints the ground and builds the models."""
-    rng = random.Random(76); houses, trees, boats = [], [], []
-    for i in range(-11, 12):
-        for j in range(0, 8):
+    rng = random.Random(76); houses = [list(h) for h in LANDMARKS]; trees, boats, cars, people = [], [], [], []
+    def corners(x, y, w, d, a, more=0): c, s = math.cos(a), math.sin(a); w, d = w / 2 + more, d / 2 + more; return [(x + u * c - v * s, y + u * s + v * c) for u, v in ((-w, -d), (0, -d), (w, -d), (w, 0), (w, d), (0, d), (-w, d), (-w, 0))]
+    def fits(x, y, w, d, a, gap):
+        for h in houses:
+            if math.hypot(x - h[0], y - h[1]) > (w + d + h[2] + h[3]) / 2 + 6: continue
+            for A, B in (((x, y, w, d, a), h), (h, (x, y, w, d, a))):
+                c, s = math.cos(-B[4]), math.sin(-B[4])
+                for u, v in corners(*A[:5]) + [(A[0], A[1])]:
+                    p, q = (u - B[0]) * c - (v - B[1]) * s, (u - B[0]) * s + (v - B[1]) * c
+                    if abs(p) < B[2] / 2 + gap and abs(q) < B[3] / 2 + gap: return False
+        C = np.array(corners(x, y, w, d, a)); 
+        if free(C[:, 0], C[:, 1]).min() < 1.6 or min(inland(*c) for c in C) < ROAD_Y + 9: return False
+        return not any((abs(u) < 19 and v < 27) or polydist(np.array([u]), np.array([v]), GREEN)[0] > -5 or math.dist((u, v), TOWER) < 14 for u, v in C)
+    def build(P, kind, first, last):
+        L = 0; at = {-1: first, 1: first}
+        for (x0, y0), (x1, y1) in zip(P, P[1:]):
+            l = math.dist((x0, y0), (x1, y1)); ux, uy = (x1 - x0) / l, (y1 - y0) / l
             for side in (-1, 1):
-                for lot in range(4):
-                    x = i * STREET + side * (19 + rng.uniform(-3, 4)); s = ROAD_Y + 28 + j * BLOCK + lot * 32 + rng.uniform(-5, 5); y = s - SHORE
-                    if rng.random() > .8 * float(town_of(np.float64(x), np.float64(s))) + .06 or (abs(x) < 34 and y < 62): continue
-                    houses.append([round(x, 1), round(y, 1), round(rng.uniform(8, 12), 1), round(rng.uniform(9, 16), 1), round(rng.uniform(-.05, .05), 2), rng.randrange(len(ROOFS))])
-    for i in range(-14, 15):   # what looks at the sea: motels, a bait shop, a restaurant
-        x = i * 58 + rng.uniform(-9, 9)
-        if abs(x) < 48 or abs((x + STREET / 2) % STREET - STREET / 2) < 14: continue
-        houses.append([round(x, 1), round(rng.uniform(6, 12), 1), round(rng.uniform(16, 30), 1), round(rng.uniform(9, 13), 1), 0, rng.randrange(len(ROOFS))])
-    def hit(x, y, r): return any(abs(x - h[0]) < h[2] / 2 + r and abs(y - h[1]) < h[3] / 2 + r for h in houses)
-    def hides(x, y, r): return any(abs(x - h[0]) < h[2] / 2 + r * .6 and -15 < y - h[1] + h[3] / 2 < 4 for h in houses)   # in front of a house, as the camera sees it
-    tries = 0
-    while tries < 52000:
-        tries += 1; x, y = rng.uniform(-2100, 2100), rng.uniform(-14, 1500); r = rng.choice((2.4, 3, 3.6, 4.4, 5.4)); st = abs((x + STREET / 2) % STREET - STREET / 2)
-        if st < 6 + r or (abs(x) < 24 + r and y < 22) or (abs(x) < 9 and y < 60) or hit(x, y, r * .7) or (y < 1 and rng.random() < .75): continue
-        if y > 0 and abs((y + SHORE - ROAD_Y) % BLOCK) < 5 + r and town_of(np.float64(x), np.float64(y + SHORE)) > .4: continue
-        if hides(x, y, r): continue
-        q = math.hypot(x / 1500, (y + SHORE - 420) / 700) + .16 * math.sin(x / 170) + .12 * math.sin(y / 120 + x / 310)
-        if rng.random() > 1.25 - q: continue
+                while at[side] < L + l:
+                    x, y = x0 + ux * (at[side] - L), y0 + uy * (at[side] - L); near = float(town_of(np.float64(x), np.float64(inland(x, y))))
+                    if kind == 'c': w, d, k = rng.uniform(8, 13), rng.uniform(14, 20), SHOP; back = 9 + d / 2; gap = .15; step = w + .5
+                    else:
+                        k = rng.choices((COTTAGE, SHOTGUN, ELL, GALLERY, TALL, TRAILER), (34, 20, 17, 12, 9, 8 if near < .8 else 1))[0]; w, d = {COTTAGE: (rng.uniform(10, 14), rng.uniform(8, 10)), SHOTGUN: (rng.uniform(5, 6.4), rng.uniform(13, 17)), ELL: (rng.uniform(12, 15), rng.uniform(11, 13)), GALLERY: (rng.uniform(13, 17), rng.uniform(12, 14)), TALL: (rng.uniform(9, 11), rng.uniform(10, 12)), TRAILER: (rng.uniform(13, 16), 3.6)}[k]
+                        back = 6 + d / 2 + rng.uniform(1, 9); gap = 2.6; step = w + rng.uniform(5, 15)
+                    if kind == 'c' or rng.random() < .10 + .86 * near:
+                        hx, hy = x - uy * side * back, y + ux * side * back; turn = math.atan2(uy, ux) + (0 if side > 0 else math.pi) + (0 if kind == 'c' else rng.gauss(0, .045)); turn = math.atan2(math.sin(turn), math.cos(turn))
+                        if fits(hx, hy, w, d, turn, gap): houses.append([round(hx, 1), round(hy, 1), round(w, 1), round(d, 1), round(turn, 3), rng.randrange(8), k, rng.randrange(8)])
+                        elif kind == 'c': step = 3
+                    at[side] += step if kind == 'c' or True else 0
+            L += l
+    for k, w, P in STREETS:
+        if k == 'c': build(P, 'c', 32 if P[0][1] < 0 else 4, 0)
+    for k, w, P in STREETS:
+        if k != 'c': build(P, k, 10, 0)
+    # What looks at the sea, along the coast road
+    build([(x, ROAD_Y - SHORE + SLOPE * x) for x in range(-1900, 1901, 20)], 'r', 0, 0)
+    H = np.array([h[:5] for h in houses], float)
+    def inside(x, y, more, front=0):
+        c, s = np.cos(-H[:, 4]), np.sin(-H[:, 4]); p, q = (x - H[:, 0]) * c - (y - H[:, 1]) * s, (x - H[:, 0]) * s + (y - H[:, 1]) * c
+        return bool((((np.abs(p) < H[:, 2] / 2 + more) & (np.abs(q) < H[:, 3] / 2 + more)) | ((np.abs(x - H[:, 0]) < H[:, 2] / 2 + more * .7) & (y < H[:, 1]) & (y > H[:, 1] - H[:, 3] / 2 - front))).any())
+    # Cars at the door, and people
+    for x, y, w, d, a, c, k, _ in houses:
+        if rng.random() > (.75 if k == SHOP else .34): continue
+        c, s = math.cos(a), math.sin(a); u, v = (rng.uniform(-w / 3, w / 3), -d / 2 - 5.2) if k == SHOP else (w / 2 + 2.2, rng.uniform(-d / 2, 0)); cx, cy = x + u * c - v * s, y + u * s + v * c
+        if not inside(cx, cy, 1) and free(cx, cy)[0] > (-3.4 if k == SHOP else .5) and (abs(cx) > 24 or cy > 14): cars.append([round(cx, 1), round(cy, 1), round(a + (0 if k == SHOP else math.pi / 2) + rng.gauss(0, .06), 2), rng.randrange(8)])
+    cars += [[126 + i * 5.1, -1.5 + i * .2, 1.57, i * 3 % 8] for i in range(8) if i not in (2, 5)]
+    for x0, y0, dx, dy, n in ((-62, -120, 1.2, 60, 11), (-63, -196, 17, 1.2, 9), (-58, 176, 20, 18, 13), (-78, 110, 9, 34, 12), (-40, -47, 90, 8, 16), (120, -47, 70, 8, 11), (226, 30, 7, 26, 9), (-57, 212, 8, 3, 6), (72, 188, 22, 5, 14), (-180, -14, 14, 3, 5)):
+        for _ in range(n): x, y = x0 + rng.uniform(-dx, dx), y0 + rng.uniform(-dy, dy) + (SLOPE * x0 if y0 < 0 else 0); people.append([round(x, 1), round(y, 1), rng.randrange(8)]) if not inside(x, y, .4) else None
+    shade = [[round(x, 1), round(-46 + SLOPE * x + rng.uniform(-6, 6), 1), rng.randrange(6)] for x in [rng.uniform(-150, 205) for _ in range(26)] if not -74 < x < -50]
+    # Trees: the old oaks of the yards and the streets, then the wood
+    N = 90000; X, Y = np.array([rng.uniform(-2100, 2100) for _ in range(N)]), np.array([rng.uniform(-14, 1500) for _ in range(N)]); F = free(X, Y); kept = []
+    for x, y, f in zip(X, Y, F):
+        x, y = float(x), float(y); r = rng.choice((2.4, 3, 3.6, 4.4, 5.4)); s = inland(x, y); near = float(town_of(np.float64(x), np.float64(s)))
+        if f < r * .55 + 1 or s < ROAD_Y + 9 + r or (abs(x) < 26 + r and y < 24) or (abs(x) < 9 and y < 40) or math.dist((x, y), TOWER) < 12 + r: continue
+        q = math.hypot(x / 1500, (s - 420) / 700) + .16 * math.sin(x / 170) + .12 * math.sin(y / 120 + x / 310)
+        if rng.random() > (.30 if near > .9 else .5 if near > .4 else 1.25 - q): continue
+        if inside(x, y, r * .7, 11) or (-24 < x < 26 and y < 38) or polydist(np.array([x]), np.array([y]), GREEN)[0] > -r: continue
         trees.append([round(x, 1), round(y, 1), r, rng.randrange(3)])
-    for x, y, a, k in [(-74,-128,1.62,1),(-52,-150,1.5,1),(-74,-178,1.6,1.15),(-190,-330,.3,1.1),(150,-420,-.2,1.1),(420,-300,.2,1),(-520,-640,.5,1.2),(330,-900,2.9,1.2),(-900,-1100,.1,1.2),(900,-760,.4,1.2),(1500,-1500,-.4,1.3),(-1700,-900,.2,1.3),(100,-1900,.3,1.3)]: boats.append([x, y, a, k])
-    return dict(houses=houses, trees=trees, boats=boats)
+    trees += [[-31, 40, 5.4, 0], [-19, 57, 4.4, 2], [17, 47, 3.6, 0], [-38, 20, 4.4, 1], [31, 55, 5.4, 2], [-44, 58, 3, 1], [-76, 193, 4.4, 2], [-42, 191, 5.4, 0], [18, 29, 5.4, 0], [-27, 30, 4.4, 1], [27, 38, 4.4, 2], [-14, 47, 4.4, 2], [6, 52, 3.6, 0], [-31, 14, 3.6, 2], [-38, 166, 4.4, 0], [-72, 163, 5.4, 2]]
+    for x, y, a, k in [(-74,-128,1.62,1),(-52,-150,1.5,1),(-74,-178,1.6,1.15),(-190,-330,.3,1.1),(150,-420,-.2,1.1),(420,-300,.2,1),(-520,-640,.5,1.2),(330,-900,2.9,1.2),(-900,-1100,.1,1.2),(900,-760,.4,1.2),(1500,-1500,-.4,1.3),(-1700,-900,.2,1.3),(100,-1900,.3,1.3),(262,34,1.05,.9),(274,58,1.2,.85),(312,40,1.9,.9),(250,-34,1.5,.95)]: boats.append([x, y, a, k])
+    return dict(houses=houses, trees=trees, boats=boats, cars=cars, people=people, shade=shade)
 
 def level(n):
     """One painting of the ground, before it receives the smaller one in its middle"""
@@ -299,24 +394,34 @@ def level(n):
     calm = .10 + .9 * smooth(500, 4000, S.r); rough = 0
     for k, lam in enumerate((9000, 4400, 2100, 1000, 480, 230, 110, 52, 25)):
         if lam > px * 2.2: rough = rough + S.noise(lam, 60 + k) * lam * (.10 if lam > 300 else .05)
-    sd = real + rough * calm
-    if bay is not None: sd = np.minimum(sd, -grow(bay, N) + rough * .8 * smooth(900, 2200, S.r))
+    sd = real + rough * calm * (1 + 1.3 * smooth(7000, 22000, S.r))
+    if bay is not None: sd = np.minimum(sd, -grow(bay, N) + (rough * 1.3 + 90 * S.noise(1500, 345) + 60 * S.noise(620, 346)) * smooth(900, 2200, S.r))
     for w, L in RIVERS:
-        if n >= 3: x, y, _ = to_metres(*np.array(L).T); sd = np.minimum(sd, np.maximum(-w, near_line(S, crooked(list(zip(x, y)), w, 1300, 2600), max(3000, 6 * px)) - max(w / 2, px * .6)))
+        if n >= 3: x, y, _ = to_metres(*np.array(L).T); sd = np.minimum(sd, np.maximum(-w, near_line(S, winding(list(zip(x, y)), w, 460 + w * 1.3, 2500 + 6 * w), max(3000, 6 * px)) - max(w / 2, px * .6)))
+    coast = sd; creek = None
+    if n <= 3:  # the creek, and the lines of the streets
+        lines = lambda L, reach: near_line(S, L, reach); creek = np.full_like(sd, -1e3)
+        for w, L in CREEK: creek = np.maximum(creek, max(w / 2, px * .55) - lines(L, 90 + 4 * px) + (1.2 * S.noise(14, 340) if px < 3 else 0))
+        sd = np.minimum(sd, -creek); ways = {k: np.min([lines(L, 60 + 3 * px) - w / 2 for q, w, L in STREETS if q == k], 0) for k in 'crd'}
     land = smooth(-.6 * px, .6 * px, sd)
     lon, lat = to_lonlat(X, Y); E = bilinear(D['earth'], (lon + 180) / 360 * EW - .5, (90 - lat) / 180 * EH - .5)
 
     # ── what grows ──
     patch = S.fbm(5200, 100, 9, .62); clump = S.fbm(900, 120, 8, .6); leaf = S.fbm(34, 140, 5, .6)
-    x_, s_ = X, real; town = town_of(X, sd) if n <= 4 else np.zeros_like(X)
+    town = town_of(X, coast) if n <= 4 else np.zeros_like(X)
     col = np.broadcast_to(GRASS, X.shape + (3,)).copy(); col = mix(col, rgb('#bdb277'), smooth(.1, .3, clump)); col = mix(col, rgb('#929a5c'), smooth(.2, .4, -clump))
     # Fields: crooked cells between the pines
     if 2 <= n <= 5:
-        size = 900 if n < 5 else 3600; wx, wy = X + 160 * S.noise(1300, 150), Y + 160 * S.noise(1500, 151); cx, cy = np.floor(wx / size), np.floor(wy / (size * .7)); fx, fy = wx / size - cx, wy / (size * .7) - cy; h = ((cx * 127.1 + cy * 311.7) * 43758.5453 % 1 + 1) % 1; F = np.stack(FIELDS)[(h * 5.999).astype(int)]; rows = .5 + .5 * np.sin((wx if True else wy) / 26) if px < 8 else .5; F = F * (1 - .1 * (rows if isinstance(rows, float) else rows[..., None]))
-        edge = np.minimum(np.minimum(fx, 1 - fx) * size, np.minimum(fy, 1 - fy) * size * .7); field = smooth(.16, .24, patch + (h - .5) * .5) * smooth(0, 2 * px + 14, edge)
+        size = 640 if n < 4 else 1500 if n == 4 else 5200; wx, wy = X + 200 * S.noise(2600, 150) + .16 * Y, Y + 200 * S.noise(2900, 151) - .1 * X; cx, cy = np.floor(wx / size), np.floor(wy / (size * .7)); half_ = np.floor(((cx * 53.7 + cy * 97.3) * 7919.13) % 1 * 2); fx, fy = wx / size - cx, wy / (size * .7) - cy; fx = np.where(half_ > 0, (fx * 2) % 1, fx)
+        h = ((cx * 127.1 + cy * 311.7 + half_ * np.floor((wx / size - cx) * 2) * 57.3) * 43758.5453 % 1 + 1) % 1; F = np.stack(FIELDS)[(h * 5.999).astype(int)]; rows = .5 + .5 * np.sin(np.where(h > .5, wx, wy) / (15 if n == 2 else 40)) if px < 16 else np.full_like(X, .5); F = F * (1 - .1 * rows[..., None])
+        inx = lambda v: np.clip(((v + S.w / 2) / px).astype(int), 0, N - 1); mid = patch[inx(-((cy + .5) * size * .7 - (wy - Y))), inx((cx + .5) * size - (wx - X))]   # one answer for the whole piece
+        edge = np.minimum(np.minimum(fx, 1 - fx) * size * np.where(half_ > 0, .5, 1), np.minimum(fy, 1 - fy) * size * .7); field = smooth(.10, .16, mid + (h - .5) * .55) * smooth(0, 1.2 * px + 9, edge) * (1 - town)
     else: F, field = col, 0
-    woods = smooth(-.10, .06, .75 * -patch + .45 * clump + .28 + .1 * leaf) * smooth(60, 420, sd - 90) * (1 - town * .82)
+    woods = smooth(-.10, .06, .75 * -patch + .45 * clump + .28 + .1 * leaf) * smooth(60, 420, coast - 90) * (1 - town * .82)
     if n >= 5: woods = woods * .7
+    if n >= 3:
+        lam = 15000 if n < 5 else 52000 if n == 5 else 210000; vein = 1 - np.abs(S.fbm(lam, 370, 9, .56)) * 2.2; bottom = smooth(.66, .86, vein + .10 * clump) * (1 - town) * smooth(0, 900, coast); brook = smooth(.965, .985, vein) * (1 - town) * (n < 6)
+        woods = np.maximum(woods * (1 if n < 5 else .75), bottom * .9); field = field * (1 - bottom) if isinstance(field, np.ndarray) else 0
     H = woods * (6 + 6 * clump + 5 * leaf) if px < 40 else woods * (px * .5) * (1 + 1.0 * clump + .9 * patch)
     pine = tones(np.broadcast_to(PINE, col.shape).copy(), H, px, PINE_D, PINE_L, 1.0 if px < 5 else 1.4)
     field = field * (.5 if n == 5 else 1); col = mix(mix(col, F, field), pine, woods * (1 - .92 * (field if isinstance(field, np.ndarray) else 0)))
@@ -324,6 +429,7 @@ def level(n):
         sh = np.roll(woods, max(1, int(16 / px)), 1) * (1 - woods); col = mix(col, col * rgb('#7d7a88'), smooth(.2, .7, sh) * .7 * (px < 30))
     if n >= 4:  # the big stains of the land, that are still seen from a thousand kilometres
         big = S.fbm(150000, 101, 11, .66); col = mix(col, rgb('#5f7a4e'), smooth(.05, .22, big) * .42); col = mix(col, rgb('#c2b06f'), smooth(.12, .3, -big) * .42)
+    if n >= 3: col = mix(col, rgb('#48634c'), bottom * (.62 if n < 5 else .5)); col = mix(col, WATER[2], brook * (.75 if n < 5 else .5))
     # Marsh, where the rivers get to the sea
     marsh = smooth(.0, .22, S.fbm(16000, 170, 7, .55) + 1.1 * np.exp(-((lon + 89.6) / .55) ** 2 - ((lat - 29.75) / .55) ** 2) + .8 * np.exp(-((lon + 91) / 1.1) ** 2 - ((lat - 29.5) / .3) ** 2) + .5 * np.exp(-((lon + 88.55) / .06) ** 2 - ((lat - 30.42) / .06) ** 2) - .55) * (1 - town)
     col = mix(col, mix(rgb('#a79c5c'), rgb('#7f8a55'), smooth(-.1, .2, clump)), marsh * .9); ponds = marsh * smooth(.24, .34, S.fbm(2600, 180, 7, .6) - .3 * smooth(29.9, 30.5, lat)) if n >= 3 else 0
@@ -332,25 +438,31 @@ def level(n):
     if n >= 3:
         for lo, la, r, k in CITIES: x, y, z = to_metres(lo, la); city = np.maximum(city, k * np.exp(-((X - x) ** 2 + (Y - y) ** 2) / (r * 820) ** 2 / 1.6) * (z > 0))
         city = smooth(.30, .52, city + .13 * S.fbm(5200, 200, 7, .6) + .05 * S.fbm(1000, 210, 5, .6)) * smooth(0, 200, sd)
-        b = 210.; a1, a2 = X + 40 * S.noise(2600, 214), Y + 40 * S.noise(2600, 215); c1, c2 = np.floor(a1 / b), np.floor(a2 / b); hh = ((c1 * 269.5 + c2 * 183.3) * 43758.5453 % 1 + 1) % 1
-        tint = np.stack([rgb(c) for c in ('#d9cdb6', '#c4b7a2', '#b3a08c', '#e4d8c0', '#a9a58a', '#c9ad95', '#8f9a72')])[(hh * 6.999).astype(int)] if px < 90 else np.broadcast_to(rgb('#c6b9a2'), col.shape)
-        if px < 90: st = np.minimum(np.abs(a1 / b - c1 - .5), np.abs(a2 / b - c2 - .5)); tint = mix(tint, rgb('#a3978c'), smooth(.5 - 16 / b - px / b, .5, 1 - st - .5 + 0 * st) * .0 + (np.minimum(np.minimum(a1 / b - c1, 1 - a1 / b + c1), np.minimum(a2 / b - c2, 1 - a2 / b + c2)) * b < max(9, px * .45)) * .7)
+        b = 190.; dk = np.floor((X + 500 * S.noise(2400, 216)) / 2100) * 3.1 + np.floor((Y + 500 * S.noise(2400, 217)) / 1700) * 5.7; tw = np.sin(dk * 12.9) * .45; a1, a2 = X * np.cos(tw) - Y * np.sin(tw), X * np.sin(tw) + Y * np.cos(tw); c1, c2 = np.floor(a1 / b), np.floor(a2 / b); hh = ((c1 * 269.5 + c2 * 183.3) * 43758.5453 % 1 + 1) % 1
+        tint = np.stack([rgb(c) for c in ('#d9cdb6', '#c0b39c', '#aa9a86', '#dccfb4', '#8f9a68', '#c39f86', '#76895a')])[(hh * 6.999).astype(int)] if px < 90 else np.broadcast_to(rgb('#c6b9a2'), col.shape)
+        if px < 90: st = np.minimum(np.abs(a1 / b - c1 - .5), np.abs(a2 / b - c2 - .5)); tint = mix(tint, rgb('#a3978c'), (np.minimum(np.minimum(a1 / b - c1, 1 - a1 / b + c1), np.minimum(a2 / b - c2, 1 - a2 / b + c2)) * b < max(8, px * .45)) * .45); tint = mix(tint, rgb('#7f9160'), smooth(.16, .3, S.fbm(900, 218, 6, .6)) * .75)
         col = mix(col, tint, city * .9)
     # The town of the drawing, seen from too high for its houses
-    if n in (3, 4): col = mix(col, mix(rgb('#bdb18e'), rgb('#8d9163'), smooth(-.2, .3, clump)), town * .8)
+    if n in (3, 4): col = mix(col, mix(rgb('#b9b088'), rgb('#7d8a5a'), smooth(-.2, .25, clump)), town * .8)
     # Roads
     def road(dist, w, c, k=1): return mix(col, rgb(c) if isinstance(c, str) else c, smooth(w / 2 + px * .6, w / 2 - px * .6, dist) * k)
     if n >= 3:
         for L in ROADS: x, y, _ = to_metres(*np.array(L).T); col = road(near_line(S, crooked(list(zip(x, y)), len(L), 260, 5200), max(400, 4 * px)), max(34, px * .9), '#d8c9ab', .8 if n < 5 else .3)
     if n <= 3:
-        for i in range(-14, 15): col = road(np.abs(X - i * STREET + (4 * np.sin(Y / 90 + i) if n < 3 else 0)), 7, '#b9aa92', smooth(.12, .3, town) * smooth(ROAD_Y, ROAD_Y + 6, sd))
-        for j in range(1, 9): col = road(np.abs(real - ROAD_Y - j * BLOCK), 7, '#b9aa92', smooth(.12, .3, town))
+        ink = lambda dist, w, c, k=1: mix(col, rgb(c), smooth(w + px * .6, w - px * .6, dist) * k); inn = smooth(ROAD_Y, ROAD_Y + 6, coast)
+        if creek is not None: banks = smooth(16, 2, -creek + 3 * clump) * (creek < 0) * smooth(ROAD_Y - 7, ROAD_Y, real); col = mix(col, mix(rgb('#8f9860'), rgb('#6f8355'), smooth(-.1, .2, leaf)), banks * .9)
+        if n <= 2: worn = .5 + .5 * smooth(-.2, .3, S.fbm(22, 360, 5, .6)); col = ink(ways['r'], 1.6, '#b3aa78', .5 * inn); col = ink(ways['c'], 2.6, '#cfc4ae', .9 * inn)
+        col = ink(ways['d'], 0, '#c9b68e', .75 * inn); col = ink(ways['r'], 0, '#d2c3a0', .92 * inn); col = ink(ways['c'], 0, '#8c8481', inn)
+        if n <= 2: col = mix(col, col * .9, (worn * smooth(.5, -.5, np.minimum(ways['r'], ways['d'])) * inn)[..., None] if False else worn * smooth(.5, -.5, np.minimum(ways['r'], ways['d'])) * inn * .8)
+        rail = lines(RAIL, 60 + 3 * px); col = ink(rail, 3.2, '#a4968a', .9)
+        if px < 1.2: col = mix(col, rgb('#6a5a55'), smooth(1.6, 1.2, rail) * (np.mod(X, 1.9) < .8) * .7); col = ink(np.abs(rail - .75), .12, '#5b5560', .9)
+        elif px < 4: col = ink(rail, .9, '#6a5f63', .8)
         verge = np.abs(real - ROAD_Y); fade = 1 - smooth(9000, 13000, S.r); col = road(verge, 15, '#cdbd98', fade); col = road(verge, 10.4, '#857b7a', fade)
         if px < .6: col = road(np.abs(verge - 4.5), .22, '#e8dcc0', .85); dash = (np.mod(X, 9) < 3.6); col = road(np.abs(real - ROAD_Y), .2, '#f0d48a', .9 * dash)
         if px < 1:  # worn asphalt, and the yard of the station
             wear = S.fbm(6, 240, 5, .6); on = smooth(5.2, 4.8, verge); col = mix(col, col * .9, on * smooth(.1, .4, wear)); yard = smooth(1.5, -1.5, np.maximum(np.abs(X) - 21 - 1.4 * S.noise(9, 250), np.abs(Y + 7.5) - 11.5)); con = mix(rgb('#cfc2ab'), rgb('#bcae99'), smooth(0, .35, S.fbm(5, 260, 5, .6))); con = mix(con, rgb('#8f857f'), .5 * smooth(.35, .6, S.fbm(2.6, 270, 4, .6))); col = mix(col, con, yard)
     # The beach
-    beach = smooth(46, 40, sd + 4 * clump) if n <= 3 else smooth(90 + px * .8, 0, sd) * .55 * (marsh < .3); sand = mix(SAND, SAND * .94, smooth(.1, .3, S.fbm(30, 280, 5, .6)))
+    beach = smooth(46, 40, coast + 4 * clump) if n <= 3 else smooth(90 + px * .8, 0, sd) * .55 * (marsh < .3); beach = beach * (1 if creek is None else np.maximum(smooth(-1, -9, creek - 3 * clump), smooth(ROAD_Y, ROAD_Y - 7, real))); sand = mix(SAND, SAND * .94, smooth(.1, .3, S.fbm(30, 280, 5, .6)))
     if n <= 2: sand = mix(sand, WET, smooth(9, 5, sd + 1.5 * S.noise(17, 290))); tufts = smooth(.28, .4, leaf) * smooth(30, 38, sd) * smooth(48, 42, sd); sand = mix(sand, rgb('#a7a468'), tufts)
     col = mix(col, sand, beach * (np.abs(real - ROAD_Y) > 8))
     if n >= 5:  # the same mountains as the whole Earth, with more folds
@@ -358,30 +470,63 @@ def level(n):
         col = tones(col, (high * 60000 * fold + 5200 * S.fbm(120000, 420, 8, .6) * (.25 + high)) * (1 if n == 6 else .5), px, col * rgb('#73667a') * 1.1, col * .55 + rgb('#f0dcae') * .45, 1.5, .2)
 
     # ── the water ──
-    deep = -sd + (700 * S.fbm(9000, 305, 7, .55) * smooth(0, 2500, -sd) + 190 * S.fbm(2600, 300, 7, .55) + 30 * S.noise(300, 310)) * smooth(0, 300, -sd); sea = np.broadcast_to(WATER[0], col.shape).copy()
+    deep = -sd + (700 * S.fbm(9000, 305, 7, .55) * smooth(0, 2500, -sd) + 190 * S.fbm(2600, 300, 7, .55) + 30 * S.noise(300, 310)) * smooth(0, 300, -sd); deep = deep if creek is None else np.maximum(deep, np.clip(creek, 0, 9) * 24 * (coast > 0)); sea = np.broadcast_to(WATER[0], col.shape).copy()
     for c, d0, b in ((WATER[1], 34, 14), (WATER[2], 190, 26), (WATER[3], 1500, 160), (WATER[4], 9000, 900)): sea = mix(sea, c, smooth(d0 - b - px, d0 + b + px, deep))
+    if n >= 3:  # long tongues of current, and banks of sand between the islands and the coast
+        k = 1 if n < 5 else 4 if n == 5 else 12; turnx = X + 2600 * k * S.noise(9000 * k, 350); turny = Y * 3.4 + 2600 * k * S.noise(8000 * k, 351) - .5 * X; g = lambda lam, seed: bilinear(S.fbm(lam, seed, 6, .55), np.clip((turnx / S.w * .5 + .5) * N, 0, N - 2), np.clip((.5 - turny / S.w * .28) * N, 0, N - 2))
+        flow = g(4200 * k, 352); off = smooth(60, 900, -sd); sea = mix(sea, sea * rgb('#b9cfdc') * .98, smooth(.10, .24, flow) * off * .55); sea = mix(sea, sea * .74 + WATER[1] * .26, smooth(.14, .3, -flow) * off * .6)
+        if n <= 4: shoal = S.fbm(5200, 356, 8, .6) + .35 * smooth(9000, 1500, -sd) - .25; near_shore = smooth(150, 1100, -sd) * smooth(15000, 7000, -sd); sea = mix(sea, WATER[2], smooth(.16, .3, shoal) * near_shore * .5); sea = mix(sea, WATER[1], smooth(.36, .44, shoal) * near_shore * .32)
     if n <= 3:  # swell, coming in to the beach
-        lam = 7 if n == 0 else 16 if n == 1 else 60 if n == 2 else 300; ph = ((sd if n < 2 else Y - .12 * X) + lam * .55 * S.noise(lam * 7, 320) + lam * .8 * S.noise(lam * 23, 321)) / lam; br = smooth(.0, .4, S.noise(lam * 2.6, 322) + .4 * S.noise(lam * 9, 323)) * (.35 if n == 3 else 1); wave = np.abs((ph % 1) - .5) * 2
+        lam = 7 if n == 0 else 16 if n == 1 else 60 if n == 2 else 300; ph = ((sd if n < 2 else Y - .12 * X) + lam * .55 * S.noise(lam * 7, 320) + lam * .8 * S.noise(lam * 23, 321)) / lam; br = smooth(.0, .4, S.noise(lam * 2.6, 322) + .4 * S.noise(lam * 9, 323)) * (.35 if n == 3 else 1) * smooth(9, 0, coast); wave = np.abs((ph % 1) - .5) * 2
         sea = mix(sea, sea * .4 + rgb('#d9e6d6') * .6, smooth(.86, .96, wave) * br * .5); sea = mix(sea, sea * .84, smooth(.80, .9, np.abs(((ph + .22) % 1) - .5) * 2) * br * .55)
-    if n <= 2: foam = np.maximum(smooth(3.2, 1.6, np.abs(-sd - 2 - 1.5 * S.noise(12, 330))), .8 * smooth(2, .8, np.abs(-sd - 13 - 4 * S.noise(26, 331))) * smooth(-.1, .2, S.noise(18, 332))); sea = mix(sea, rgb('#f7f2e2'), foam)
+    if n <= 2: foam = (coast < 6) * np.maximum(smooth(3.2, 1.6, np.abs(-sd - 2 - 1.5 * S.noise(12, 330))), .8 * smooth(2, .8, np.abs(-sd - 13 - 4 * S.noise(26, 331))) * smooth(-.1, .2, S.noise(18, 332))); foam = foam if creek is None else foam * smooth(-3, -16, creek); sea = mix(sea, rgb('#f7f2e2'), foam)
     if n >= 5: sea = mix(sea, E, smooth(4000, 60000, -sd) if n == 5 else smooth(0, 60000, -sd) * .7 + .3)
-    silt = np.exp(-((lon + 89.2) / .5) ** 2 - ((lat - 29.1) / .35) ** 2) + .5 * np.exp(-((lon + 91.4) / 1) ** 2 - ((lat - 29.2) / .3) ** 2); sea = mix(sea, rgb('#a3a888'), smooth(.25, .8, silt + .25 * patch) * .65)
+    silt = np.exp(-((lon + 89.2) / .5) ** 2 - ((lat - 29.1) / .35) ** 2) + .5 * np.exp(-((lon + 91.4) / 1) ** 2 - ((lat - 29.2) / .3) ** 2); swirl = silt * (.8 + 1.7 * S.fbm(90000, 380, 9, .62)) + .2 * S.fbm(20000, 390, 8, .62) * smooth(.05, .5, silt); sea = mix(sea, rgb('#7fa08f'), smooth(.12, .5, swirl) * .45); sea = mix(sea, rgb('#b3ad86'), smooth(.5, 1, swirl) * .4)
     col = mix(sea, col, land); col = mix(col, WATER[2], (ponds if isinstance(ponds, np.ndarray) else 0) * land * .8)
 
     # ── what is drawn one by one ──
     if n <= 2:
-        k = 2 if N <= 2048 else 1; im = Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8)).resize((N * k, N * k), Image.BILINEAR); base = im.copy(); sh = Image.new('L', im.size); ds = ImageDraw.Draw(sh); d = ImageDraw.Draw(im); P = lambda xy: S.pts(xy, k); half = S.w / 2 + 30; Hx = lambda c: '#%02x%02x%02x' % tuple(int(v * 255) for v in np.clip(c, 0, 1))
+        k = 2 if N <= 2048 else 1; im = Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8)).resize((N * k, N * k), Image.BILINEAR); base = im.copy(); sh = Image.new('L', im.size); ds = ImageDraw.Draw(sh); d = ImageDraw.Draw(im); P = lambda xy: S.pts(xy, k); half = S.w / 2 + 60; Hx = lambda c: '#%02x%02x%02x' % tuple(int(v * 255) for v in np.clip(c, 0, 1))
         # the light is low: a shadow is one and a half times as long as what throws it, towards the east
         def rect(x, y, w, h, a): c, s = math.cos(a), math.sin(a); return [(x + u * w / 2 * c - v * h / 2 * s, y + u * w / 2 * s + v * h / 2 * c) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        # The yards: a lawn of its own for each house, a path to the door, and something growing
+        near_ = lambda x, y: abs(x) < half and abs(y) < half; yard = Image.new('RGBA', im.size, (0, 0, 0, 0)); dy = ImageDraw.Draw(yard); tone = lambda c, a: tuple(int(v * 255) for v in rgb(c)) + (a,)
+        dy.polygon(P(GREEN), fill=tone('#8fa35c', 235))
+        for a_, b_ in (((-80, 155), (-32, 201)), ((-29, 157), (-89, 197))): dy.line(P([a_, b_]), fill=tone('#d9cba8', 255), width=max(1, int(2.4 / px * k)))
+        dy.ellipse(sum(map(tuple, P([(-63, 184), (-51, 172)])), ()), fill=tone('#d9cba8', 255))
+        for i, (x, y, w, h, a, c, kd, _) in enumerate(T['houses']):
+            if not near_(x, y): continue
+            rng = random.Random(i); at = lambda u, v, a_, b_: P(rect(x + u * math.cos(a) - v * math.sin(a), y + u * math.sin(a) + v * math.cos(a), a_, b_, a))
+            if kd in (SHOP, SCHOOL, MOTEL, SHED): dy.polygon(at(0, -h / 2 - 4 if kd != SHED else 0, w + 1 + 7 * (kd != SHOP), 9 if kd != SHED else h + 12), fill=tone('#cbbfa8', 220)); continue
+            dy.polygon(at(rng.uniform(-1, 1), -1, w + rng.uniform(6, 11), h + rng.uniform(11, 17)), fill=tone(rng.choice(('#8fa05a', '#9fa660', '#b1ab68', '#86985a', '#a9a05c')), rng.randint(120, 215)))
+            dy.polygon(at(w / 2 + 2.4, -h * .3 - 2, 2.6, h * .8 + 5), fill=tone('#d3c4a0', 230)); dy.polygon(at(rng.uniform(-1, 1), -h / 2 - 4, 1.3, 8), fill=tone('#dccfae', 235))
+            if rng.random() < .3: dy.polygon(at(-w * .2, h / 2 + 5.5, 6, 4), fill=tone('#8a6d50', 230)); [dy.line(at(-w * .2, h / 2 + 4.2 + q, 5.6, .1)[:2], fill=tone('#6f8a4e', 255), width=max(1, int(.6 / px * k))) for q in (0, 1.3, 2.6)]
+        open_ = smooth(.2, 1, np.minimum.reduce([ways['r'], ways['c'], ways['d'], -creek - 3, np.abs(real - ROAD_Y) - 8])); alpha = Image.fromarray((open_ * 255).astype(np.uint8)).resize(im.size, Image.BILINEAR); yard = yard.filter(ImageFilter.GaussianBlur(max(.4, .28 / px * k)))
+        yard.putalpha(ImageChops.multiply(yard.getchannel('A'), alpha)); im.paste(yard, (0, 0), yard); d = ImageDraw.Draw(im)
+        shade = lambda pts, e, dark=170: [ds.polygon(P(q), fill=dark) for q in [[(a_[0], a_[1]), (b_[0], b_[1]), (b_[0] + e, b_[1] + e * .24), (a_[0] + e, a_[1] + e * .24)] for a_, b_ in zip(pts, pts[1:] + pts[:1])] + [pts, [(u + e, v + e * .24) for u, v in pts]]]
         for x, y, r, _ in T['trees']:
             if abs(x) < half and abs(y) < half: ds.ellipse(sum(map(tuple, P([(x - r + r * 1.6, y + r * .8), (x + r * 2.6, y - r * .8)])), ()), fill=150)
-        for x, y, w, h, a, _ in T['houses']:
-            if abs(x) < half and abs(y) < half: ds.polygon(P(rect(x + 3, y - .4, w + 6, h, a)), fill=170)
+        for x, y, w, h, a, _, kd, _ in T['houses']:
+            if near_(x, y): shade(rect(x, y, w, h, a), {TALL: 9.5, SHOP: 9, CHURCH: 13, SCHOOL: 11, TRAILER: 4, SHED: 8}.get(kd, 6.5))
+            if kd == CHURCH and near_(x, y): shade(rect(x - h * .42 * -math.sin(a) * 1, y - h * .42 * math.cos(a), 4, 4, a), 32)
+        for q in ((-22, 20.4, .3, .3, 2), (-17, 20.4, 9, .3, 2), (-17, 21.6, 9, .3, 2), (14, 24, 2.2, 1.6, 1), (24, 17, 4.6, 1.8, 2)): shade(rect(*q[:4], 1.2 if q[0] == 24 else .1), q[4], 130) if S.w < 3000 else None
+        shade(rect(*TOWER, 8, 8, .4), 44, 150); shade(rect(*LIGHT, 3.4, 3.4, 0), 24, 150)
+        for x, y, a, _ in T['cars']:
+            if near_(x, y): shade(rect(x, y, 4.6, 1.8, a), 2.1)
         im = Image.composite(Image.fromarray((np.asarray(im) * rgb('#66627a')).astype(np.uint8)), im, sh.filter(ImageFilter.GaussianBlur(.5 * k))); d = ImageDraw.Draw(im)
-        for x, y, w, h, a, c in T['houses']:
+        for x, y, w, h, a, c, kd, wl in T['houses']:
             if abs(x) > half or abs(y) > half: continue
-            C = rgb(ROOFS[c]); R = rect(x, y, w, h, a); m = lambda p, q: ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); long = h > w; r1, r2 = (m(R[0], R[1]), m(R[2], R[3])) if long else (m(R[0], R[3]), m(R[1], R[2]))
+            C = rgb(ROOFS[c]); R = rect(x, y, w, h, a); m = lambda p, q: ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+            if kd in (SHOP, SCHOOL, MOTEL, TRAILER): C = rgb(('#b5aa9c', '#a39c98', '#c9bfae', '#948b88')[c % 4]) if kd != MOTEL else rgb('#e6dcc6'); d.polygon(P(R), fill=Hx(C * 1.12)); d.polygon(P(rect(x + .1, y, w - .9, h - .9, a)), fill=Hx(C)); continue
+            long = h > w; r1, r2 = (m(R[0], R[1]), m(R[2], R[3])) if long else (m(R[0], R[3]), m(R[1], R[2]))
             west, east = ([R[0], r1, r2, R[3]], [r1, R[1], R[2], r2]) if long else ([R[3], R[2], r2, r1], [R[0], R[1], r2, r1]); d.polygon(P(west), fill=Hx(C * 1.08)); d.polygon(P(east), fill=Hx(C * rgb('#a294a6') * 1.1))
+        for x, y, a, c in T['cars']:
+            if near_(x, y): d.polygon(P(rect(x, y, 4.6, 1.8, a)), fill=CARS[c]); d.polygon(P(rect(x, y, 2.1, 1.5, a)), fill='#3c4452')
+        for x, y, c in T['shade']:
+            if near_(x, y): d.ellipse(sum(map(tuple, P([(x - 1.3 + 1.2, y + 1), (x + 1.3 + 2, y - 1)])), ()), fill='#b3a184'); d.ellipse(sum(map(tuple, P([(x - 1.4, y + 1.4), (x + 1.4, y - 1.4)])), ()), fill=SHADES[c])
+        # The bridges: that of the coast road, and that of the railway
+        by = ROAD_Y - SHORE + SLOPE * 251; d.polygon(P([(222, by - 6.5), (282, by - 4.5), (282, by + 6.5), (222, by + 4.5)]), fill='#cfc4ae'); d.polygon(P([(222, by - 5.2), (282, by - 3.2), (282, by + 5.2), (222, by + 3.2)]), fill='#857b7a')
+        d.line(P([(440, 465), (486, 472)]), fill='#6a5a55', width=max(1, int(5 / px * k)))
         for x, y, r, t in T['trees']:
             if abs(x) > half or abs(y) > half: continue
             rng = random.Random(int(x * 91 + y * 7)); blob = lambda cx, cy, q: P([(cx + q * math.cos(i * math.pi / 4) * rng.uniform(.8, 1.12), cy + q * math.sin(i * math.pi / 4) * rng.uniform(.8, 1.12)) for i in range(8)]); C = [PINE, rgb('#7d8a52'), rgb('#587255')][t]
@@ -390,6 +535,8 @@ def level(n):
             if r / px > 3: [d.polygon(blob(x - r * rng.uniform(.1, .5), y + r * rng.uniform(-.4, .5), r * .24), fill=Hx(C * .55 + PINE_L * .55)) for _ in range(4)]
         flat = lambda pts, c: d.polygon(P(pts), fill=c)
         for x0, y0, x1, y1, e in STATION: flat([(x0, y0), (x1, y0), (x1 + e, y0 + e * .16), (x1 + e, y1 + e * .16), (x0 + e, y1 + e * .16), (x0, y1)], Hx(rgb('#bcae99') * rgb('#6b667c')))
+        flat([(-8.6, 24.6), (7.2, 25.4), (6.8, 35), (-9, 34.2)], '#8a6d50'); [flat([(-8.3, 25.5 + q * 1.5), (6.9, 26.3 + q * 1.5), (6.9, 26.8 + q * 1.5), (-8.3, 26 + q * 1.5)], '#76593f') for q in range(6)]
+        flat([(5, 7), (6.6, 7), (13.6, 22.4), (12.4, 23)], '#cbb98f'); flat([(-5.6, 7), (-4.4, 7), (-12.6, 19), (-14, 18.6)], '#cbb98f')
         flat([(-5, 0), (5, 0), (5, 6), (-5, 6)], '#cfc6b4'); flat([(-4.7, .3), (4.7, .3), (4.7, 5.7), (-4.7, 5.7)], '#a79f97')
         # the pier, and the boats with their nets out
         for q in ([(-62, -36), (-62, -196)], [(-82, -196), (-44, -196)]):
@@ -402,7 +549,7 @@ def level(n):
             d.polygon(L([(9, 0), (5, 2.6), (-7, 2.4), (-8, 0), (-7, -2.4), (5, -2.6)]), fill='#f3ead6'); d.polygon(L([(9, 0), (5, -2.6), (-7, -2.4), (-8, 0)]), fill='#b9aeb0'); d.polygon(L([(4, 1.5), (0, 1.5), (0, -1.5), (4, -1.5)]), fill='#b0483a')
         col = np.asarray(im.resize((N, N), Image.BOX), np.float32) / 255
     if n == 3:  # where the lamps are lit in the evening: along the coast road, and in the towns
-        rng = np.random.default_rng(5); w = (city * .8 + town * .6 + .9 * (np.abs(real - ROAD_Y) < 14) * (S.r < 12000)) * land; i = rng.choice(w.size, 1700, False, (w / w.sum()).ravel()); json.dump([int(round(float(v))) for k in i for v in (X.ravel()[k], Y.ravel()[k])], open(os.path.join(ROOT, 'components', 'encounter', 'refuge', 'lamps.json'), 'w'), separators=(',', ':'))
+        rng = np.random.default_rng(5); w = (city * .8 + town * .6 * (np.min([ways[q] for q in 'cr'], 0) < 9) * 2.4 + .9 * (np.abs(real - ROAD_Y) < 14) * (S.r < 12000)) * land; i = rng.choice(w.size, 1700, False, (w / w.sum()).ravel()); json.dump([int(round(float(v))) for k in i for v in (X.ravel()[k], Y.ravel()[k])], open(os.path.join(ROOT, 'components', 'encounter', 'refuge', 'lamps.json'), 'w'), separators=(',', ':'))
     np.save(os.path.join(TMP, f'raw{n}.npy'), np.clip(col, 0, 1).astype(np.float32)); return n
 
 def window(S): return smooth(.98, .62, 2 * np.maximum(np.abs(S.X), np.abs(S.Y)) / S.w)  # the same as in the shader
@@ -508,7 +655,7 @@ def sprites():
                 for _ in range(7): u, v = x + r.uniform(-.7, .5) * R, y + r.uniform(-.7, .5) * R; a.add(brush([(u, v), (u + 9, v - 6), (u + 19, v - 2)], 5, light if u < x else dark, 'opacity=".8"'))
     # a live oak, wide and low, with moss hanging
     for x, q in ((-90, -120), (0, -190), (100, -130)): a.add(brush([(256, 506), (256 + x * .35, 420), (256 + x, 400 + q * .5)], 40 if not x else 26, '#5a4340', taper=(1, .4)))
-    crown(256, 300, 300, 260, 7, '#62774b', '#3c5146', '#a2a85e'); [a.add(brush([(x, y), (x + 3, y + 30), (x - 2, y + r.uniform(44, 74))], 7, '#a3a87c', 'opacity=".85"')) for x, y in [(r.uniform(90, 420), r.uniform(330, 380)) for _ in range(16)]]
+    crown(256, 300, 252, 250, 7, '#62774b', '#3c5146', '#a2a85e'); [a.add(brush([(x, y), (x + 3, y + 30), (x - 2, y + r.uniform(44, 74))], 7, '#a3a87c', 'opacity=".85"')) for x, y in [(r.uniform(130, 380), r.uniform(330, 375)) for _ in range(16)]]
     # a pine
     a.add(brush([(768, 508), (772, 300), (766, 90)], 24, '#74503f', taper=(1, .5)), brush([(762, 500), (766, 320), (762, 200)], 6, '#c08a5e', taper=(1, .5)))
     for i in range(9): y = 330 - i * 34; w = 128 - i * 9 + r.uniform(-14, 14); x = 768 + r.uniform(-16, 16); d = curve([(x - w, y + 14), (x - w * .5, y - 26), (x, y - 40), (x + w * .5, y - 26), (x + w, y + 16), (x + w * .4, y + 26), (x - w * .4, y + 24)]); a.add(fill(d, '#4f6a4c')); a.shade(d, '#34493f', (x + w, y + 20), (x - w * .1, y - 10), .95); a.shade(d, '#98a45e', (x - w, y - 40), (x - w * .1, y), .9)
@@ -545,7 +692,8 @@ if __name__ == '__main__':
         cl = pool.submit(clouds) if not ONLY or 'clouds' in ONLY else None
         if not ONLY or 'earth' in ONLY: E, L = pool.submit(earth).result(); np.savez(os.path.join(TMP, 'earth.npz'), earth=E.astype(np.float32), high=L.astype(np.float32)); print('earth', round(time.time() - t0)); save(E, 'earth')
         if not ONLY or 'ground' in ONLY:
-            T = things(); json.dump(T, open(os.path.join(TMP, 'things.json'), 'w')); near = dict(houses=[h for h in T['houses'] if math.hypot(h[0], h[1]) < 420], trees=[t for t in T['trees'] if math.hypot(t[0], t[1]) < 560], boats=[b for b in T['boats'] if math.hypot(b[0], b[1]) < 700], roofs=ROOFS)
+            T = json.load(open(os.path.join(TMP, 'things.json'))) if '--same' in sys.argv else things(); json.dump(T, open(os.path.join(TMP, 'things.json'), 'w'));   # --same: the town has not changed
+            within = lambda L, R_: [v for v in L if math.hypot(v[0], v[1] * .8) < R_]; near = dict(houses=within(T['houses'], 620), trees=within(T['trees'], 640), boats=within(T['boats'], 700), cars=within(T['cars'], 520), people=T['people'], shade=T['shade'], roofs=ROOFS, tower=TOWER, light=LIGHT, rail=[[round(a), round(b)] for a, b in RAIL])
             json.dump(near, open(os.path.join(ROOT, 'components', 'encounter', 'refuge', 'things.json'), 'w'), separators=(',', ':')); print({k: len(v) for k, v in near.items()})
             list(pool.map(level, LEVELS)); print('levels', round(time.time() - t0))
             for n, a in enumerate(join()): save(a, f'ground-{n}')

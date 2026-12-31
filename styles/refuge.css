@@ -7,7 +7,7 @@
   font-size: clamp(20px, 1.7vw, 22px);
   line-height: 1.5;
 }
-.away > * { max-width: 1280px; margin-inline: auto; }
+.away > * { max-width: 1360px; margin-inline: auto; }
 .away__heading {
   font-family: var(--font-italiana), serif;
   font-size: clamp(32px, 5vw, 52px);
@@ -24,11 +24,22 @@
 .away__buttons .hear + .hear:hover { background: #2c3357; }
 .away__buttons .hear + .hear span { color: #f0b765; }
 
-/* The drawing and what moves it fit in the window together, under the bars of the page */
+/* The drawing, the words and the line fit in the window together, under the bars of the page and over the button of the small screens */
+.away__scene {
+  --below: 84px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 0 32px;
+  margin-top: 24px;
+}
+@media (min-width: 1360px) { .away__scene { --below: 12px; } }
+.away__stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: clamp(440px, calc(100svh - 150px - var(--below)), 860px);
+}
 .away__view {
   position: relative;
-  height: clamp(340px, calc(100svh - 400px), 760px);
-  margin-top: 24px;
   overflow: hidden;
   background: #0f1020;
   cursor: ns-resize;
@@ -46,7 +57,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px 28px;
-  padding-top: 14px;
+  padding-top: 12px;
 }
 .away__desk .sung-line { min-height: 1.35em; }
 .away__where { font-size: 20px; line-height: 1.35; color: #d9cfc0; grid-row: 2; }
@@ -72,12 +83,54 @@
 .away__home { grid-column: 2; grid-row: 1 / span 2; padding: 10px 20px; box-shadow: inset 0 0 0 2px #8d87a0; }
 .away__home:hover { background: #2c3357; }
 .away :is(button, input):focus-visible { outline: 2px solid #f3ead6; outline-offset: 3px; }
-.away__note { margin-top: 18px; font-size: 19px; color: #cfc6bb; }
+.away__note { margin-top: 24px; font-size: 19px; color: #cfc6bb; }
+.away__note p { max-width: 52em; }
+.away__note p + p { margin-top: 8px; }
+.away__sheet { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+
+/* What can't be seen any more */
+.away__lost h4 { font-family: var(--font-italiana), serif; font-size: 30px; font-weight: 400; line-height: 1.15; margin-bottom: 10px; }
+.away__lost ul { margin: 0 0 14px; padding: 0; list-style: none; }
+.away__lost li { border-bottom: 1px solid #4a4f70; }
+.away__lost li > button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 0;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.away__lost li > button:hover .away__name { color: #ffd08a; }
+.away__name {
+  font-size: 26px;
+  line-height: 1.3;
+  background: linear-gradient(#f0b765, #f0b765) no-repeat 0 58% / 0 2px;
+  transition: background-size 0.7s ease, color 0.3s ease;
+}
+.is-lost .away__name { color: #a9a4b4; background-size: 100% 2px; }
+.away__until { font-family: var(--font-courier-prime), monospace; font-size: 19px; color: #d9cfc0; }
+.away__lost p { font-size: 19px; line-height: 1.42; color: #e3d9c6; }
+.away__why { padding-bottom: 14px; }
+.away__why .hear { width: auto; min-height: 48px; margin-top: 10px; padding: 8px 16px; font-size: 19px; background: none; box-shadow: inset 0 0 0 2px #8d87a0; }
+.away__why .hear:hover { background: #2c3357; }
 
 /* The place of the longest text, so that the line under it never moves */
-@media (max-width: 1240px) { .away__where { min-height: 2.7em; } }
+@media (max-width: 1440px) { .away__where { min-height: 2.7em; } }
+@media (max-width: 1020px) {
+  .away__scene { grid-template-columns: minmax(0, 1fr); }
+  /* On a short phone the drawing keeps its size, and the last button goes a little further down */
+  .away__stage { grid-template-rows: minmax(210px, 1fr) auto; height: auto; min-height: min(calc(100svh - 150px - var(--below)), 860px); }
+  .away__lost { margin-top: 26px; }
+}
 @media (max-width: 860px) {
-  .away__view { height: min(116vw, calc(100svh - 350px)); min-height: 320px; margin-inline: -20px; }
+  .away__view { margin-inline: -20px; }
   .away__desk { grid-template-columns: minmax(0, 1fr); }
   .away__desk .sung-line { min-height: 2.7em; }
   .away__where { grid-row: auto; min-height: 4.2em; }
@@ -87,5 +140,5 @@
   .away__line input { order: -1; flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .away__view canvas { transition: none; }
+  .away__view canvas, .away__name { transition: none; }
 }

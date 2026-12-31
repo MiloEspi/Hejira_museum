@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import lamps from "./lamps.json";
-import { TREES, panel, roomModel, stationModel, townModel } from "./models";
+import { RAIL, TREES, carModel, gullModel, panel, roomModel, stationModel, townModel, wagonModel } from "./models";
 import { ramp, viewFrom } from "./path";
 import { LAMP_FRAGMENT, LAMP_VERTEX, MODEL_FRAGMENT, MODEL_VERTEX, SCREEN_VERTEX, SPRITE_FRAGMENT, SPRITE_VERTEX, WORLD_FRAGMENT } from "./shaders";
 
@@ -27,8 +27,8 @@ function turned(angle: number, into: THREE.Matrix3) {
 }
 
 export interface World {
-  /** Draws it from there. `spin` turns the Earth, and `drift` its clouds, in radians. */
-  draw(away: number, spin: number, drift: number): void;
+  /** Draws it from there. `spin` turns the Earth, and `drift` its clouds, in radians. `seconds` moves the town. */
+  draw(away: number, spin: number, drift: number, seconds: number): void;
   resize(width: number, height: number, density: number): void;
   dispose(): void;
   ready: Promise<void>;
@@ -134,6 +134,37 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean): World {
   mesh(stationModel(), plain, 1, near);
   const town = mesh(townModel(), plain, 1, near);
 
+  // What moves: the traffic of the coast road, a goods train, and the gulls of the pier
+  const life = new THREE.Group();
+  near.add(life);
+  const traffic = Array.from({ length: 9 }, (_, i) => ({ one: mesh(carModel(i % 8), plain, 1, life), west: i % 2 === 0, from: i * 437 + (i % 3) * 90, speed: 13 + (i % 4) * 1.3 }));
+  const train = Array.from({ length: 13 }, (_, i) => mesh(wagonModel(i), plain, 1, life));
+  const gull = gullModel();
+  const gulls = Array.from({ length: 11 }, () => mesh(gull, plain, 1, life));
+  const along = (at: number, one: THREE.Object3D) => {
+    let i = 0;
+    while (i < RAIL.length - 2 && RAIL[i + 1][0] < at) i++;
+    const [[x0, y0], [x1, y1]] = [RAIL[i], RAIL[i + 1]];
+    one.position.set(at, y0 + ((y1 - y0) * (at - x0)) / (x1 - x0), 0.3);
+    one.rotation.z = Math.atan2(y1 - y0, x1 - x0);
+  };
+  const live = (seconds: number) => {
+    for (const { one, west, from, speed } of traffic) {
+      const x = (((from + seconds * speed) % 3800) - 1900) * (west ? -1 : 1);
+      one.position.set(x, -24 + 0.0378 * x + (west ? 2.6 : -2.6), 0.05);
+      one.rotation.z = west ? 0.0378 : Math.PI + 0.0378;
+    }
+    train.forEach((one, i) => along(((seconds * -8 + 5400 * 20 + 2900) % 5300) - 2640 + (i ? i * 14.2 + 0.8 : 0), one));
+    gulls.forEach((one, i) => {
+      const t = seconds * (0.22 + (i % 4) * 0.03) + i * 2.4;
+      const wide = 13 + (i % 5) * 9;
+      const [x, y] = i % 3 ? [-62, -168] : [262, 20];
+      one.position.set(x + Math.cos(t) * wide * 1.3, y + Math.sin(t) * wide, 13 + (i % 4) * 5 + Math.sin(t * 1.7) * 2);
+      one.rotation.z = t - Math.PI / 2;
+      one.scale.set(1.2, 1.2, 1.2 * (0.35 + Math.sin(seconds * 7 + i) * 0.9 * (Math.sin(seconds * 0.6 + i) > -0.2 ? 1 : 0.15)));
+    });
+  };
+
   // Trees and clouds
   const sprites = picture("sprites", false);
   const view = { uRight: { value: new THREE.Vector3(1, 0, 0) }, uTop: { value: new THREE.Vector3() }, uTall: { value: 1 } };
@@ -145,11 +176,11 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean): World {
     shape.setAttribute("spot", new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(({ at }) => at)), 3));
     shape.setAttribute("what", new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(({ what }) => what)), 4));
     shape.instanceCount = list.length;
-    return mesh(shape, shader(SPRITE_VERTEX, SPRITE_FRAGMENT, { uMap: { value: sprites }, ...view, ...uniforms }, { side: THREE.DoubleSide, ...more }), order, scene);
+    return mesh(shape, shader(SPRITE_VERTEX, SPRITE_FRAGMENT, { uMap: { value: sprites }, uFlat: { value: 0 }, ...view, ...uniforms }, { side: THREE.DoubleSide, ...more }), order, scene);
   };
   const forest = crowd(
     TREES.map(([x, y, r, kind], i) => {
-      const seafront = y < 20 && i % 3 === 0;
+      const seafront = (y < 20 && i % 3 === 0) || i % 23 === 0;
       const cell = seafront ? 3 : kind === 0 ? 0 : kind === 1 ? 2 : r > 3.5 ? 1 : 2;
       return { at: [x, y, 0], what: [cell, r * [2.5, 3.4, 2.6, 3.2][cell] * (0.9 + (i % 5) * 0.06), i % 2 ? 1 : -1, 1] };
     }),
@@ -164,12 +195,14 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean): World {
   }).sort((a, b) => b.at[1] - a.at[1]);
   const clouds = crowd(heaps, 4, { uHard: { value: 0.004 }, uNearFade: { value: 700 }, uFade: { value: new THREE.Vector2(3, 24) } }, { transparent: true, depthWrite: false });
 
+  const shadows = crowd(heaps, 0.5, { uFlat: { value: 1 }, uHard: { value: 0.004 }, uNearFade: { value: 1 }, uFade: { value: new THREE.Vector2(3, 24) } }, { transparent: true, depthWrite: false, depthTest: false });
+
   const dots = new THREE.BufferGeometry();
   const count = lamps.length / 2;
   dots.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
   dots.setAttribute("spot", new THREE.BufferAttribute(new Float32Array(count * 3).map((_, i) => (i % 3 === 2 ? 4 : lamps[Math.floor(i / 3) * 2 + (i % 3)])), 3));
   const glow = { value: 0 };
-  const lampLight = shader(LAMP_VERTEX, LAMP_FRAGMENT, { uGlow: glow }, { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const lampLight = shader(LAMP_VERTEX, LAMP_FRAGMENT, { uGlow: glow }, { transparent: true, depthWrite: false });
   const lights = new THREE.Points(dots, lampLight);
   lights.frustumCulled = false;
   lights.renderOrder = 3;
@@ -190,7 +223,7 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean): World {
 
   return {
     ready,
-    draw(away, spin, drift) {
+    draw(away, spin, drift, seconds) {
       const { distance: d, north, up, down, field, moon } = viewFrom(away);
       const [c, s] = [Math.cos(down), Math.sin(down)];
       shared.uReady.value = opened ? 1 : 0;
@@ -223,11 +256,13 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean): World {
       near.visible = d < 9000;
       room.visible = d < 60;
       town.visible = d > 3;
+      life.visible = d > 12 && d < 3000;
+      if (life.visible) live(seconds);
       forest.visible = d > 3 && d < 6000;
       view.uTop.value.copy(upward);
       view.uTall.value = size.y / Math.tan(field / 2) / 2 / shared.uDot.value;
-      clouds.visible = d > 300 && d < 9e5;
-      glow.value = 0.95 * ramp(1.5, 2.3, Math.log10(d)) * (1 - ramp(3.35, 4.15, Math.log10(d)));
+      clouds.visible = shadows.visible = d > 300 && d < 9e5;
+      glow.value = 0.8 * ramp(3.05, 3.5, Math.log10(d)) * (1 - ramp(3.9, 4.6, Math.log10(d)));
       lights.visible = glow.value > 0;
 
       her.copy(CAR).divideScalar(d).applyMatrix4(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix);

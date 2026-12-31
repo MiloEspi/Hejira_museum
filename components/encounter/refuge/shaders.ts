@@ -220,7 +220,7 @@ out vec3 vWhere;
 out vec2 vUv;
 void main() {
   vTint = tint;
-  vNormal = normal;
+  vNormal = mat3(modelMatrix) * normal;
   vUv = uv;
   vec4 w = modelMatrix * vec4(position, 1.);
   vWhere = w.xyz;
@@ -258,34 +258,51 @@ export const SPRITE_VERTEX = /* glsl */ `
 in vec3 spot;      // in metres
 in vec4 what;      // which picture, how wide in metres, and how much it leans
 uniform vec3 uRight, uTop;
-uniform float uMetres, uTall;
+uniform float uMetres, uTall, uFlat;   // uFlat: it is the shadow of a cloud, lying on the ground
 uniform vec2 uFade;  // from what size, in pixels, they can be seen
 out vec2 vUv;
-out vec3 vWhere;
+out vec3 vWhere, vSpot;
 out float vAlpha;
 void main() {
+  vSpot = vec3(position.xy * 2., what.y);
   float cell = what.x;
   vec2 corner = position.xy;
   // A tree stands on its foot, and is seen a little from above
   vec3 top = normalize(mix(vec3(0., 0., 1.), uTop, .55));
   vec3 at = spot / uMetres + (uRight * corner.x * what.z + top * (corner.y + .5)) * what.y / uMetres;
   vUv = vec2((mod(cell, 4.) + corner.x + .5) / 4., cell < 4. ? (corner.y + 1.5) / 2. : (corner.y + .5) * .47);
+  if (uFlat > 0.) {
+    vec2 on = spot.xy + spot.z * vec2(1.46, .36) + corner * vec2(what.z, .62) * what.y * 1.08;
+    at = vec3(on, -dot(on, on) / 12742016.) / uMetres;
+  }
   vWhere = at;
   gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
   float size = what.y / uMetres / max(.001, gl_Position.w) * uTall;
   vAlpha = smoothstep(uFade.x, uFade.y, size) * what.w;
+  // The town always stays in the sun
+  if (uFlat > 0.) vAlpha *= smoothstep(1500., 3000., length(spot.xy + spot.z * vec2(1.46, .36) - vec2(0., 400.)) - what.y * .5);
 }
 `;
 
 export const SPRITE_FRAGMENT = /* glsl */ `
 ${COMMON}
 in vec2 vUv;
-in vec3 vWhere;
+in vec3 vWhere, vSpot;
 in float vAlpha;
 out vec4 outColor;
 uniform sampler2D uMap;
 uniform float uHard, uNearFade, uReady;
+uniform float uFlat;
 void main() {
+  if (uFlat > 0.) {
+    // Round and soft, with an edge of its own for each cloud, as it would be from above
+    float turn = atan(vSpot.y, vSpot.x), own = vSpot.z;
+    float edge = .80 + .09 * sin(turn * 3. + own) + .06 * sin(turn * 5. - own * 1.7) + .04 * sin(turn * 9. + own * .6);
+    float dark = (1. - smoothstep(.62, 1.12, length(vSpot.xy) / edge)) * vAlpha;
+    if (dark < .004) discard;
+    outColor = vec4(.12, .20, .26, dark * (.30 + .06 * grain()) * uReady);
+    return;
+  }
   vec4 c = texture(uMap, vUv);
   vec3 to = vWhere - uCam;
   float far = length(to);
@@ -306,7 +323,7 @@ in vec3 spot;
 uniform float uMetres, uDot;
 void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4(spot / uMetres, 1.);
-  gl_PointSize = uDot * clamp(3.4 * 900. / (uMetres * gl_Position.w), 1.7, 5.);
+  gl_PointSize = uDot * clamp(3.4 * 900. / (uMetres * gl_Position.w), 1.7, 3.2);
 }
 `;
 export const LAMP_FRAGMENT = /* glsl */ `
@@ -315,6 +332,6 @@ uniform float uGlow;
 out vec4 outColor;
 void main() {
   float d = length(gl_PointCoord - .5) * 2.;
-  outColor = vec4(1., .86, .50, (1. - smoothstep(.35, 1., d)) * uGlow);
+  outColor = vec4(1., .80, .42, (1. - smoothstep(.35, 1., d)) * uGlow);
 }
 `;
