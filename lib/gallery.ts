@@ -237,11 +237,11 @@ export const JONI_PHOTOS: JoniPhoto[] = [
     alt: "Joni in a black beret, smoking", background: { song: "furry", position: "center" },
   },
   {
-    file: "another skiing, very white joni.jfif", photographer: "Joel Bernstein", proof: `${LIBRARY}4372`,
+    file: "another skiing, very white joni.jpg", photographer: "Joel Bernstein", proof: `${LIBRARY}4372`,
     alt: "Joni skating on a white lake", background: { song: "strange-boy", position: "60% center" },
   },
   {
-    file: "Hejira winter ice black crow smiling.jfif", photographer: "Joel Bernstein", proof: `${LIBRARY}4372`,
+    file: "Hejira winter ice black crow smiling.jpg", photographer: "Joel Bernstein", proof: `${LIBRARY}4372`,
     alt: "Joni smiling on the ice in her cape", background: { song: "hejira", position: "35% center" },
   },
   {
