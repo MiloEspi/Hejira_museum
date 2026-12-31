@@ -64,16 +64,28 @@ Cada sesión escribe **solo** en lo suyo: `components/encounter/<cancion>/`, `st
 
 El sitio se abre en el puerto indicado en cada plan, para no pisar el 3000. En una copia nueva del proyecto hay que correr `npm ci` y crear su `.claude/launch.json` con ese puerto (`npm run dev -- -p 3011`, por ejemplo).
 
+## Lo que enseñó la primera tanda
+
+Refuge, Blue Motel Room y Sharon ya están unidas. Se pueden mirar como ejemplo, además de "Coyote".
+
+- **Entra todo a la vez.** En 1440 × 900, con la barra del reproductor puesta, se ven juntos el dibujo, la línea que canta y los controles. Es lo primero que hubo que corregir en Refuge. En el celular, nada importante queda debajo del botón flotante de la navegación.
+- **Los encuadres cambian.** Que no todas las escenas sean ella de espaldas en el centro: planos desde arriba, una mano, lo que ve ella, un objeto grande, una escena sin nadie.
+- **Los detalles cuentan.** Lo que más gustó fueron las ideas dentro del dibujo: el río debajo de la alfombra, la reina de corazones que llora, la sombra de la serpiente.
+- **Un fondo repetido se nota.** Un pueblo, una calle o una multitud necesitan formas distintas, no la misma casa copiada.
+- **Ejemplos para copiar la técnica:** mover una cámara con la canción sin saltos, `components/encounter/refuge/StepBack.tsx` y `path.ts`; encender y acercar partes de una escena, `components/encounter/blue-motel/`; un mapa que abre partes, `components/encounter/sharon/`.
+- **Si hay una grabación en vivo oficial y se puede insertar:** se agrega a `NIGHTS` y `VIDEOS` en `lib/radio.ts`, como `FORT_WORTH`, más sus créditos en los dos idiomas. Es el único cambio permitido en ese archivo. Sin tiempos confirmados, el dibujo no la sigue y la página lo dice.
+- **La computadora tiene poca memoria.** Un solo servidor por sesión, `npm run build` una vez al final, y apagar el servidor propio cuando la actividad esté unida.
+
 ## Orden
 
-Tres sesiones por vez, cada una en su copia del proyecto y en su rama. La siguiente tanda empieza cuando la anterior está aprobada y unida.
+Cada sesión trabaja en su copia del proyecto y en su rama. No van más de tres trabajando a la vez, por la memoria de la computadora.
 
 | Tanda | Canciones |
 |---|---|
 | Base | Hecha |
-| 1 | Refuge of the Roads · Blue Motel Room · Song for Sharon |
+| 1 | Refuge of the Roads · Blue Motel Room · Song for Sharon. Unidas |
 | 2 | Hejira · Amelia · A Strange Boy |
-| 3 | Furry Sings the Blues · Black Crow |
+| 3 | Furry Sings the Blues · Black Crow. Empiezan cuando se libera lugar |
 
 ## Encargo para abrir cada sesión
 

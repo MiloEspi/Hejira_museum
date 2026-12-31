@@ -42,8 +42,8 @@ export const REFUGE: SpanishSong = {
     },
     "blue-marble": {
       term: "La fotografía de junio",
-      summary: "Nadie sabe qué foto era. Probablemente sea esta.",
-      details: "La fotografía más famosa de la Tierra entera la tomó la tripulación del Apolo 17, el 7 de diciembre de 1972. Ella canta que la tomaron volviendo de la Luna. Si fue esta, iban de ida. La otra candidata es Earthrise (la salida de la Tierra), de 1968, pero en esa la Tierra está a medias en la oscuridad y se ve la Luna delante. No se parece mucho a una bola de bolos.",
+      summary: "Nadie sabe qué foto era. Esta es la más famosa.",
+      details: "Esta la tomó la tripulación del Apolo 17, el 7 de diciembre de 1972. Pero iban camino a la Luna, y ella canta que la suya la tomaron volviendo. La otra foto famosa es Earthrise (la salida de la Tierra), de 1968. En esa la Tierra está a medias en la oscuridad y se ve la Luna delante, así que no se parece mucho a una bola de bolos. Puede ser otra foto, o puede que ella la recuerde a su manera.",
       date: "7 de diciembre de 1972",
       location: "A unos 29 000 km de aquí",
     },

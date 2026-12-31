@@ -592,7 +592,6 @@
 }
 .piece--jaco { --piece-bg: #1f2f38; }
 .piece--crow { --piece-bg: #1d232b; }
-.piece--earth { --piece-bg: #0e0f14; }
 .piece > * {
   max-width: 1060px;
   margin-inline: auto;
@@ -719,8 +718,6 @@
   overflow: hidden;
   background: #000;
 }
-.space__photo { object-fit: cover; }
-.space__earth { object-fit: contain; }
 
 @media (max-width: 620px) {
   .piece__slider { flex-wrap: wrap; justify-content: space-between; }

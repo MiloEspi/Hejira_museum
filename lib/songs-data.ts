@@ -321,7 +321,7 @@ export const SONGS: Song[] = [
     city: "Boulder, CO",
     coords: [-105.27, 40.015],
     symbolDescription:
-      'A photograph of Earth from space (Earthrise / Blue Marble style), or a lone phone booth on an empty road',
+      'A photograph of Earth from space (we don’t know which one), or a lone phone booth on an empty road',
     inspiredBy:
       "Joni visited Chögyam Trungpa, the Tibetan Buddhist teacher, in Boulder, Colorado during her trip across the country in the spring of 1976. The song goes back over the whole journey and ends in a highway service station, in front of a photograph of the Earth from space.",
     highlightQuote:
