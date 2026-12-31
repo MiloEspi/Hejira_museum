@@ -170,11 +170,33 @@ export const UI = {
   "New in Augusta, Maine, on November 26, 1975": "Nueva en Augusta, Maine, el 26 de noviembre de 1975",
   "New in Toronto, on December 1, 1975": "Nueva en Toronto, el 1 de diciembre de 1975",
   "New in Montreal, on December 4, 1975": "Nueva en Montreal, el 4 de diciembre de 1975",
+  "I came to this tour in New Haven, and I just hitched along for the rest of the distance.":
+    "Llegué a esta gira en New Haven, y me quedé a bordo el resto del camino.",
+  "(Applause)": "(Aplausos)",
+  "It’s kind of like running away from home to join the circus.": "Es un poco como escaparse de casa para irse con el circo.",
+  "Anyway, I’ve got this tune that has been growing.": "En fin, tengo esta canción que ha ido creciendo.",
+  "It started off with two verses,": "Empezó con dos estrofas,",
+  "and a couple of nights later I added another one.": "y un par de noches después le agregué otra.",
+  "Last night I got a fourth one.": "Anoche me salió la cuarta.",
+  "I think it’s finished, but I don’t know.": "Creo que está terminada, pero no sé.",
+  "Maybe there’s a couple more chapters to go.": "Quizás falten un par de capítulos.",
+  "But it’s called “Coyote,” and it goes like this.": "Pero se llama “Coyote”, y dice así.",
+  "(She plays the first chords)": "(Toca los primeros acordes)",
+  "Crossed out": "Lo tachado",
+  "is how it is on the record.": "es lo que dice el disco.",
+  "In red": "Lo rojo",
+  "is what she sings in this recording.": "es lo que canta en esta grabación.",
   "Three days later": "Tres días después",
   "Hear the whole song": "Escuchar toda la canción",
   "Hear her tell how it grew": "Escuchar cómo cuenta que fue creciendo",
-  "“Coyote” wasn’t finished when she first sang it in public. Here are its four verses, drawn line by line. You can hear each one on the record, and also on the first night she sang it.":
-    "“Coyote” no estaba terminada cuando la cantó en público por primera vez. Aquí están sus cuatro estrofas, dibujadas verso por verso. Puedes escuchar cada una en el disco, y también en la primera noche en que la cantó.",
+  "“Coyote” wasn’t finished when she first sang it in public. Its verses arrived on different nights. Choose one to see it drawn line by line, and to hear it on the night when it was new.":
+    "“Coyote” no estaba terminada cuando la cantó en público por primera vez. Las estrofas llegaron en noches distintas. Elige una para verla dibujada verso por verso, y para escucharla en la noche en que fue nueva.",
+  "Nov 13": "13 nov.", "Nov 26": "26 nov.", "Dec 1": "1 dic.", "Dec 4": "4 dic.",
+  "Augusta": "Augusta", "On Hejira": "En Hejira",
+  "Joni joins the tour, to play one night. There is no song yet.":
+    "Joni se suma a la gira para tocar una noche. Todavía no hay canción.",
+  "The four verses, in the order of their numbers. The song opens the record.":
+    "Las cuatro estrofas, en el orden de sus números. La canción abre el disco.",
   "This one was there from the first night. It came right after the ranch, and the song ended here.":
     "Esta estuvo desde la primera noche. Venía justo después de la del rancho, y la canción terminaba aquí.",
   "The last verse arrived the night before. She thinks the song is finished, she says, but there may be a couple more chapters.":
@@ -183,8 +205,8 @@ export const UI = {
     "Esa noche se la cantaba a él. Tres días después, en Montreal, donde decía “tú” (“you”) ya decía “él” (“he”).",
   "That night the end was only about the people he was leaving. On the record she says that she has tried to run away too.":
     "Esa noche el final hablaba solo de la gente que él dejaba. En el disco, ella dice que también ha intentado escaparse.",
-  "The words on the page are from the album, recorded in 1976. Augusta was recorded by someone in the audience, so it sounds rough: James Milliken shared it on YouTube. MrBroaderSensibilities shared Toronto there. Montreal comes from her “Archives, Vol. 4,” published in 2024. The dates, and the words that changed, come from “The evolution of Coyote,” by Les Irvin.":
-    "La letra que lees es la del disco, grabado en 1976. Augusta la grabó alguien del público, y por eso suena áspera: James Milliken la compartió en YouTube. Allí mismo, MrBroaderSensibilities compartió Toronto. Montreal viene de sus “Archives, Vol. 4”, publicados en 2024. Las fechas y las palabras que cambiaron salen de “The evolution of Coyote”, de Les Irvin.",
+  "The words are those of the album, recorded in 1976, with the changes of each night written over them. Augusta was recorded by someone in the audience, so it sounds rough: James Milliken shared it on YouTube. MrBroaderSensibilities shared Toronto there. Montreal comes from her “Archives, Vol. 4,” published in 2024. The dates, and the words that changed, come from “The evolution of Coyote,” by Les Irvin.":
+    "La letra es la del disco, grabado en 1976, con los cambios de cada noche escritos encima. Augusta la grabó alguien del público, y por eso suena áspera: James Milliken la compartió en YouTube. Allí mismo, MrBroaderSensibilities compartió Toronto. Montreal viene de sus “Archives, Vol. 4”, publicados en 2024. Las fechas y las palabras que cambiaron salen de “The evolution of Coyote”, de Les Irvin.",
   "His hat hangs by a window with a ranch in the morning, and her beret by a window with a city at night":
     "El sombrero de él cuelga junto a una ventana con un rancho de mañana, y la boina de ella junto a una ventana con una ciudad de noche",
   "A microphone and a tape machine, after four in the morning":

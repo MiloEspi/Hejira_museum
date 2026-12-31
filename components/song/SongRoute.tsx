@@ -11,6 +11,7 @@ import Perspective from "@/components/encounter/Perspective";
 import TwoLives from "@/components/encounter/TwoLives";
 import WhereHePlays from "@/components/encounter/WhereHePlays";
 import WrittenOnTour from "@/components/encounter/WrittenOnTour";
+import { getTourRoad } from "@/lib/tour-road";
 import { getSongBySlug } from "@/lib/songs-data";
 import { shareWith } from "@/lib/share";
 import { getEncounterIn, getFlightIn, getSongContentIn, sayIn } from "@/lib/es";
@@ -44,7 +45,7 @@ export function songMetadata({ locale, slug }: Props): Metadata {
 /** What there is to do on each song, and its name in the navigation */
 function activitiesOf(slug: string, locale: Locale): [UIText, ReactNode][] {
   switch (slug) {
-    case "coyote": return [["The Tour", <WrittenOnTour key="tour" />]];
+    case "coyote": return [["The Tour", <WrittenOnTour key="tour" road={getTourRoad()} />]];
     case "amelia": return [["Last Flight", <LastFlight key="flight" {...getFlightIn(locale)} width={MAP_WIDTH} height={MAP_HEIGHT} />]];
     case "furry": return [["The Ghosts", <GhostStreet key="ghosts" />]];
     case "hejira": return [["The Frets", <FretlessNeck key="frets" />]];

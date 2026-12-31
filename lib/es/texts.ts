@@ -373,6 +373,7 @@ export const TEXTS: Record<string, string> = {
   "The Plaza Hotel in New York. She sat at a window high up in it.":
     "El Hotel Plaza de Nueva York. Ella se sentó junto a una ventana de los pisos altos.",
   "In a war, a white flag means: stop, we want to talk.": "En una guerra, una bandera blanca quiere decir: basta, queremos hablar.",
+  "Sharon Bell, drawn from behind on her farm at sunset, holding the letter": "Sharon Bell, dibujada de espaldas en su granja al atardecer, con la carta en la mano",
   "Studio portrait of Benny Goodman in glasses and a bow tie": "Retrato de estudio de Benny Goodman, con anteojos y corbata de moño",
   "Benny Goodman in 1942.": "Benny Goodman en 1942.",
   "The clarinet was the voice of the dance bands of the 1930s. This is Benny Goodman with his.":

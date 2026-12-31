@@ -79,7 +79,7 @@ export const SOLO_ENCOUNTERS: Record<string, EncounterData> = {
     role: "A friend from childhood",
     years: "Maidstone, Saskatchewan",
     lead: "The song is a letter, and this is who it’s for. One of the two girls wanted to be a singer. The other one wanted a farm.",
-    portrait: PHOTOS.maidstone,
+    portrait: { src: "/illustrations/ref/sharon-bell.svg", width: 800, height: 600, alt: "Sharon Bell, drawn from behind on her farm at sunset, holding the letter" },
     interludeAfter: "maidstone",
     chapters: [
       {

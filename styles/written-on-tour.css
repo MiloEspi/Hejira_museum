@@ -8,7 +8,7 @@
   line-height: 1.55;
 }
 .tour > * {
-  max-width: 1060px;
+  max-width: 1280px;
   margin-inline: auto;
 }
 .tour__heading {
@@ -47,6 +47,18 @@
 .tour__buttons .tour__listen { width: auto; color: #2b1d10; background: #f0b765; }
 .tour__buttons .tour__listen:hover { background: #f7f0e0; }
 .tour__buttons .tour__listen span { color: #6b1f2a; }
+/* The same height for a short sentence and a long one, so that the page doesn't jump */
+.tour__intro .tour__subtitles {
+  max-width: 42em;
+  min-height: 118px;
+  margin-top: 16px;
+  padding: 16px 22px;
+  background: #24110a;
+  border-left: 4px solid #f0b765;
+}
+.tour__intro .tour__subtitles p { max-width: none; margin: 0; font-size: clamp(22px, 2vw, 26px); line-height: 1.35; }
+.tour__intro .tour__subtitles .tour__original { margin-top: 6px; font-size: 19px; font-style: italic; color: #dcc7a6; }
+.tour__intro .tour__subtitles .tour__sound { color: #dcc7a6; }
 .tour button:focus-visible {
   outline: 2px solid #f3ead6;
   outline-offset: 3px;
@@ -60,10 +72,122 @@
   color: #dcc7a6;
 }
 
+/* The map and the nights stay beside the verse while you go down it */
+.tour__table {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+  margin-top: 36px;
+}
+.tour__board { position: sticky; top: 146px; }
+.tour-map {
+  position: relative;
+  background: #e9dcc0;
+  border: 7px solid #fbf6e9;
+  box-shadow: 0 8px 22px rgba(20, 12, 4, 0.38);
+}
+.tour-map__ground { display: block; width: 100%; height: auto; }
+.tour-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tour-map > svg path { fill: none; stroke: #6b1f2a; stroke-linecap: round; }
+.tour-map__road { stroke-width: 2.4; }
+.tour-map__later { stroke-width: 1.5; stroke-dasharray: 0.1 4.5; }
+.tour-map > svg circle { fill: #6b1f2a; }
+.tour-map > svg .tour-map__here { fill: #f0a92e; stroke: #6b1f2a; stroke-width: 1.6; r: 5px; }
+.tour-map__bus { position: absolute; z-index: 1; margin: -29px 0 0 -22px; pointer-events: none; }
+.tour-map__bus svg { display: block; }
+.tour-map__town {
+  position: absolute;
+  padding: 6px 10px;
+  font-size: 19px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #2b1d10;
+  background: none;
+  border: 0;
+  text-shadow: 0 0 3px #f3e8d0, 0 0 3px #f3e8d0, 0 0 5px #f3e8d0, 0 0 5px #f3e8d0;
+}
+button.tour-map__town { cursor: pointer; min-height: 44px; }
+button.tour-map__town:hover { color: #6b1f2a; text-decoration: underline; }
+.tour-map__town--left { transform: translate(calc(-100% - 2px), -50%); }
+.tour-map__town--above { transform: translate(-30%, -100%); margin-top: -18px; }
+.tour-map__town--right { transform: translate(2px, -62%); }
+.tour-map__town--here { font-weight: 700; }
+
+.tour__nights { margin: 18px 0 0; padding: 0 0 0 26px; list-style: none; position: relative; }
+/* The thread that joins the nights */
+.tour__nights::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 12px;
+  bottom: 14px;
+  border-left: 2px dotted #dcc7a6;
+}
+.tour__night { position: relative; }
+.tour__night + .tour__night { margin-top: 12px; }
+.tour__night::before {
+  content: "";
+  position: absolute;
+  left: -25px;
+  top: 8px;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid #f3e6cf;
+  border-radius: 50%;
+  background: #4a2417;
+}
+.tour__night--open::before { background: #f0a92e; }
+.tour__place { font-size: 21px; line-height: 1.4; }
+.tour__place span {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 16px;
+  color: #f0b765;
+  margin-right: 6px;
+}
+.tour__text { font-size: 19px; line-height: 1.35; color: #e8d8bb; }
+.tour__new { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.tour__pick {
+  min-height: 44px;
+  padding: 6px 14px 6px 8px;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1.2;
+  color: #f3e6cf;
+  background: rgba(243, 230, 207, 0.1);
+  border: 1px solid rgba(243, 230, 207, 0.45);
+  cursor: pointer;
+}
+.tour__pick:hover { background: rgba(243, 230, 207, 0.22); }
+.tour__pick span {
+  display: inline-block;
+  width: 1.4em;
+  text-align: center;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 18px;
+  color: #f0b765;
+}
+.tour__pick[aria-pressed="true"] { color: #2b1d10; background: #f0b765; border-color: #f0b765; }
+.tour__pick[aria-pressed="true"] span { color: #6b1f2a; }
+.tour__next {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 20px;
+  text-align: right;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 19px;
+  color: #2b1d10;
+  background: #f0b765;
+  border: 0;
+  cursor: pointer;
+}
+.tour__next:hover { background: #f7f0e0; }
+
 /* One verse, on its sheet */
 .verse {
-  --side: clamp(20px, 3vw, 40px);
-  margin-top: 44px;
+  --side: clamp(20px, 2.6vw, 36px);
   color: #2b1d10;
   background: #f7f0e0;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
@@ -125,6 +249,14 @@
   transition: background-color 0.25s ease;
 }
 .strip__line--sung { background: #f3c87c; }
+/* What she sang that night, written over the words of the record */
+.verse del { color: #7a684f; text-decoration: line-through; text-decoration-color: #9c2a38; text-decoration-thickness: 2px; }
+.verse ins { color: #8a1c2b; font-style: italic; text-decoration: none; }
+.strip__line--sung del { color: #6b5636; }
+.strip__line--sung ins { color: #7a1422; }
+.strip__line--new del, .strip__line--new ins { display: block; }
+.strip__line--new del { font-size: 0.86em; }
+.verse__key { padding: 18px calc(var(--side) + 10px) 0; }
 
 .verse__change { padding: 18px calc(var(--side) + 10px) 36px; }
 .verse__change span {
@@ -141,10 +273,23 @@
   margin-top: 14px;
 }
 
+@media (min-width: 1041px) and (max-height: 880px) {
+  .tour-map { width: 270px; }
+  .tour-map__town { font-size: 17px; }
+  .tour__night--quiet .tour__text { display: none; }
+  .tour__night + .tour__night { margin-top: 8px; }
+}
+@media (max-width: 1040px) {
+  .tour__table { grid-template-columns: minmax(0, 1fr); }
+  .tour__board { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px; }
+  .tour__nights { margin-top: 0; }
+}
 @media (max-width: 860px) {
+  .tour__board { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .strip { display: flex; flex-direction: column; }
   .verse__takes { grid-auto-flow: row; }
   .tour__buttons .tour__listen { width: 100%; }
+  .tour__intro .tour__subtitles { min-height: 200px; padding: 14px 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .strip__line, .strip__picture img { transition: none; }
