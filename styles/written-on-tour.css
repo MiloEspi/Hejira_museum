@@ -28,25 +28,9 @@
   gap: 12px;
   margin-top: 22px;
 }
-.tour__listen {
-  display: block;
-  width: 100%;
-  min-height: 60px;
-  padding: 12px 20px;
-  text-align: left;
-  font-family: var(--font-courier-prime), monospace;
-  font-size: 18px;
-  line-height: 1.3;
-  color: #f7f0e0;
-  background: #2b1d10;
-  border: 0;
-  cursor: pointer;
-}
-.tour__listen:hover { background: #6b1f2a; }
-.tour__listen span { display: inline-block; width: 1.4em; color: #f0b765; }
-.tour__buttons .tour__listen { width: auto; color: #2b1d10; background: #f0b765; }
-.tour__buttons .tour__listen:hover { background: #f7f0e0; }
-.tour__buttons .tour__listen span { color: #6b1f2a; }
+.tour__buttons .hear { width: auto; color: #2b1d10; background: #f0b765; }
+.tour__buttons .hear:hover { background: #f7f0e0; }
+.tour__buttons .hear span { color: #6b1f2a; }
 /* The same height for a short sentence and a long one, so that the page doesn't jump */
 .tour__intro .tour__subtitles {
   max-width: 42em;
@@ -221,41 +205,13 @@ button.tour-map__town:hover { color: #6b1f2a; text-decoration: underline; }
   gap: 1px;
   margin-inline: var(--side);
 }
-.strip {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 28px 20px;
-  margin: 0;
-  padding: 24px var(--side) 8px;
-  list-style: none;
-}
-/* Two in the first row and three in the second. What is left fills the third, be it two or three. */
-.strip__moment { grid-column: span 3; }
-.strip__moment:nth-child(n + 3):nth-child(-n + 5),
-.strip__moment:nth-child(6):nth-last-child(3),
-.strip__moment:nth-child(6):nth-last-child(3) ~ .strip__moment { grid-column: span 2; }
-.strip__picture { display: block; width: 100%; padding: 0; background: none; border: 0; cursor: pointer; }
-.strip__picture img { display: block; width: 100%; height: auto; transition: opacity 0.4s ease; }
-/* The others step back, but their words can still be read */
-.strip--on img { opacity: 0.5; }
-.strip--on .strip__moment--now img, .strip--on .strip__picture:hover img, .strip--on .strip__picture:focus-visible img { opacity: 1; }
-.strip__moment--now .strip__picture { box-shadow: 0 0 0 5px #f0a92e; }
-.strip__lines { margin-top: 12px; padding-inline: 10px; }
-.strip__line {
-  display: block;
-  margin-inline: -10px;
-  padding: 1px 10px;
-  line-height: 1.42;
-  transition: background-color 0.25s ease;
-}
-.strip__line--sung { background: #f3c87c; }
 /* What she sang that night, written over the words of the record */
 .verse del { color: #7a684f; text-decoration: line-through; text-decoration-color: #9c2a38; text-decoration-thickness: 2px; }
 .verse ins { color: #8a1c2b; font-style: italic; text-decoration: none; }
 .strip__line--sung del { color: #6b5636; }
 .strip__line--sung ins { color: #7a1422; }
-.strip__line--new del, .strip__line--new ins { display: block; }
-.strip__line--new del { font-size: 0.86em; }
+.line--new del, .line--new ins { display: block; }
+.line--new del { font-size: 0.86em; }
 .verse__key { padding: 18px calc(var(--side) + 10px) 0; }
 
 .verse__change { padding: 18px calc(var(--side) + 10px) 36px; }
@@ -286,11 +242,7 @@ button.tour-map__town:hover { color: #6b1f2a; text-decoration: underline; }
 }
 @media (max-width: 860px) {
   .tour__board { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .strip { display: flex; flex-direction: column; }
   .verse__takes { grid-auto-flow: row; }
-  .tour__buttons .tour__listen { width: 100%; }
+  .tour__buttons .hear { width: 100%; }
   .tour__intro .tour__subtitles { min-height: 200px; padding: 14px 18px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .strip__line, .strip__picture img { transition: none; }
 }

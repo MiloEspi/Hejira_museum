@@ -1,0 +1,75 @@
+/* ─── WHAT THE PIECES OF ALL THE SONGS SHARE: components/encounter/song ─── */
+
+/* The button that plays a part of a song */
+.hear {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 20px;
+  text-align: left;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 18px;
+  line-height: 1.3;
+  color: #f7f0e0;
+  background: #2b1d10;
+  border: 0;
+  cursor: pointer;
+}
+.hear:hover { background: #6b1f2a; }
+.hear span { display: inline-block; width: 1.4em; color: #f0b765; }
+
+/* Drawings that light up with the song. The sheet can say in --side how far it stays from the edges. */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 28px 20px;
+  margin: 0;
+  padding: 24px var(--side, 20px) 8px;
+  list-style: none;
+}
+/* Two in the first row and three in the second. What is left fills the third, be it two or three. */
+.strip__moment { grid-column: span 3; }
+.strip__moment:nth-child(n + 3):nth-child(-n + 5),
+.strip__moment:nth-child(6):nth-last-child(3),
+.strip__moment:nth-child(6):nth-last-child(3) ~ .strip__moment { grid-column: span 2; }
+.strip__picture { display: block; width: 100%; padding: 0; background: none; border: 0; cursor: pointer; }
+.strip__picture img { display: block; width: 100%; height: auto; transition: opacity 0.4s ease; }
+/* The others step back, but their words can still be read */
+.strip--on img { opacity: 0.5; }
+.strip--on .strip__moment--now img, .strip--on .strip__picture:hover img, .strip--on .strip__picture:focus-visible img { opacity: 1; }
+.strip__moment--now .strip__picture { box-shadow: 0 0 0 5px #f0a92e; }
+.strip__lines { margin-top: 12px; padding-inline: 10px; }
+.strip__line {
+  display: block;
+  margin-inline: -10px;
+  padding: 1px 10px;
+  line-height: 1.42;
+  transition: background-color 0.25s ease;
+}
+.strip__line--sung { background: #f3c87c; }
+
+/* The line she is singing */
+.sung-line {
+  min-height: 2.7em;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* A part of a drawing that can be tapped */
+.spot {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.spot:focus-visible { outline: 3px solid #f0a92e; outline-offset: 2px; }
+
+@media (max-width: 860px) {
+  .strip { display: flex; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip__line, .strip__picture img { transition: none; }
+}
