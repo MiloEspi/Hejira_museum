@@ -1,23 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { SYMBOL_MAP } from "@/components/shared/SymbolSVG";
 import { JOURNEYS } from "@/lib/journey-data";
 import { SONG_PLACES } from "@/lib/map-stops";
 import { SONGS } from "@/lib/songs-data";
+import Keepsake from "./Keepsake";
+import SongCut from "./SongCut";
 
 /** The nine songs as plain links, in the order of the record */
 export default function SongList() {
   return (
     <nav className="map-songs" aria-labelledby="map-songs-title">
+      <div className="map-songs__things">
+        {/* On a phone the corners of the map are for the songs, so all four lie here */}
+        <Keepsake what="feather" />
+        <Keepsake what="motel-key" />
+        <Keepsake what="postcard" />
+        <Keepsake what="car-keys" />
+      </div>
       <h2 id="map-songs-title">The nine songs</h2>
       <ol>
         {SONGS.map((song) => {
-          const Symbol = SYMBOL_MAP[song.slug];
           return (
             <li key={song.slug} data-journey={song.journey}>
               <Link href={`/song/${song.slug}`}>
-                <span className="map-songs__symbol" aria-hidden="true"><Symbol size={56} /></span>
+                <span className="map-songs__symbol" aria-hidden="true"><SongCut slug={song.slug} /></span>
                 <span>
                   <strong>{song.title}</strong>
                   <span className="map-songs__where">{SONG_PLACES[song.slug].where}</span>

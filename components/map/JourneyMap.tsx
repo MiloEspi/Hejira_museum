@@ -3,15 +3,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import RadioSlot from "@/components/radio/RadioSlot";
 import RadioStrip from "@/components/radio/RadioStrip";
-import { SYMBOL_MAP } from "@/components/shared/SymbolSVG";
 import { JOURNEYS, getJourneyBySlug } from "@/lib/journey-data";
 import { SONG_PLACES, SOURCES, STOPS } from "@/lib/map-stops";
 import { PHOTOS } from "@/lib/photos";
 import { MAP_HEIGHT, MAP_WIDTH, ROUTES, project, segmentsOf } from "@/lib/routes-coords";
 import { SONGS, getSongBySlug, type JourneySlug } from "@/lib/songs-data";
+import Keepsake from "./Keepsake";
 import MapView, { placed, type MapTarget } from "./MapView";
 import PhotoPlate from "./PhotoPlate";
 import SongCard from "./SongCard";
+import SongCut, { cutSize } from "./SongCut";
 import StopCard, { Note } from "./StopCard";
 import { TicketFace, Way } from "./Ticket";
 import Vehicle from "./Vehicle";
@@ -159,8 +160,8 @@ function fitTip(marker: HTMLElement) {
   const half = tip.offsetWidth / 2 + 8;
   const nudge = Math.max(frame.left + half - center, 0) || Math.min(frame.right - half - center, 0);
   tip.style.setProperty("--nudge", `${nudge}px`);
-  // The name of the song may be on that side too: 34px
-  const room = tip.offsetHeight + 42;
+  // The name of the song may be on that side too: 42px
+  const room = tip.offsetHeight + 50;
   tip.toggleAttribute("data-above", bottom + room > frame.bottom && top - room > frame.top);
 }
 
@@ -268,6 +269,7 @@ export default function JourneyMap() {
             target={mapTarget}
             onPick={pickStop}
             label={journey ? `Map of the ${getJourneyBySlug(journey).name}` : "Map of the nine songs"}
+            around={!journey && <><Keepsake what="feather" /><Keepsake what="motel-key" /></>}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- a backdrop that has to stretch with the zoom */}
             <img className="map-paint" src="/maps/journey-ground.webp" alt="" draggable={false} />
@@ -325,7 +327,6 @@ export default function JourneyMap() {
             )}
 
             {!journey && SONGS.map((s) => {
-              const Symbol = SYMBOL_MAP[s.slug];
               const point = project(s.coords);
               const place = placeOf(s.slug);
               return (
@@ -341,12 +342,12 @@ export default function JourneyMap() {
                   aria-haspopup="dialog"
                   aria-expanded={openSong === s.slug}
                   aria-label={`${s.title}, ${SONG_PLACES[s.slug].where}`}
-                  style={placed(point)}
+                  style={{ ...placed(point), ...cutSize(s.slug) }}
                   onPointerEnter={(e) => fitTip(e.currentTarget)}
                   onFocus={(e) => fitTip(e.currentTarget)}
                   onClick={() => setOpenSong(s.slug)}
                 >
-                  <span aria-hidden="true"><Symbol size={64} /></span>
+                  <SongCut slug={s.slug} />
                   <b aria-hidden="true">{s.title}</b>
                   <i className="map-tip" aria-hidden="true">
                     <strong>{place.name}</strong>

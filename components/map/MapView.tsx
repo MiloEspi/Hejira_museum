@@ -82,13 +82,15 @@ const middle = (touches: TouchList, frame: DOMRect) => {
  * of the drawing, so they keep their size when the map grows.
  */
 export default function MapView({
-  target, children, onPick, label,
+  target, children, onPick, label, around,
 }: {
   target: MapTarget;
   children: ReactNode;
   /** A click on the map itself: the point in units of the drawing, and the scale */
   onPick?: (x: number, y: number, k: number) => void;
   label: string;
+  /** What lies on the frame and doesn't move with the map */
+  around?: ReactNode;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Size | null>(null);
@@ -237,7 +239,7 @@ export default function MapView({
   };
 
   return (
-    <div className="map-view" role="group" aria-label={label}>
+    <div className={`map-view${moved?.key === target.key ? " is-moved" : ""}`} role="group" aria-label={label}>
       <div
         ref={frameRef}
         className={`map-view__frame${holding ? " is-held" : ""}`}
@@ -260,6 +262,7 @@ export default function MapView({
           {children}
         </div>
       </div>
+      {around}
       <div className="map-view__zoom">
         <button type="button" onClick={() => zoomBy(1.5)} aria-label="Zoom in">+</button>
         <button type="button" onClick={() => zoomBy(1 / 1.5)} aria-label="Zoom out">−</button>

@@ -18,12 +18,14 @@ def P(lon, lat):
 def PP(*q): return [P(*p) for p in q]
 
 # ── what has to stay readable (as in JourneyMap.tsx and map-stops.ts): the markers of the songs, their names, and the names of the regions ──
-SONGS = [(-107.535,52.321,'s','Coyote'),(-111,35,'s','Amelia'),(-90.05,35.14,'w','Furry Sings the Blues'),(-69.519,44.033,'n','A Strange Boy'),(-89.416,43.1,'s','Hejira'),(-74.116,40.633,'e','Song for Sharon'),(-123.833,49.5,'s','Black Crow'),(-80.85,32,'s','Blue Motel Room'),(-105.27,40.015,'n','Refuge of the Roads')]
+# where, the side of the title, and the size and the step aside of the figure: the same as in SongCut.tsx
+SONGS = [(-107.535,52.321,'s','Coyote',71,100,0,0),(-111,35,'s','Amelia',102,92,0,0),(-90.05,35.14,'w','Furry Sings the Blues',84,101,0,0),(-69.519,44.033,'n','A Strange Boy',92,85,8,-16),(-89.416,43.1,'s','Hejira',102,85,0,0),(-74.116,40.633,'e','Song for Sharon',94,87,-2,18),(-123.833,49.5,'s','Black Crow',102,77,0,0),(-80.85,32,'s','Blue Motel Room',88,97,0,0),(-105.27,40.015,'n','Refuge of the Roads',90,90,0,0)]
 REGIONS = [(-105.6,45.2,'the Rockies'),(-96.3,41.3,'the plains'),(-99.6,31.6,'Texas'),(-86.4,31.9,'the South'),(-91.6,53.4,'Canada'),(-86.5,50.6,'Ontario'),(-107.2,31.2,'the desert'),(-106,55.5,'Saskatchewan')]
 KEEP = []
-for lon, lat, side, name in SONGS:
-    x, y = P(lon, lat); w = len(name) * 12.5; KEEP.append((x-45, y-45, x+45, y+45))
-    KEEP.append({'s':(x-w/2,y+42,x+w/2,y+78),'n':(x-w/2,y-78,x+w/2,y-42),'e':(x+42,y-18,x+54+w,y+18),'w':(x-54-w,y-18,x-42,y+18)}[side])
+for lon, lat, side, name, fw, fh, dx, dy in SONGS:
+    # on a wide screen a unit of the map is about .78 pixels
+    x, y = P(lon, lat); x += dx/.78; y += dy/.78; w = len(name)*12.5; a, b = fw/1.56+4, fh/1.56+4; KEEP.append((x-a, y-b, x+a, y+b))
+    KEEP.append({'s':(x-w/2,y+b,x+w/2,y+b+40),'n':(x-w/2,y-b-40,x+w/2,y-b),'e':(x+a,y-20,x+a+12+w,y+20),'w':(x-a-12-w,y-20,x-a,y+20)}[side])
 for lon, lat, name in REGIONS: x, y = P(lon, lat); KEEP.append((x-len(name)*6.2, y-15, x+len(name)*6.2, y+15))
 def free(x, y, w, h): return not any(x+w/2 > a and x-w/2 < c and y > b and y-h < d for a, b, c, d in KEEP)
 
@@ -62,6 +64,8 @@ BIOMES = [ # colour, strength, blur, outline
  ('#8fa878', .85, 12, [(-83.4,30.6),(-80.6,30.6),(-79.6,26.6),(-80.6,24.8),(-82.4,26.6)]),                        # Florida
 ]
 RIVERS = [ # traced by hand
+ (2.3,[(-111.5,45.9),(-111,47.6),(-107,47.8),(-103.9,48),(-101,46.8),(-100.4,44.4),(-97.4,42.8),(-95.9,41.2),(-94.7,39.1),(-92.2,38.6),(-90.2,38.7)]),
+ (2.2,[(-80,40.4),(-81.7,39),(-84.5,39.1),(-86.6,37.9),(-89.1,37)]),
  (3.2,[(-95.2,47.2),(-93.4,45),(-91.2,43.4),(-90.4,41.6),(-91.4,40.2),(-90.2,38.6),(-89.3,37),(-89.9,35.4),(-91.1,33.4),(-91.4,31.4),(-90.4,30),(-89.3,29.1)]),
  (2.4,[(-106.4,40.2),(-108.6,39.1),(-110,38.2),(-111.5,36.9),(-113.6,36.2),(-114.7,36),(-114.5,34.2),(-114.8,32.4)]),
  (2.2,[(-106.6,37.6),(-106,36),(-106.9,34),(-106.5,31.8),(-104.4,29.6),(-102.6,29.7),(-100.5,28.6),(-99.2,26.4),(-97.3,25.95)]),
@@ -101,14 +105,14 @@ def ground(S, full):
     a.append('</g>')
     a.append(f'<path d="{S["land"]}" fill="#e8d9b6"/>')
     a.append('<g mask="url(#ms)">')
-    for c, o, b, q in BIOMES: a.append(f'<path d="{curve(PP(*q))}" fill="{c}" opacity="{o*.68:.2f}" filter="{spread(b)}"/>')
+    for c, o, b, q in BIOMES: a.append(f'<path d="{curve(PP(*q))}" fill="{c}" opacity="{o*.9:.2f}" filter="{spread(b)}"/>')
     a.append(f'<rect width="{W}" height="{H}" filter="url(#mist)" opacity=".5"/>')
     # a worn edge, on the inside of the coast
     a.append(f'<path d="{S["coast"]}" fill="none" stroke="#8a6a48" stroke-width="7" filter="{spread(4)}" opacity=".35"/>')
     for w, q in RIVERS:
         p = [(x, y) for x, y, *_ in along(PP(*q), 9)] + [P(*q[-1])]
         p = [(x+R(-2,2), y+R(-2,2)) if 0 < i < len(p)-1 else (x, y) for i, (x, y) in enumerate(p)]
-        a.append(brush(p, w*.85, '#a3bbb6', taper=(.35,1)))
+        a.append(brush(p, w*.9, '#96b4b3', taper=(.35,1)))
     for q in LAKES: a.append(fill(curve(PP(*q)), '#aac2bf', 'stroke="#6d6a5c" stroke-width=".8"'))
     a.append('</g>')
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"><defs>{"".join(defs)}</defs>{"".join(a)}</svg>'
@@ -168,7 +172,7 @@ def pine(a, x, y, h, C=PINE):
     a.add(fill(poly([(x,y-h)]+L+[(x,y-h*.1)]+Q[::-1]), base), fill(poly([(x,y-h),(x+w*.06,y-h*.6),(x-w*.05,y-h*.4),(x+w*.12,y-h*.1)]+Q[::-1]), dark))
     for i in range(1,4): u = i/4; a.add(brush([(x-w*u*.95,y-h*(1-u*.86)+h*.01),(x-w*u*.5,y-h*(1-u*.84)-h*.04),(x-w*.03,y-h*(1-u*.8)-h*.06)], h*.05+.4, light, taper=(.2,.1)))
 
-GREEN = ('#83915d','#b3b97d','#55643f'); RUST = ('#b8693c','#e2a35c','#7c3f2c'); GOLD = ('#cf9a43','#efc878','#96652f')
+GREEN = ('#83915d','#b3b97d','#55643f'); RUST = ('#b8693c','#e2a35c','#7c3f2c'); WINE = ('#9c4a38','#cf7f56','#642c2b'); GOLD = ('#cf9a43','#efc878','#96652f')
 def tree(a, x, y, h, C=GREEN):
     base, light, dark = C; r = h*.36; cy = y-h*.62; a.add(brush([(x,y+1),(x+.4,y-h*.25),(x,y-h*.5)], h*.1+.6, '#5a4236', taper=(1,.8)))
     a.add(fill(curve(ring(x, cy, r, h*.4, 8, .13)), base), fill(curve([(x+r*.1,cy-h*.32),(x+r*.75,cy-h*.2),(x+r*.98,cy+h*.06),(x+r*.6,cy+h*.33),(x-r*.1,cy+h*.36),(x+r*.3,cy+h*.1)]), dark, 'opacity=".75"'))
@@ -241,30 +245,34 @@ def relief(land):
     def chain(q, step, rows, h, C, snow, haze, wide=1.25, off=17):
         for r in range(rows):
             for x, y, nx, ny in along(PP(*q), step):
-                o = (r-(rows-1)/2)*off+R(-13,13); H1 = h*R(.72,1.14)*(1-.16*abs(r-(rows-1)/2)); X, Y = x+nx*o+R(-4,4), y+ny*o+(step*.45 if r % 2 else 0)
+                o = (r-(rows-1)/2)*off+R(-7,7); H1 = h*R(.72,1.14)*(1-.16*abs(r-(rows-1)/2)); X, Y = x+nx*o+R(-4,4), y+ny*o+(step*.45 if r % 2 else 0)
                 a.try_put(X, Y, H1*wide*.8, H1, H1*.62, peak, H1*wide*R(.9,1.15), H1, C, snow and snow*R(.8,1.15), haze)
-    # The mountains carry the relief: one line of them, with air in between
-    chain([(-126.5,56.6),(-122.6,54.4),(-118.8,52.6),(-116,50.9),(-114.2,49.2),(-113.2,47.4)], 40, 1, 46, COLD, .42, '#cfc4b0')
-    chain([(-112.4,46.6),(-110.6,44.8),(-109.6,43.2),(-107.4,41.6),(-106.7,39.6),(-106.4,37.6),(-105.7,35.8)], 40, 1, 43, ROCK, .36, '#cfc4b0')
-    chain([(-129.6,55.4),(-127,53),(-124.6,51.2)], 46, 1, 36, COLD, .4, '#b9c1a4')
-    chain([(-121.4,48.4),(-121.8,44.4),(-122,42.2)], 52, 1, 30, ROCK, .36, '#b9c1a4')
-    chain([(-120.4,39.6),(-118.4,36.4)], 38, 1, 30, SIERRA, .3, '#e0cfae')
-    chain([(-107.6,28.4),(-105.4,24.6),(-104,22)], 50, 1, 26, DRY, 0, '#dfc9a2')
+    # The mountains first, since the rest makes room for them
+    chain([(-126.5,56.6),(-122.6,54.4),(-118.8,52.6),(-116,50.9),(-114.2,49.2),(-113.2,47.4)], 34, 2, 47, COLD, .42, '#b7ab98', off=22)
+    chain([(-112.4,46.6),(-110.6,44.8),(-109.6,43.2),(-107.4,41.6),(-106.7,39.6),(-106.4,37.6),(-105.7,35.8)], 33, 2, 44, ROCK, .36, '#b7ab98', off=22)
+    chain([(-130.4,56.4),(-127,53),(-124.6,51.2),(-122,49.8)], 34, 1, 42, COLD, .4, '#93a583')
+    chain([(-121.4,48.8),(-121.6,46.8),(-121.8,44.4),(-122,42.2)], 36, 1, 35, ROCK, .36, '#93a583')
+    chain([(-120.6,40),(-119.6,38.2),(-118.4,36.2)], 27, 1, 35, SIERRA, .3, '#ddc49c')
+    chain([(-115.4,44.8),(-114.2,43.8)], 34, 1, 32, ROCK, .28, '#b7ab98')
+    for q in [((-117.2,41),(-117,39.8)),((-115,39.6),(-114.8,38.8))]: chain(q, 40, 1, 19, DRY, 0, '#ddc49c', 1.7)
+    chain([(-108.6,29.6),(-107,27),(-105.4,24.6),(-104,22)], 38, 1, 31, DRY, 0, '#d8b98a')
+    chain([(-101,25.8),(-100,24),(-99.4,22)], 44, 1, 27, DRY, 0, '#d8b98a')
     # the old eastern ones
     BLUE = ('#7e8c70','#b0b68a','#4e5e55'); FALL = ('#a2714a','#d9a566','#6b4438')
     def hills(q, step, rows, h, C, haze):
         for r in range(rows):
             for x, y, nx, ny in along(PP(*q), step): X, Y = x+nx*(r*17-8)+R(-4,4), y+ny*(r*17-8)+(15 if r else 0); a.try_put(X, Y, h*1.7, h, h*1.25, hill, h*R(2.1,2.6), h*R(.8,1.15), C, haze)
-    hills([(-84.4,34.8),(-82.4,36.2),(-80.4,37.9),(-78.8,39.6),(-77.4,41.2)], 38, 1, 21, BLUE, '#8f9b76')
-    hills([(-72.6,43.4),(-71,44.8)], 34, 1, 20, FALL, '#d3b48c')
+    hills([(-84.4,34.8),(-82.4,36.2),(-80.4,37.9),(-78.8,39.6),(-77.4,41.2)], 36, 2, 22, BLUE, '#8f9b76')
+    hills([(-74.8,43.6),(-74,44.4)], 24, 1, 21, FALL, '#c69a68'); hills([(-72.4,43.4),(-71,44.8)], 32, 1, 20, FALL, '#c69a68')
+    hills([(-94,35.9),(-92.4,36.6)], 28, 1, 14, ('#93995f','#c0bf85','#626b45'), '#a0a975')
     # the desert of "Amelia"
-    for lon, lat, w, h, s in [(-110.6,37.5,54,33,0),(-109,37.2,24,31,1),(-113.8,35.4,44,25,0)]:
-        x, y = P(lon, lat); a.try_put(x, y, w*.8, h, w*.7, mesa, w, h, bool(s))
-    for lon, lat, h in [(-112.8,32.3,25),(-111.9,31.7,18)]: x, y = P(lon, lat); a.try_put(x, y, h*.6, h, 16, cactus, h)
-    # the wheat of Saskatchewan, and one barn on the plains
-    for lon, lat, f, h in [(-104.6,51.6,elevator,34),(-98.4,38.6,barn,19)]:
+    for lon, lat, w, h, s in [(-112.6,37.7,38,24,0),(-109.4,37.9,34,30,1),(-106.9,36.2,40,22,0),(-116.1,36.4,32,20,0),(-115.3,34.3,28,18,0)]:
+        x, y = P(lon, lat); print('' if a.try_put(x, y, w*.8, h, w*.7, mesa, w, h, bool(s)) else f'  no room: mesa {lon} {lat}', end='')
+    for lon, lat, h in [(-114.3,31.9,24),(-111.4,29.6,20),(-106,32.8,18)]: x, y = P(lon, lat); print('' if a.try_put(x, y, h*.6, h, 16, cactus, h) else f'  no room: cactus {lon} {lat}', end='')
+    # wheat, and what stands in it
+    for lon, lat, f, h in [(-111.6,51.5,elevator,30),(-101.6,51.9,elevator,34),(-99.6,48,barn,20),(-97.8,39,barn,20),(-93,42,barn,19)]:
         x, y = P(lon, lat); a.try_put(x, y, h*.9, h, h*1.25, f, h)
-    for lon, lat, w in [(-103,53.2,50),(-99.6,45.6,44),(-101.4,38.8,42)]:
+    for lon, lat, w in [(-103,53,54),(-110.6,53.2,46),(-102.3,50.2,50),(-101,45.4,46),(-98.2,44,38),(-101.4,39.2,46),(-88.4,40.2,34)]:
         x, y = P(lon, lat); a.try_put(x, y, w, w*.32, w*.8, furrows, w)
     def scatter(q, n, w, h, gap, f, *args, group=(3, 8), apart=46):
         """In groves, with clearings between them: evenly spread it looks like wallpaper"""
@@ -279,30 +287,33 @@ def relief(land):
                 if m > 0 and inside(Z, x, y) and a.try_put(x, y, w, h, gap, f, *[v() if callable(v) else v for v in args]): m -= 1; n -= 1
             if n < before: groves.append((X, Y))
     size = lambda l, u: (lambda: R(l, u)*1.18); pick = lambda *c: (lambda: random.choice(c))
-    # one or two groves in each region are enough to say what grows there
-    scatter([(-112.6,53.8),(-103,53.4),(-99,50.6),(-104,50),(-112,50.4)], 9, 12, 17, 16, wheat, size(12,15), group=(3,3), apart=80)
-    scatter([(-102.6,47.6),(-98,47.6),(-98,37.6),(-102,37.6)], 6, 12, 17, 16, wheat, size(12,15), group=(3,3), apart=130)
-    scatter([(-129,55),(-122.4,50.6),(-121.6,49.2),(-125.4,49.2)], 8, 7, 24, 12, pine, size(17,23), group=(3,4), apart=60)
-    scatter([(-124,47.6),(-122.6,47.4),(-122.8,42),(-124,42)], 7, 7, 22, 12, pine, size(15,21), group=(3,4), apart=80)
-    scatter([(-112,57),(-99,56.6),(-99,54.6),(-110,55.2)], 7, 7, 18, 12, pine, size(13,18), pick(NORTH), group=(3,4), apart=110)
-    scatter([(-94,54.6),(-94,50),(-85,48.8),(-81,49),(-82,52)], 13, 7, 18, 12, pine, size(13,18), pick(NORTH), group=(3,4), apart=110)
-    scatter([(-77.6,52),(-77.6,47.6),(-73,47.6),(-67,50.4),(-68,53)], 10, 7, 18, 12, pine, size(13,18), pick(NORTH), group=(3,4), apart=110)
-    scatter([(-93,47.4),(-90,46.6),(-86.6,46.2),(-88.6,44.4),(-92,44.4)], 7, 7, 18, 12, pine, size(13,18), pick(SNOWPINE), group=(3,4), apart=50)
-    scatter([(-78,42.6),(-75.4,43.8),(-73.6,43),(-74.4,41.6),(-77.6,41.8)], 6, 9, 15, 14, tree, size(13,16), pick(RUST, GOLD), group=(3,3), apart=50)
-    scatter([(-88,41),(-83,41),(-83.4,39.4),(-88,39)], 4, 9, 15, 14, tree, size(12,15), pick(GREEN, GOLD), group=(4,4), apart=90)
-    scatter([(-94,33.6),(-91.8,33.4),(-91.8,31),(-94,31)], 4, 9, 16, 14, tree, size(13,16), group=(4,4), apart=90)
-    scatter([(-88,35.4),(-85.6,35.2),(-83,33),(-88.4,33)], 4, 9, 16, 14, tree, size(13,16), group=(4,4), apart=90)
-    scatter([(-79.4,36.4),(-77.4,36.4),(-78.6,34.8),(-80.4,35)], 3, 9, 16, 14, tree, size(13,16), group=(3,3), apart=90)
-    scatter([(-81.8,28.8),(-81.2,28.6),(-80.6,26.4),(-81.4,26.4)], 4, 9, 20, 13, palm, size(17,22), group=(2,2), apart=36)
-    scatter([(-118.6,41.6),(-114.6,41.6),(-114.6,39),(-118,39)], 5, 10, 9, 17, scrub, size(7,10), group=(2,3), apart=60)
-    scatter([(-103,32.6),(-99.6,33),(-98.6,29.6),(-101.6,29.8)], 5, 10, 9, 17, scrub, size(7,10), group=(2,3), apart=60)
+    # Every region keeps its own plant, in groves with bare ground between them
+    scatter([(-114,54.2),(-103,53.6),(-98,50),(-97,45),(-97,37.4),(-101.6,37),(-103.4,43),(-105,47.4),(-112.6,50)], 42, 12, 17, 16, wheat, size(12,16), group=(3,4), apart=62)
+    scatter([(-133,57),(-128,56),(-121.6,50.8),(-121.4,49.2),(-125,48.4),(-132,53)], 26, 7, 24, 12, pine, size(17,26), group=(3,5), apart=44)
+    scatter([(-124.6,48.4),(-122.4,48.6),(-122.6,42),(-123.4,39),(-124.4,40)], 20, 7, 22, 12, pine, size(15,23), group=(3,5), apart=50)
+    scatter([(-120.8,54.6),(-117,52),(-114.8,49.6),(-119,48.4),(-121,50)], 11, 7, 20, 12, pine, size(14,20), group=(3,4), apart=56)
+    scatter([(-117.6,48.6),(-114,48.6),(-111,45.4),(-107,43.6),(-104.6,38),(-107.6,37),(-109.8,41),(-115.6,45)], 16, 7, 18, 11, pine, size(13,18), group=(3,4), apart=64)
+    scatter([(-122,58),(-98,58),(-96,54),(-112,55)], 20, 7, 20, 11, pine, size(13,19), pick(NORTH, PINE), group=(3,5), apart=74)
+    scatter([(-96,57),(-95,49.4),(-84,47.6),(-80.4,46.6),(-78,52),(-86,57)], 40, 7, 20, 11, pine, size(13,20), pick(NORTH, PINE), group=(4,6), apart=78)
+    scatter([(-79,53),(-79,46.8),(-73.6,46.4),(-66,49.6),(-58,53),(-66,57)], 32, 7, 20, 11, pine, size(13,20), pick(NORTH, PINE), group=(4,6), apart=78)
+    scatter([(-95,48.6),(-90,47.4),(-84.8,46.4),(-83.6,44.4),(-86,44),(-88,44.6),(-92.6,43.6),(-94.6,46)], 20, 7, 18, 11, pine, size(13,19), pick(SNOWPINE), group=(3,5), apart=48)
+    scatter([(-70.8,47),(-67.8,47.2),(-67,45),(-70,44)], 7, 7, 18, 11, pine, size(13,19), group=(3,4), apart=44)
+    scatter([(-79.4,42.6),(-76,44),(-73,45),(-70.6,44.6),(-70.4,42.2),(-72.4,41.4),(-75,41),(-79,41.8)], 26, 9, 15, 13, tree, size(13,17), pick(RUST, GOLD, WINE, RUST), group=(3,5), apart=34)
+    scatter([(-66,48),(-60.4,46.6),(-61,45),(-66,43.6),(-68.6,46.6)], 8, 8, 15, 14, pine, size(12,18), group=(2,3), apart=40)
+    scatter([(-84.6,46),(-82.6,43),(-86.4,41.8),(-90.6,41.6),(-91,38.8),(-84,38.4),(-80.8,40.6),(-81.4,41.4)], 20, 9, 15, 13, tree, size(12,16), pick(GREEN, GOLD), group=(3,5), apart=62)
+    scatter([(-95,36),(-89.6,37.4),(-84,37.4),(-79,37.4),(-76.4,37),(-77.6,34.4),(-81.6,31.4),(-85.4,30.4),(-90,30.6),(-94.4,30.4)], 48, 9, 16, 13, tree, size(13,17), group=(4,6), apart=62)
+    scatter([(-82.8,30),(-81.2,29.8),(-80.2,27),(-80.6,25.2),(-82,26.8)], 9, 9, 20, 13, palm, size(17,23), group=(2,4), apart=36)
+    scatter([(-81.8,31.6),(-81,32.6),(-80.4,32.8),(-81.2,30.6)], 3, 9, 20, 12, palm, size(15,20)); scatter([(-97.8,28.4),(-97.2,27.8),(-97.4,26.2),(-98.2,26.2)], 3, 9, 20, 14, palm, size(14,19))
+    scatter([(-123.4,38.6),(-121.4,38.4),(-118,34.2),(-117.4,33),(-120.6,35)], 8, 9, 14, 15, tree, size(12,15), pick(GREEN, GOLD), group=(2,4)); scatter([(-119,34.4),(-117.2,33.2),(-117.2,32.7),(-118.6,34)], 2, 8, 20, 13, palm, size(15,20))
+    scatter([(-120.4,45.6),(-117,44.6),(-113.4,42),(-113,38.6),(-116.6,37.6),(-119.6,41)], 14, 10, 9, 16, scrub, size(7,10), group=(2,3), apart=56); scatter([(-117,35.6),(-108,36.6),(-104.4,34.6),(-105,31.4),(-112,31),(-116,33)], 14, 10, 9, 16, scrub, size(7,10), group=(2,3), apart=56)
+    scatter([(-103.4,34.4),(-98.4,34),(-97.6,28.6),(-100.4,28.4),(-104,30.6)], 12, 10, 9, 16, scrub, size(7,10), group=(2,3), apart=56); scatter([(-112,30),(-100,27),(-97.6,22),(-106,22)], 10, 10, 9, 16, scrub, size(7,10), group=(2,3), apart=60)
     # the coasts
-    for lon, lat, f, *q in [(-65.2,42.2,lighthouse,34),(-127.4,48.2,ferry,38,'#2f5266'),(-90.6,27.6,sail,20)]:
+    for lon, lat, f, *q in [(-65.2,42.2,lighthouse,36),(-77.4,30.6,lighthouse,32,'#3a3138'),(-126.4,44.6,lighthouse,30),(-63.6,40.2,sail,23),(-89.6,27.7,sail,21),(-124.4,36,sail,21),(-129.6,50.6,ferry,40,'#2f5266')]:
         x, y = P(lon, lat); print('' if a.try_put(x, y, 18, q[0], 12, f, *q, sea=True) else f'  no room: {f.__name__} {lon} {lat}', end='')
     print(f'{len(a.things)} things on the map'); return a.finish()
 
 DRAFT = '--draft' in sys.argv  # half the size and a quick file, to try things out
-FADE = .34  # how much paper there is in the drawings: they are the background, the songs are not
+FADE = .13  # how much paper there is in the drawings: they are the background, the songs are not
 def shoot(svg, out, w, clear):
     t0 = time.time(); w = w // 2 if DRAFT else w
     """Chrome draws the grain; the file is a fixed picture, because grain is slow to draw"""

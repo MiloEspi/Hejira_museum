@@ -32,6 +32,10 @@ Muestra: `docs/lamina-ilustracion.png`. Código: `scripts/ilustracion/estilo.py`
 
 **Fichas del mapa:** la imagen cuenta la canción, no solo el lugar. Si una foto no lo logra, va una ilustración. Las hace `scripts/ilustracion/canciones.py`.
 
-**Terreno del mapa:** `node scripts/build-journey-map.mjs` calcula las formas y `scripts/ilustracion/mapa.py` las pinta. El color sale del paisaje, no de los estados, y sigue de largo en las fronteras. El color fuerte queda para las tres rutas. Es un fondo: unos cien dibujos, pálidos (`FADE`), uno o dos grupos por región; con 800 mareaba y tapaba las canciones. Dejan libres los marcadores y los nombres: si se mueve uno, hay que volver a pintar. Para probar rápido: `relief --draft`.
+**Figuras del mapa:** cada canción es una figura recortada con borde de papel, sin círculo. Las hace `python scripts/ilustracion/recortes.py public/illustrations`; casi todas salen de la escena de su ficha, entre `<!--cut-->` y `<!--/cut-->`, para que mapa, boleto y ficha muestren lo mismo. El tamaño está en `SongCut.tsx` y en `SONGS` de `mapa.py`: si cambia, va en los dos y se pinta de nuevo el terreno. La rayita bajo el título lleva el color del viaje.
+
+**Objetos alrededor del mapa:** pluma de cuervo, llave de motel (la 8, por "Blue Motel Room"), postal para Sharon y llaves del auto. Son cosas reales apoyadas en la hoja: llevan sombra y no borde de papel. Son cuatro y nada más, y nunca tapan una canción, un título ni un botón. Las hace el mismo `recortes.py` y las ubica `Keepsake.tsx`.
+
+**Terreno del mapa:** `node scripts/build-journey-map.mjs` calcula las formas y `scripts/ilustracion/mapa.py` las pinta. El color sale del paisaje, no de los estados, y sigue de largo en las fronteras. El color fuerte queda para las tres rutas. Cada región tiene su planta y su relieve, para que se note cómo cambia el viaje. La medida justa son entre 350 y 400 dibujos: con 800 mareaba y con 100 se perdían las diferencias. `FADE` los aclara un poco. Dejan libres los marcadores y los nombres: si se mueve uno, hay que volver a pintar. Para probar rápido: `relief --draft`.
 
 **No:** rectángulos y círculos sueltos, lomas en onda, trazos iguales, figuras simétricas.

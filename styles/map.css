@@ -111,6 +111,7 @@
 .map-view { position: relative; }
 
 .map-view__frame {
+  container-type: inline-size;
   position: relative;
   height: clamp(400px, calc(100vh - 230px), 700px);
   overflow: hidden;
@@ -173,6 +174,27 @@
   cursor: pointer;
 }
 .map-view__zoom button:disabled { color: rgba(43, 29, 16, 0.4); cursor: default; }
+
+/* ───────── Things lying around ───────── */
+
+.keepsake {
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(1px 3px 3px rgba(43, 29, 16, 0.5));
+}
+/* Two on the corners of the map. They leave when the map moves, because a song may come by. */
+.map-view .keepsake { position: absolute; transition: opacity 0.3s ease; }
+.map-view.is-moved .keepsake { opacity: 0; }
+.map-view .keepsake--feather { top: 3px; right: -20px; width: clamp(120px, 12vw, 180px); rotate: -14deg; }
+.map-view .keepsake--motel-key { bottom: 10px; left: -22px; width: clamp(120px, 12vw, 184px); rotate: -6deg; }
+
+/* And two between the map and the list, across the line */
+.map-songs__things { position: absolute; top: -34px; right: 10px; display: flex; align-items: center; gap: 26px; }
+.map-songs__things :is(.keepsake--feather, .keepsake--motel-key) { display: none; }
+.map-songs__things .keepsake--postcard { width: 150px; rotate: 3deg; }
+.map-songs__things .keepsake--car-keys { width: 74px; rotate: -16deg; }
 
 .map-region {
   position: absolute;
@@ -273,25 +295,24 @@
   position: absolute;
   display: grid;
   place-items: center;
-  width: 70px;
-  height: 70px;
-  translate: -50% -50%;
+  /* --w, --h, --dx and --dy come from SongCut.tsx */
+  /* They shrink with the map, which is some 1085 pixels wide on a big screen */
+  --cut: clamp(0.62px, 100cqw / 1085, 1px);
+  width: calc(var(--w) * var(--cut));
+  height: calc(var(--h) * var(--cut));
+  padding: 0;
+  translate: calc(-50% + var(--dx) * var(--cut)) calc(-50% + var(--dy) * var(--cut));
   background: none;
   border: 0;
-  border-radius: 50%;
+  border-radius: 6px;
   cursor: pointer;
 }
 
-.map-marker > span {
-  display: grid;
-  place-items: center;
-  width: 68px;
-  height: 68px;
-  overflow: hidden;
-  background: #fbf4e2;
-  border: 2px solid var(--j);
-  border-radius: 50%;
-  box-shadow: 0 2px 6px rgba(43, 29, 16, 0.35);
+/* A figure cut out of paper, lying on the map */
+.map-marker .song-cut {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 2px rgba(43, 29, 16, 0.45));
   transition: transform 0.2s ease;
 }
 
@@ -300,21 +321,39 @@
   top: 100%;
   left: 50%;
   translate: -50% 2px;
-  font-size: 23px;
+  font-size: clamp(18px, 2.12cqw, 23px);
+}
+/* The colour of the journey it belongs to */
+.map-marker b::after {
+  content: "";
+  display: block;
+  width: 30px;
+  height: 3px;
+  margin: 3px auto 0;
+  background: var(--j);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1.5px rgba(244, 234, 210, 0.85);
 }
 
-.map-marker[data-side="n"] b { top: auto; bottom: 100%; translate: -50% -2px; }
+.map-marker[data-side="n"] b { top: auto; bottom: 100%; translate: -50% -5px; }
 .map-marker[data-side="e"] b { top: 50%; left: 100%; translate: 6px -50%; }
 .map-marker[data-side="w"] b { top: 50%; left: auto; right: 100%; translate: -6px -50%; }
 
+/* On a narrow map it would fall off the edge */
+@container (max-width: 920px) {
+  .map-marker[data-side="e"] b { top: 100%; left: 50%; translate: -50% 2px; }
+}
+
 .map-marker:is(:hover, :focus-visible, [aria-expanded="true"]) { z-index: 4; }
-.map-marker:is(:hover, :focus-visible) > span { transform: scale(1.18); }
-.map-marker[aria-expanded="true"] > span { box-shadow: 0 0 0 4px var(--j); }
+.map-marker:is(:hover, :focus-visible) .song-cut { transform: scale(1.12) rotate(-2deg); }
+.map-marker[aria-expanded="true"] .song-cut {
+  filter: drop-shadow(2px 0 0 var(--j)) drop-shadow(-2px 0 0 var(--j)) drop-shadow(0 2px 0 var(--j)) drop-shadow(0 -2px 0 var(--j));
+}
 .map-marker:hover b { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Where it is. A finger opens the card instead, and the card says it too. */
 .map-tip {
-  --off: 34px;
+  --off: 42px;
   position: absolute;
   z-index: 1;
   top: calc(100% + var(--off));
@@ -339,8 +378,11 @@
 }
 /* The name is somewhere else, so the label comes closer */
 .map-marker:is([data-side="n"], [data-side="e"], [data-side="w"]) .map-tip { --off: 12px; }
+@container (max-width: 920px) {
+  .map-marker[data-side="e"] .map-tip { --off: 42px; }
+}
 .map-tip[data-above] { top: auto; bottom: calc(100% + 12px); }
-.map-marker[data-side="n"] .map-tip[data-above] { bottom: calc(100% + 34px); }
+.map-marker[data-side="n"] .map-tip[data-above] { bottom: calc(100% + 42px); }
 
 .map-tip strong {
   font-family: var(--font-im-fell-english), serif;
@@ -472,14 +514,12 @@
 
 .map-ticket__stub { flex: none; display: grid; place-items: center; width: var(--stub); }
 .map-ticket__symbol {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 66px;
-  height: 66px;
-  overflow: hidden;
-  border: 2px solid var(--j);
-  border-radius: 50%;
+  height: 64px;
 }
+.song-cut { display: block; object-fit: contain; }
+:is(.map-ticket__symbol, .map-songs__symbol) .song-cut { width: 100%; height: 100%; }
 .map-ticket .map-way {
   align-self: stretch;
   display: flex;
@@ -651,6 +691,7 @@
 /* ───────── The nine songs ───────── */
 
 .map-songs {
+  position: relative;
   margin-top: 34px;
   padding-top: 22px;
   border-top: 1px solid rgba(61, 40, 24, 0.35);
@@ -680,7 +721,7 @@
   border-radius: 3px;
 }
 .map-songs a:hover { background: rgba(255, 250, 236, 0.75); }
-.map-songs__symbol { flex: none; }
+.map-songs__symbol { flex: none; width: 72px; height: 72px; }
 
 .map-songs strong {
   display: block;
@@ -710,6 +751,8 @@
 
 @media (max-width: 1200px) {
   .map-body { grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; }
+  .map-view .keepsake--feather { right: -10px; }
+  .map-view .keepsake--motel-key { width: 104px; }
 }
 
 @media (max-width: 900px) {
@@ -717,6 +760,7 @@
   .notebook__page { padding: 16px 16px 36px; }
   .map-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .map-view__frame { height: clamp(360px, 54vh, 560px); }
+  .map-view .keepsake--motel-key { left: -10px; }
   .map-page[data-journey] .map-view__frame { height: clamp(260px, 38vh, 440px); }
 
   /* The buttons stay at the bottom of the screen while the visitor reads the stop */
@@ -771,6 +815,14 @@
 }
 
 @media (max-width: 600px) {
+  .map-view .keepsake { display: none; }
+  .map-songs__things { position: static; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+  .map-songs__things .keepsake { display: block; flex: 0 1 auto; min-width: 0; }
+  .map-songs__things .keepsake--feather { width: 27%; rotate: -24deg; }
+  .map-songs__things .keepsake--motel-key { width: 27%; }
+  .map-songs__things .keepsake--postcard { width: 24%; }
+  .map-songs__things .keepsake--car-keys { width: 15%; }
+
   .map-head h1 { font-size: 38px; }
   .map-head { gap: 10px; }
   .map-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
@@ -778,9 +830,8 @@
   .map-tabs strong { font-size: 17px; }
 
   .map-region { font-size: 20px; }
-  .map-marker { width: 48px; height: 48px; }
-  .map-marker > span { width: 46px; height: 46px; }
-  .map-marker svg { width: 42px; height: 42px; }
+  .map-marker { --cut: 0.66px; }
+  .map-marker b::after { width: 22px; }
   .map-marker b { font-size: 16px; }
 
   /* The slider on top, and the whole width for the thumb */
@@ -791,6 +842,5 @@
   .map-button--next { flex: 1; width: auto; min-height: 62px; }
 
   /* A name beside its marker would fall off the edge */
-  .map-marker[data-side="e"] b { top: 100%; left: 50%; translate: -50% 2px; }
-  .map-marker[data-side="w"] b { top: auto; right: auto; bottom: 100%; left: 50%; translate: -50% -2px; }
+  .map-marker[data-side="w"] b { top: 100%; right: auto; left: 50%; translate: -50% 2px; }
 }
