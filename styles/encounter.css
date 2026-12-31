@@ -593,7 +593,6 @@
 .piece--jaco { --piece-bg: #1f2f38; }
 .piece--sharon { --piece-bg: #4b3322; }
 .piece--crow { --piece-bg: #1d232b; }
-.piece--guerin { --piece-bg: #1f3a4a; }
 .piece--earth { --piece-bg: #0e0f14; }
 .piece > * {
   max-width: 1060px;
@@ -739,36 +738,6 @@
   .cape__lake,
   .cape__figure { position: absolute; top: 0; left: 50%; width: auto; max-width: none; height: 100%; aspect-ratio: 1060 / 450; transform: translateX(-50%); }
   .cape__figure { inset: 0 auto auto 50%; }
-}
-
-.tracks {
-  margin-top: 10px;
-  padding: 0;
-  list-style: none;
-}
-.tracks__item {
-  display: flex;
-  gap: 18px;
-  padding: 12px 0;
-  border-top: 1px solid rgba(243, 233, 212, 0.25);
-}
-.tracks__item--off { opacity: 0.32; }
-.tracks__number {
-  flex: 0 0 1.4em;
-  font-family: var(--font-courier-prime), monospace;
-  font-size: 17px;
-  line-height: 1.9;
-}
-.tracks__item a {
-  font-family: var(--font-cormorant-garamond), serif;
-  font-size: 25px;
-  color: inherit;
-  margin-right: 14px;
-}
-.tracks__note {
-  font-family: var(--font-im-fell-english), serif;
-  font-size: 19px;
-  color: #cbd6da;
 }
 
 .space {

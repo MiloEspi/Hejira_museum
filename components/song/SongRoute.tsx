@@ -10,7 +10,6 @@ import GhostStreet from "@/components/encounter/GhostStreet";
 import LastFlight from "@/components/encounter/LastFlight";
 import Perspective from "@/components/encounter/Perspective";
 import TwoLives from "@/components/encounter/TwoLives";
-import WhereHePlays from "@/components/encounter/WhereHePlays";
 import WrittenOnTour from "@/components/encounter/WrittenOnTour";
 import { getTourRoad } from "@/lib/tour-road";
 import { getSongBySlug } from "@/lib/songs-data";
@@ -52,7 +51,7 @@ function activitiesOf(slug: string, locale: Locale): [UIText, ReactNode][] {
     case "hejira": return [["The Frets", <FretlessNeck key="frets" />]];
     case "sharon": return [["Two Lives", <TwoLives key="lives" />]];
     case "black-crow": return [["The Cape", <CapeWings key="cape" />]];
-    case "blue-motel": return [["The Room", <BlueMotelRoom key="room" />], ["Where Is He?", <WhereHePlays key="where" />]];
+    case "blue-motel": return [["The Room", <BlueMotelRoom key="room" />]];
     case "refuge": return [["Step Back", <Perspective key="back" />]];
     default: return [];
   }

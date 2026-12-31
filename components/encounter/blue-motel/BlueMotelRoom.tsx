@@ -35,8 +35,11 @@ const untilOf = (moment: number) => (moment + 1 < MOMENTS.length ? MOMENTS[momen
 /** A motel room at night. Each thing lights up when she names it, or when it is touched. */
 export default function BlueMotelRoom() {
   const t = useT();
-  const [open, setOpen] = useState(ALL);
-  const [seen, setSeen] = useState<ReadonlySet<number>>(new Set());
+  const sung = useSungLine(SONG, STARTS);
+  const singing = useSungLine(SONG, LIT);
+  // Whoever comes in while the song is on finds the light where she is
+  const [open, setOpen] = useState(singing);
+  const [seen, setSeen] = useState<ReadonlySet<number>>(new Set(singing === ALL ? [] : [singing]));
   /** What has been pressed in the text: on the table, both things can be there */
   const [chosen, setChosen] = useState<Choice["id"][]>([]);
   /** The lights are heavy: they come when the dark room is here, so only for whoever gets this far down */
@@ -46,8 +49,6 @@ export default function BlueMotelRoom() {
   /** On a phone, whoever moves the room by hand is left in peace until they touch something */
   const byHand = useRef(false);
 
-  const sung = useSungLine(SONG, STARTS);
-  const singing = useSungLine(SONG, LIT);
   const playing = useRadio((r) => r.slug === SONG && r.status === "playing");
   const moveSong = useMoveSong(SONG);
 
@@ -161,7 +162,7 @@ export default function BlueMotelRoom() {
         </div>
 
         <div className="motel__side">
-          <Listen slug={SONG} from={from} until={END} label={moment ? "Play the song from here" : "Play the song"} onStart={() => { byHand.current = false; }} />
+          <Listen slug={SONG} from={from} until={END} label={moment ? "Play from here" : "Play the song"} onStart={() => { byHand.current = false; }} />
           {(line || moment || playing) && <SungLine line={line} />}
           <div className="motel__card" aria-live="polite">
             {moment ? (

@@ -70,7 +70,7 @@
 
 /* What she sings, and what it means */
 .motel__side { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; }
-.motel__side .hear { flex: none; padding-inline: 16px; font-size: 17px; color: #101831; background: #f0c98a; }
+.motel__side .hear { flex: none; padding-inline: 16px; font-size: 19px; color: #101831; background: #f0c98a; }
 .motel__side .hear:hover { background: #fbf3e0; }
 .motel__side .hear span { color: #8c3436; }
 .motel__side .sung-line { min-height: 4.05em; margin-block: 18px 10px; color: #ffdf9f; font-size: 27px; }
@@ -120,7 +120,6 @@
 
 @media (max-width: 1100px) {
   .motel__table { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 24px; }
-  .motel__side .hear { padding: 10px 14px; font-size: 16px; }
 }
 @media (max-width: 960px) {
   .motel__table { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
