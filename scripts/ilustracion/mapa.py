@@ -326,6 +326,8 @@ def shoot(svg, out, w, clear):
             im = im.convert('RGBA' if clear else 'RGB')
             if clear: alpha = im.getchannel('A'); im = Image.blend(im, Image.new('RGBA', im.size, '#e8dcc0'), FADE); im.putalpha(alpha)
             im.save(out, quality=80 if clear else 70, method=0 if DRAFT else 4)
+            # Phones get the relief at half the size
+            if clear and not DRAFT: im.resize((im.width//2, im.height//2), Image.LANCZOS).save(str(out).replace('.webp', '-small.webp'), quality=80, method=4)
     print(out, os.path.getsize(out)//1024, 'KB', f'drawn in {t1-t0:.0f}s, saved in {time.time()-t1:.0f}s')
 
 if __name__ == '__main__':

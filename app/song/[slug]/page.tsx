@@ -12,6 +12,7 @@ import TwoLives from "@/components/encounter/TwoLives";
 import WhereHePlays from "@/components/encounter/WhereHePlays";
 import WrittenOnTour from "@/components/encounter/WrittenOnTour";
 import { SONGS, getSongBySlug } from "@/lib/songs-data";
+import { shareWith } from "@/lib/share";
 import { getSongContent } from "@/lib/song-content";
 import { ENCOUNTERS } from "@/lib/encounters";
 import { SONG_PLACES } from "@/lib/map-stops";
@@ -36,6 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // Avoid "Hejira — Hejira" on the title track
     title: song.slug === "hejira" ? "The title track" : song.title,
     description: `Track ${song.trackNumber} of Joni Mitchell's Hejira (1976): the story, the people and the places behind "${song.title}". ${song.city}.`,
+    ...shareWith(slug, SONG_PLACES[slug].drawing.alt),
   };
 }
 

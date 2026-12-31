@@ -412,7 +412,7 @@ export default function JourneyMap() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="map-paint" src="/maps/journey-lines.svg" alt="" draggable={false} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="map-paint" src="/maps/journey-relief.webp" alt="" draggable={false} />
+            <img className="map-paint" src="/maps/journey-relief.webp" srcSet="/maps/journey-relief-small.webp 1800w, /maps/journey-relief.webp 3600w" sizes="(max-width: 900px) 900px, 3600px" alt="" draggable={false} />
 
             {REGIONS.filter((region) => !journey || !QUIET_LAND[journey]?.includes(region.text)).map((region) => (
               <span key={region.text} className="map-region" aria-hidden="true" style={{ ...placed(project(region.coords)), rotate: `${region.turn ?? 0}deg` }}>

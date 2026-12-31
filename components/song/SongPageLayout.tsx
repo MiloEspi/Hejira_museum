@@ -138,9 +138,11 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
         background: `linear-gradient(180deg, ${content.heroGradient[0]} 0%, ${content.heroGradient[1]} 50%, ${content.heroGradient[2]} 100%)`,
       }}>
         {/* Album art background — always present, low opacity */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="/photos/Hejira_good_definition_albumart.jpg"
+          width={1024}
+          height={1024}
+          sizes="(max-width: 768px) 115vw, 1080px"
           alt=""
           className="song-page__hero-bg"
           aria-hidden="true"
@@ -174,8 +176,8 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
       <div className={`song-page__content${bgPhoto ? " song-page__section-bg-wrap" : ""}`}>
         {bgPhoto && (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/photos/${encodeURIComponent(bgPhoto.file)}`} alt="" className="song-page__section-bg-img" style={{ objectPosition: bgPhoto.background?.position }} aria-hidden="true" />
+            {/* Pale and out of focus: a small copy is enough */}
+            <Image src={`/photos/${encodeURIComponent(bgPhoto.file)}`} width={640} height={960} sizes="320px" alt="" className="song-page__section-bg-img" style={{ objectPosition: bgPhoto.background?.position }} aria-hidden="true" />
             <div className="song-page__section-bg-tint" aria-hidden="true" />
           </>
         )}

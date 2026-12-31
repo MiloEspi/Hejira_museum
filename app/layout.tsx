@@ -9,6 +9,7 @@ import {
 } from "next/font/google";
 import RadioDock from "@/components/radio/RadioDock";
 import LenisProvider from "@/components/shared/LenisProvider";
+import { SITE_URL, shareWith } from "@/lib/share";
 import "@/styles/globals.css";
 
 const italiana = Italiana({
@@ -32,6 +33,8 @@ const cormorantGaramond = Cormorant_Garamond({
   subsets: ["latin"],
   variable: "--font-cormorant-garamond",
   display: "swap",
+  // Not on every page: whoever needs it asks for it
+  preload: false,
 });
 
 const courierPrime = Courier_Prime({
@@ -47,6 +50,7 @@ const reenieBeanie = Reenie_Beanie({
   subsets: ["latin"],
   variable: "--font-reenie-beanie",
   display: "swap",
+  preload: false,
 });
 
 const homemadeApple = Homemade_Apple({
@@ -54,9 +58,13 @@ const homemadeApple = Homemade_Apple({
   subsets: ["latin"],
   variable: "--font-homemade-apple",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "./" },
+  ...shareWith("hejira-museum", "A painted map of North America with a small figure for each of the nine songs of Hejira"),
   title: {
     default: "Hejira — Running Away With Honor",
     template: "%s — Hejira",

@@ -6,12 +6,14 @@ import EmptySkateboard from "@/components/epilogue/EmptySkateboard";
 import NineLights from "@/components/epilogue/NineLights";
 import { DRIVE_HOME, ENDINGS, EPILOGUE_PHOTOS, JONI, LIGHTS, RECORD_NOW, RECORD_THEN, SOURCES, type EpilogueSection } from "@/lib/epilogue";
 import type { Photo } from "@/lib/photos";
+import { shareWith } from "@/lib/share";
 import "@/styles/epilogue.css";
 
 export const metadata: Metadata = {
   title: "What happened next",
   description:
     "After the last song on Hejira: the drive home, the record that came out in November 1976, what became of Sam Shepard, Furry Lewis, Jaco Pastorius and the others, and Joni Mitchell today.",
+  ...shareWith("what-happened-next", "A small white car on a winding road at night, under an enormous Earth"),
 };
 
 function Paragraphs({ texts }: { texts: string[] }) {
