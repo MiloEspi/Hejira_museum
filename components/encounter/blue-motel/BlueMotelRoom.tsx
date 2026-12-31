@@ -114,7 +114,7 @@ export default function BlueMotelRoom() {
   };
 
   const from = moment ? moment.from : 0;
-  // Before the song is on, the first line of what is lit. While the guitar plays, none.
+  // Before the song is on, the first line of what is lit. While she sings without words, none.
   const line = open === singing || !moment ? (moment && moment.line === undefined ? undefined : LINES[sung]) : moment.line === undefined ? undefined : LINES[moment.line];
   const said = moment && (moment.both && chosen.length === 2 ? moment.both : moment.choices?.find(({ id }) => id === chosen[0])?.text ?? moment.text);
 
