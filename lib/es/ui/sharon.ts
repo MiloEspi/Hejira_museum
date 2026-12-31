@@ -28,6 +28,8 @@ export const SHARON = {
     "En ocho minutos y medio va de una vitrina a un hotel, y vuelve al pueblo de su infancia. Elige un lugar del mapa para abrir esa parte de la canción. Toca un dibujo para escucharla desde ahí.",
   "A letter unfolded as a map: New York harbour below, and above it a railway that goes to the prairie":
     "Una carta desplegada como un mapa: abajo, el puerto de Nueva York; arriba, una vía de tren que va hacia la pradera",
+  "See the whole map": "Ver todo el mapa",
+  "Come closer": "Acercar",
   "See the map bigger": "Ver el mapa en grande",
   "Hear the whole song|letter": "Escuchar toda la canción",
   "Hear the song from here": "Escuchar la canción desde aquí",

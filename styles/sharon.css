@@ -24,24 +24,25 @@
   color: #c9d3d8;
 }
 
-/* The map and the names stay beside the part that is open */
+/* The map and the part that is open are worth the same: half each. The map stays beside it, as tall as the window. */
 .letter__table {
   display: grid;
-  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  grid-template: "names names" auto "map sheet" auto / minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
-  gap: 28px;
-  margin-top: 32px;
+  gap: 26px;
+  margin-top: 28px;
 }
-.letter__board { position: sticky; top: 146px; }
-.letter-map {
-  position: relative;
-  /* As big as fits in the window with the names below it */
-  width: min(100%, max(280px, calc((100vh - 484px) * 0.875)));
-  margin-inline: auto;
-  box-shadow: 0 10px 26px rgba(5, 12, 20, 0.45);
-}
-.letter-map__ground { display: block; width: 100%; height: auto; }
-.letter-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.letter__board { grid-area: map; position: sticky; top: 134px; background: #132532; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32); }
+.letter__sheet { grid-area: sheet; }
+.letter__places { grid-area: names; }
+/* Where she is, and where the song is going */
+.letter__route { padding: 11px 18px 9px; font-size: 22px; line-height: 1.3; min-height: 49px; }
+.letter__route span { margin-right: 0.25em; font-family: var(--font-courier-prime), monospace; font-size: 20px; color: #f0b765; }
+.letter__route .letter__arrow { margin-inline: 12px; }
+.letter-map { position: relative; overflow: clip; height: clamp(380px, calc(100vh - 262px), 800px); background: #132532; }
+.letter-map__ground { position: absolute; left: 0; top: 0; aspect-ratio: 1120 / 1280; transform-origin: 0 0; will-change: transform; }
+.letter-map__ground img { display: block; width: 100%; height: auto; max-width: none; }
+.letter-map__ground > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .letter-map__lace path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .letter-map__lace .letter-map__fine { stroke: #fffdf6; stroke-width: 5; opacity: 0.85; }
 .letter-map__lace mask path { stroke-linecap: butt; }
@@ -68,13 +69,16 @@
   background: #fbf6e9;
   box-shadow: 0 1px 4px rgba(20, 12, 4, 0.55);
   pointer-events: none;
+  /* The map grows and shrinks; the numbers don't */
+  transform: scale(var(--back, 1));
 }
 .letter-map__number--open { color: #fff; background: #6b1f2a; }
-.letter__larger {
-  display: block;
+.letter-map__number--open, .letter-map__number--next { transform: scale(calc(var(--back, 1) * 1.35)); }
+.letter-map__number--next { background: #f0b765; box-shadow: 0 0 0 4px #fffdf6, 0 1px 6px rgba(20, 12, 4, 0.6); }
+.letter__glasses { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 3px 6px; }
+.letter__glasses button {
   min-height: 44px;
-  margin: 8px auto 0;
-  padding: 4px 14px;
+  padding: 4px 12px;
   font: inherit;
   font-size: 20px;
   line-height: 1.2;
@@ -85,7 +89,7 @@
   border: 0;
   cursor: pointer;
 }
-.letter__larger:hover { color: #fff; }
+.letter__glasses button:hover { color: #fff; }
 
 /* The map by itself, as big as the window. On a small screen it is bigger than the window, and you move it with a finger */
 .letter__window { max-width: none; max-height: none; margin: auto; padding: 0; color: #f1e9d8; background: none; border: 0; overflow: visible; }
@@ -104,14 +108,14 @@
 }
 .letter__close:hover { background: #ffd08a; }
 .letter__view { max-width: 96vw; max-height: calc(100dvh - 74px); overflow: auto; }
-.letter-map.letter-map--large { width: min(96vw, calc((100dvh - 74px) * 0.875)); box-shadow: none; }
+.letter-map.letter-map--large { width: min(96vw, calc((100dvh - 74px) * 0.875)); height: auto; aspect-ratio: 1120 / 1280; }
 .letter-map--large .letter-map__number { width: 38px; height: 38px; margin: -19px 0 0 -19px; font-size: 22px; line-height: 41px; }
 
 .letter__places {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0 16px;
-  margin: 14px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -146,8 +150,10 @@
 }
 
 /* One part of the letter, on its sheet */
-.letter__sheet { --side: clamp(18px, 2.6vw, 36px); color: #2b1d10; background: #f7f0e0; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32); }
+.letter__sheet { --side: clamp(18px, 1.9vw, 28px); color: #2b1d10; background: #f7f0e0; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32); }
 .letter__sheet button:focus-visible { outline-color: #6b1f2a; }
+.scene { animation: scene-arrives 0.7s ease; }
+@keyframes scene-arrives { from { opacity: 0; } }
 .scene__head { padding: var(--side) var(--side) 18px; }
 .scene__title {
   font-family: var(--font-italiana), serif;
@@ -158,6 +164,9 @@
 .scene__title span { font-family: var(--font-im-fell-english), serif; font-size: 0.86em; color: #6b1f2a; }
 .scene__gist { margin-top: 6px; font-family: var(--font-cormorant-garamond), serif; font-size: 24px; line-height: 1.35; max-width: 34em; }
 .scene__play { display: grid; grid-template-columns: 3fr 2fr; gap: 1px; margin-inline: var(--side); }
+/* The second line of a long one begins under the first, not under the sign */
+.scene__play .hear { padding-inline: 44px 12px; text-indent: -26px; }
+.scene__play .hear span { text-indent: 0; }
 /* The third drawing closes the part, as wide as the other two together */
 .scene .strip__moment:nth-child(3):last-child { grid-column: 1 / -1; }
 /* The telephone: it's told apart, and nothing in it moves */
@@ -244,35 +253,28 @@
 .letter__turn .letter__back { display: none; }
 
 @media (max-width: 1240px) {
-  .letter__table { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 22px; }
+  .letter__table { gap: 20px; }
+  .letter__places { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .scene__play { grid-template-columns: minmax(0, 1fr); }
   .lace { grid-template-columns: minmax(0, 1fr); }
   .lace__dress { position: static; }
+  .rink__under { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 1040px) {
-  .letter__table { grid-template-columns: minmax(0, 1fr); }
-  .letter__board { position: static; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; gap: 22px; }
-  .letter-map { width: 100%; }
+/* One under the other: the map first */
+@media (max-width: 940px) {
+  .letter__table { grid-template: "map" auto "names" auto "sheet" auto / minmax(0, 1fr); }
+  .letter__board { position: static; }
+  .letter-map { height: min(100vw, 72vh); }
   .letter-map.letter-map--large { width: max(860px, 96vw); }
-  .letter__larger { grid-column: 1; }
-  .letter__places { grid-column: 2; grid-row: 1 / span 2; }
-  .letter__places { grid-template-columns: minmax(0, 1fr); margin: 0; }
+  .letter__places { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .letter__turn .letter__back { display: block; flex: 0 1 auto; text-align: left; color: #f7f0e0; background: #2b1d10; }
   .letter__turn .letter__back:hover { background: #6b1f2a; }
 }
 @media (max-width: 700px) {
   .letter { padding-inline: 12px; }
   .letter__intro, .letter__footnote { padding-inline: 6px; }
-  .letter__board { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .letter__places { grid-column: 1; grid-row: auto; }
   .letter__places { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
-  .rink__under, .lives__both { grid-template-columns: minmax(0, 1fr); }
   .letter__places button { padding-inline: 4px; }
   .letter__places span { width: 1.45em; }
-}
-/* On a low screen, the names come closer together so that all of them fit under the map */
-@media (min-width: 1041px) and (max-height: 820px) {
-  .letter-map { width: min(100%, max(250px, calc((100vh - 440px) * 0.875))); }
-  .letter__places { margin-top: 10px; }
-  .letter__places button { min-height: 38px; }
+  .lives__both { grid-template-columns: minmax(0, 1fr); }
 }

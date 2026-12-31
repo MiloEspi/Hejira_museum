@@ -296,12 +296,3 @@ export const LETTER_THREAD = sew(PLACES.map(({ sewn }) => sewn), THROUGH);
 const LACY = [0, 1, 7, 8];
 export const LACE_THREAD = sew(LACY.map((place) => PLACES[place].sewn), [THROUGH[0], [[430, 760], [330, 480], [240, 330]], THROUGH[7]]);
 export const LACE_ENDS = LACY.length - 1;
-
-/** Where the thread is at that second of the song: it waits in each place, and goes to the next one while she doesn't sing */
-export function placeAt(seconds: number) {
-  const place = Math.max(0, BEGINS.findLastIndex((start) => seconds >= start));
-  const next = BEGINS[place + 1];
-  if (next === undefined) return place;
-  const leaves = Math.min(ENDS[PLACES[place].lines[1] - 1], next - 1.5);
-  return place + Math.max(0, (seconds - leaves) / (next - leaves));
-}

@@ -6,6 +6,7 @@ import { playSong, useRadio } from "@/lib/radio";
 import { COVERED, isStill, useSungLine } from "../song/clock";
 import FortWorth from "./FortWorth";
 import LaceThread from "./LaceThread";
+import { placeAt } from "./journey";
 import LetterMap from "./LetterMap";
 import { BEGINS, LACE, MAP, PLACES, SONG, STARTS, STOPS, WHOLE } from "./places";
 import Scene from "./Scene";
@@ -25,6 +26,8 @@ export default function SongLetter() {
   const sheet = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDialogElement>(null);
   const [large, setLarge] = useState(false);
+  // Until somebody chooses, all of the map is seen while there is no music, and the open place from close by when there is
+  const [chosen, setChosen] = useState<boolean | null>(null);
   // On a phone the big map doesn't fit: it begins at the place that is open
   const begin = useEffectEvent(() => {
     const view = frame.current?.querySelector(".letter__view");
@@ -59,6 +62,7 @@ export default function SongLetter() {
 
   const show = (place: number | null, move = true) => {
     setOpen(place);
+    if (place !== null) setChosen(false);
     if (place !== null && status === "playing") playSong(SONG, BEGINS[place], whole ? WHOLE : STOPS[place]);
     if (move) goTo(sheet.current);
   };
@@ -73,7 +77,13 @@ export default function SongLetter() {
     e.currentTarget.querySelectorAll("button")[place]?.focus();
   };
 
-  const thread = { open, led: status !== "off" && singing >= 0 && singing === open, lit: LACE.some(({ line }, i) => i > 0 && line === sung) };
+  const led = status !== "off" && singing >= 0 && singing === open;
+  // The song leaves for the next place a little before she sings there, if it isn't only one part that is being heard
+  const leaving = useRadio((r) => r.slug === SONG && placeAt(r.position) % 1 > 0);
+  const travels = whole && !arriving;
+  const going = led && travels && leaving && open !== null ? open + 1 : undefined;
+  const all = open === null || (chosen ?? status === "off");
+  const thread = { open, led, travels, going, lit: LACE.some(({ line }, i) => i > 0 && line === sung) };
   const next = ((open ?? -1) + 1) % PLACES.length;
 
   return (
@@ -85,19 +95,27 @@ export default function SongLetter() {
 
       <div className="letter__table">
         <div ref={board} className="letter__board">
-          <LetterMap {...thread} onChoose={show} />
-          <button type="button" className="letter__larger" onClick={() => setLarge(true)}>{t("See the map bigger")}</button>
-          <ol className="letter__places" onKeyDown={onKeyDown}>
-            {PLACES.map(({ title }, i) => (
-              <li key={title}>
-                <button type="button" aria-pressed={open === i} onClick={() => show(i)}><span>{i + 1}</span> {t(title)}</button>
-              </li>
-            ))}
-            <li className="letter__lace">
-              <button type="button" aria-pressed={open === null} onClick={() => show(null)}>{t("The lace thread")}</button>
-            </li>
-          </ol>
+          <p className="letter__route">
+            {open === null ? t("The lace thread") : <><span>{open + 1}</span> {t(PLACES[open].title)}</>}
+            {going !== undefined && <><span className="letter__arrow">→</span><span>{going + 1}</span> {t(PLACES[going].title)}</>}
+          </p>
+          <LetterMap {...thread} whole={all} onChoose={show} onReach={() => setChosen(true)} />
+          <div className="letter__glasses">
+            {open !== null && <button type="button" onClick={() => setChosen(!all)}>{all ? t("Come closer") : t("See the whole map")}</button>}
+            <button type="button" onClick={() => setLarge(true)}>{t("See the map bigger")}</button>
+          </div>
         </div>
+
+        <ol className="letter__places" onKeyDown={onKeyDown}>
+          {PLACES.map(({ title }, i) => (
+            <li key={title}>
+              <button type="button" aria-pressed={open === i} onClick={() => show(i)}><span>{i + 1}</span> {t(title)}</button>
+            </li>
+          ))}
+          <li className="letter__lace">
+            <button type="button" aria-pressed={open === null} onClick={() => show(null)}>{t("The lace thread")}</button>
+          </li>
+        </ol>
 
         <div ref={sheet} className="letter__sheet">
           {open === null ? <LaceThread sung={sung} /> : <Scene key={open} place={open} sung={sung} />}
@@ -113,7 +131,7 @@ export default function SongLetter() {
           onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
           <button type="button" className="letter__close" onClick={() => frame.current?.close()}>{t("Close")} ×</button>
           <div className="letter__view">
-            <LetterMap {...thread} large onChoose={(place) => { frame.current?.close(); show(place); }} />
+            <LetterMap {...thread} whole large onChoose={(place) => { frame.current?.close(); show(place); }} />
           </div>
         </dialog>
       )}
