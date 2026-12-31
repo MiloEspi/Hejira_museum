@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { CHORDS_THAT_ASK, CHORDS_VIDEO, GUITARS, GUITAR_SOURCES, WHICH_GUITAR } from "@/lib/guitar";
+import { GUITAR_SOUNDS } from "@/lib/guitar-sound";
 import { prepare } from "./pluck";
 import TuningNeck, { letter } from "./TuningNeck";
 import "@/styles/guitar.css";
@@ -53,7 +54,7 @@ export default function Guitar({ slug }: { slug: string }) {
         <p className="guitar__does">{does}</p>
         <p>{why}</p>
 
-        <TuningNeck tuning={tuning} moves={moves} linked={(text) => <Linked text={text} />} />
+        <TuningNeck tuning={tuning} moves={moves} sound={GUITAR_SOUNDS[slug]} linked={(text) => <Linked text={text} />} />
 
         <h3>The chords that ask</h3>
         {CHORDS_THAT_ASK.map((text) => <p key={text}>{text}</p>)}
@@ -84,7 +85,8 @@ export default function Guitar({ slug }: { slug: string }) {
             frets, from the thickest string to the thinnest, and a zero is a string left open.
           </p>
           <p>
-            The guitar you hear is a real one, recorded note by note, but it isn’t hers.
+            The guitar you hear is a real one, recorded note by note, but it isn’t hers. We measured the record to bring it closer: the pitch, the speed,
+            the colour, the two guitars that never quite match and the swirl. The rhythm is simpler than what she plays.
           </p>
           <ul>
             {[...sources, ...GUITAR_SOURCES].map(({ name, url }) => (

@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import Image from "next/image";
+import { GUITAR_SOUNDS } from "@/lib/guitar-sound";
 import PlayablePiano from "./PlayablePiano";
 import PlayableStrings, { type PlayableString } from "./PlayableStrings";
 
@@ -28,6 +29,7 @@ function Trails({ still }: DrawingProps) {
     <PlayableStrings
       strings={TRAILS}
       instrument="guitar"
+      sound={GUITAR_SOUNDS.amelia}
       still={still}
       strum="Strum the sky"
       label="Drawing: six jets leave six white trails, side by side, over a desert road with one small car on it"

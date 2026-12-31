@@ -2,19 +2,23 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { NORMAL_TUNING, type SongGuitar } from "@/lib/guitar";
+import { touches, type GuitarSound } from "@/lib/guitar-sound";
 import { hush, pluck } from "./pluck";
 
 type Tuning = SongGuitar["tuning"];
 type Fret = number | null;
 
+const SHARPS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const LETTERS = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"];
-/** The black keys have two names. A tuning with flats uses flats, and the others use sharps. */
-const name = (note: number, tuning: Tuning) =>
-  tuning.some((open) => open[1] === "b") ? LETTERS[note % 12] : LETTERS[note % 12].replace("G♭", "F♯");
+/** The black keys have two names. A tuning with sharps uses sharps, and the others use flats, except for F sharp. */
+const name = (note: number, tuning: Tuning) => {
+  if (tuning.some((open) => open[1] === "#")) return SHARPS[note % 12];
+  return tuning.some((open) => open[1] === "b") ? LETTERS[note % 12] : LETTERS[note % 12].replace("G♭", "F#");
+};
 const SEMITONES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 /** Notes as numbers, one per fret: C4 is 60 */
 const midi = (note: string) =>
-  SEMITONES[note[0]] + (note[1] === "b" ? -1 : 0) + 12 * (Number(note.at(-1)) + 1);
+  SEMITONES[note[0]] + (note[1] === "b" ? -1 : note[1] === "#" ? 1 : 0) + 12 * (Number(note.at(-1)) + 1);
 const hz = (n: number) => 440 * 2 ** ((n - 69) / 12);
 export const letter = (note: string) => note.slice(0, -1).replace("b", "♭");
 
@@ -28,11 +32,8 @@ const at = (fret: number) => (1 - 2 ** (-fret / 12)) * 221;
 /** Rounded, so that the server and the browser write the same */
 const percent = (n: number) => `${n.toFixed(2)}%`;
 
-/** Between one string and the next, in seconds: slowly to hear each one, or all in one go */
+/** Between one string and the next, in seconds, when you want to hear each one */
 const SLOW = 0.16;
-const STRUM = 0.028;
-/** How long each chord of a move lasts */
-const CHORD_MS = 1700;
 
 /** Where her fingers are. Row 0 is the thinnest string. A flat finger goes on under the ones that press further up. */
 function fingers(frets: Fret[]) {
@@ -60,12 +61,13 @@ type Shown = { tuning: "hers" | "normal" } | { move: number; step: number };
 interface Props {
   tuning: Tuning;
   moves: SongGuitar["moves"];
+  sound: GuitarSound;
   /** Puts the links in a text */
   linked: (text: string) => ReactNode;
 }
 
 /** The neck of her guitar. It shows how she tuned it, and what her hand does in this song. */
-export default function TuningNeck({ tuning, moves, linked }: Props) {
+export default function TuningNeck({ tuning, moves, sound, linked }: Props) {
   const [shown, setShown] = useState<Shown>({ tuning: "hers" });
   const [ringing, setRinging] = useState<ReadonlySet<number>>(new Set());
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -91,8 +93,8 @@ export default function TuningNeck({ tuning, moves, linked }: Props) {
   const frets = "move" in shown ? toFrets(moves[shown.move].shapes[shown.step].frets) : OPEN;
   const strings = normal ? NORMAL_TUNING : tuning;
 
-  const ring = (i: number, note: number, delay = 0) => {
-    void pluck(hz(note), { delay, string: `neck/${i}` });
+  const ring = (i: number, note: number, delay = 0, strength = 1) => {
+    void pluck(hz(note), { delay, strength, sound, string: `neck/${i}` });
     later(() => setRinging((on) => new Set(on).add(i)), delay * 1000);
     later(() => setRinging((on) => new Set([...on].filter((n) => n !== i))), delay * 1000 + 900);
   };
@@ -120,16 +122,25 @@ export default function TuningNeck({ tuning, moves, linked }: Props) {
   const playChord = (index: number, step: number) => {
     stop();
     setShown({ move: index, step });
-    strum(tuning, toFrets(moves[index].shapes[step].frets), STRUM);
+    strum(tuning, toFrets(moves[index].shapes[step].frets), sound.gap * 1.5);
   };
 
+  /** The chords in her rhythm, and at the end the last one again, to let it ring */
   const playMove = (index: number) => {
     stop();
+    let after = 0;
     moves[index].shapes.forEach((shape, step) => {
-      const after = step * CHORD_MS;
-      if (step) later(() => setShown({ move: index, step }), after);
+      const pressed = toFrets(shape.frets);
+      const last = step === moves[index].shapes.length - 1;
+      const lasts = ((shape.steps ?? 16) * 15) / sound.bpm;
+      if (step) later(() => setShown({ move: index, step }), after * 1000);
       else setShown({ move: index, step });
-      strum(tuning, toFrets(shape.frets), STRUM, after / 1000);
+      for (const { string, delay, strength } of touches(sound, shape.steps)) {
+        const fret = pressed[string];
+        if (fret !== null) ring(string, midi(tuning[string]) + fret, after + delay, strength);
+      }
+      after += lasts;
+      if (last) strum(tuning, pressed, sound.gap * 1.5, after);
     });
   };
 

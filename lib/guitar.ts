@@ -7,7 +7,7 @@ export interface Move {
   title: string;
   text: string;
   /** The fret of each string, from the thickest: "557755". With spaces when a fret has two digits. x is a string she doesn't play. */
-  shapes: { frets: string; says: string }[];
+  shapes: { frets: string; says: string; /** How long it lasts, in sixteenths: 16 when it isn’t said */ steps?: number }[];
 }
 
 export interface SongGuitar {
@@ -81,7 +81,7 @@ export const GUITARS: Record<string, SongGuitar> = {
       {
         title: "Yes, maybe, yes, maybe",
         text: "The song starts like this, and keeps coming back to it.",
-        shapes: [{ frets: "002220", says: "answers" }, { frets: "000000", says: "asks" }, { frets: "002220", says: "answers" }, { frets: "000000", says: "asks" }],
+        shapes: [{ frets: "002220", says: "answers", steps: 10 }, { frets: "000000", says: "asks", steps: 6 }, { frets: "002220", says: "answers", steps: 10 }, { frets: "000000", says: "asks", steps: 6 }],
       },
       {
         title: "One finger asks, two more answer",
@@ -90,7 +90,7 @@ export const GUITARS: Record<string, SongGuitar> = {
       },
     ],
     asks: "In these open strings there is an E, the note that makes a C chord happy. Right next to it there is an F, which spoils it.",
-    near: "The four low strings are the same in {Hejira|hejira} and {Blue Motel Room|blue-motel}. Only the top two change.",
+    near: "The four low strings are the same in {Blue Motel Room|blue-motel}. In {Hejira|hejira} they are too, only a little lower.",
     guitar: "The credits only say “rhythm guitar.”",
     band: [
       { name: "Larry Carlton", text: "Lead guitar. He is famous for a Gibson ES-335 from 1969. The credits don’t say if this is it." },
@@ -139,7 +139,7 @@ export const GUITARS: Record<string, SongGuitar> = {
       {
         title: "Walking in",
         text: "The start of the song. Two thick strings alone, one step, another step, and then the bright ones join in.",
-        shapes: [{ frets: "33xxxx", says: "a step" }, { frets: "55xxxx", says: "a step" }, { frets: "777000", says: "everything" }],
+        shapes: [{ frets: "33xxxx", says: "a step", steps: 8 }, { frets: "55xxxx", says: "a step", steps: 8 }, { frets: "777000", says: "everything" }],
       },
       {
         title: "The finger that won’t stay",
@@ -148,7 +148,7 @@ export const GUITARS: Record<string, SongGuitar> = {
       },
     ],
     asks: "The open strings say D at the bottom and C on top. You can’t tell which of the two is home.",
-    near: "Take everything one step lower and the four low strings are those of {Coyote|coyote}, {Hejira|hejira} and {Blue Motel Room|blue-motel}. In concert, that is how low she played it.",
+    near: "Take everything two frets lower and the four low strings are those of {Coyote|coyote} and {Blue Motel Room|blue-motel}. In concert, that is how low she played it.",
     doubt: "There is another version around, on an almost normal guitar. Its author says it is a way to play the song. He doesn’t say it is hers.",
     guitar: "The credits only say “guitar.” Furry had his own, and he played it with a slide.",
     band: [
@@ -178,8 +178,8 @@ export const GUITARS: Record<string, SongGuitar> = {
       },
     ],
     asks: "One note in a chord tells you if it is happy or sad. In these open strings that note is missing.",
-    near: "Take everything one step lower and it is {Hejira|hejira}, except for one string.",
-    doubt: "This is what Howard Wright and Marian Russell heard. Sue McNamara heard D A D F♯ A D, and that one does have the happy note. We don’t know who is right.",
+    near: "Take everything three frets lower and it is {Hejira|hejira}, except for one string.",
+    doubt: "This is what Howard Wright and Marian Russell heard. Sue McNamara heard D A D F# A D, and that one does have the happy note. We don’t know who is right.",
     guitar: "The credits only say “rhythm guitar.”",
     band: [
       { name: "Larry Carlton", text: "Lead guitar, sliding in and out of hers." },
@@ -188,12 +188,13 @@ export const GUITARS: Record<string, SongGuitar> = {
     sources: [both("Howard Wright and Marian Russell", 87), { name: "The other version, by Sue McNamara", url: `${TRANSCRIPTION}187` }],
   },
   hejira: {
-    tuning: ["C2", "G2", "D3", "F3", "G3", "C4"],
-    notation: "C 7 7 3 2 5",
-    chord: "C, with D and F in place of E",
+    tuning: ["B1", "F#2", "C#3", "E3", "F#3", "B3"],
+    notation: "B 7 7 3 2 5",
+    alias: "C G D F G C, when it’s written half a step higher",
+    chord: "B, with C# and E in place of D#",
     says: "It asks",
     does: "It keeps the thin strings ringing while everything under them moves.",
-    why: "That’s why it feels like a road. The low notes travel and the high ones stay, like hills so far away that they don’t seem to move. And two of the strings, F and G, are so close that they rub against each other all the time.",
+    why: "That’s why it feels like a road. The low notes travel and the high ones stay, like hills so far away that they don’t seem to move. And two of the strings, E and F sharp, are so close that they rub against each other all the time.",
     moves: [
       {
         title: "The road",
@@ -206,8 +207,9 @@ export const GUITARS: Record<string, SongGuitar> = {
         shapes: [{ frets: "555555", says: "asks" }, { frets: "557755", says: "answers" }, { frets: "555555", says: "asks" }, { frets: "557755", says: "answers" }],
       },
     ],
-    asks: "The open strings have no E, which would make a happy C chord, and no E flat, which would make a sad one. She left the question in the wood.",
-    near: "The four low strings are the same in {Coyote|coyote} and {Blue Motel Room|blue-motel}. Only the top two change.",
+    asks: "The open strings have no D sharp, which would make a happy B chord, and no D, which would make a sad one. She left the question in the wood.",
+    near: "The four low strings are those of {Coyote|coyote} and {Blue Motel Room|blue-motel}, a little lower. Only the top two really change.",
+    doubt: "Most people write this tuning C G D F G C, because it’s easier to tune. On the record everything sounds half a step lower. We measured it, and Jaco’s part is written there too. We don’t know if she tuned lower or if they slowed the tape.",
     guitar: "The credits only say “guitar.” In fact there is more than one, and all of them are her.",
     band: [
       { name: "Jaco Pastorius", text: `${JACO} He heard her doubled guitars and did the same: first the low notes, then more basses that sing on top.` },
@@ -227,7 +229,7 @@ export const GUITARS: Record<string, SongGuitar> = {
       {
         title: "Home, and not home",
         text: "This is what you hear between one line and the next.",
-        shapes: [{ frets: "002220", says: "home" }, { frets: "000000", says: "asks" }, { frets: "002220", says: "home" }, { frets: "000000", says: "asks" }],
+        shapes: [{ frets: "002220", says: "home", steps: 10 }, { frets: "000000", says: "asks", steps: 6 }, { frets: "002220", says: "home", steps: 10 }, { frets: "000000", says: "asks", steps: 6 }],
       },
       {
         title: "One finger asks, two more almost answer",
@@ -255,12 +257,12 @@ export const GUITARS: Record<string, SongGuitar> = {
       {
         title: "The dive",
         text: "When the crow dives, her hand does too: fret eight, fret one, and then nothing at all.",
-        shapes: [{ frets: "888888", says: "high" }, { frets: "111111", says: "low" }, { frets: "000000", says: "the ground" }],
+        shapes: [{ frets: "888888", says: "high", steps: 8 }, { frets: "111111", says: "low", steps: 8 }, { frets: "000000", says: "the ground" }],
       },
       {
         title: "The growl",
         text: "One finger flat, and she lets go. The song starts from this drop, and lives on it.",
-        shapes: [{ frets: "555555", says: "holds" }, { frets: "000000", says: "growls" }, { frets: "555555", says: "holds" }, { frets: "000000", says: "growls" }],
+        shapes: [{ frets: "555555", says: "holds", steps: 8 }, { frets: "000000", says: "growls", steps: 8 }, { frets: "555555", says: "holds", steps: 8 }, { frets: "000000", says: "growls", steps: 8 }],
       },
     ],
     asks: "There is no question here. It is dark from the first second. She wrote only one song in this tuning.",
@@ -283,16 +285,16 @@ export const GUITARS: Record<string, SongGuitar> = {
       {
         title: "When she asks if he will still love her",
         text: "The guitar asks with her, and ends up on the open strings. Then two fingertips, and it lands.",
-        shapes: [{ frets: "333333", says: "asks" }, { frets: "335533", says: "almost" }, { frets: "000000", says: "asks" }, { frets: "002200", says: "answers" }],
+        shapes: [{ frets: "333333", says: "asks", steps: 8 }, { frets: "335533", says: "almost", steps: 8 }, { frets: "000000", says: "asks", steps: 8 }, { frets: "002200", says: "answers", steps: 8 }],
       },
       {
         title: "One finger asks, two more answer",
         text: "One finger flat across the six strings, and then two fingertips. You can find this little gesture in six of the nine songs.",
-        shapes: [{ frets: "555555", says: "asks" }, { frets: "557755", says: "answers" }],
+        shapes: [{ frets: "555555", says: "asks", steps: 8 }, { frets: "557755", says: "answers", steps: 8 }],
       },
     ],
     asks: "But this is her version of an old jazz song, and old jazz songs like to come home. So this one does.",
-    near: "The four low strings are the same in {Coyote|coyote} and {Hejira|hejira}. Only the top two change.",
+    near: "The four low strings are the same in {Coyote|coyote}. In {Hejira|hejira} they are too, only a little lower.",
     guitar: "The one song where the credits say “electric guitar” next to her name.",
     band: [
       { name: "Larry Carlton", text: "Acoustic guitar, tuned the normal way. Next to hers, you can compare." },
