@@ -167,7 +167,7 @@
   box-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
 }
 .tuning__string:hover .tuning__line { background: #fffaf0; }
-.tuning__string--ringing .tuning__line { background: #ffc765; animation: string-ring 0.08s linear 10 alternate; }
+.tuning__string--ringing .tuning__line { background: #ffb02e; box-shadow: 0 0 9px 3px rgba(255, 150, 30, 0.85); animation: string-ring 0.08s linear 10 alternate; }
 .tuning__moved { padding-left: 12px; font: 700 15px/1 var(--font-courier-prime), monospace; color: #8a3b23; white-space: nowrap; }
 .tuning__moved--same { font-weight: 400; color: #75603f; }
 .tuning__string--off .tuning__line { opacity: 0.25; }
@@ -250,6 +250,7 @@
 .move button { cursor: pointer; }
 .move button:focus-visible { outline: 2px solid #c8641f; outline-offset: 2px; }
 .move__play { width: 48px; height: 48px; padding: 0 0 0 3px; font-size: 17px; color: #f7f0e0; background: #8a3b23; border: 0; border-radius: 50%; }
+.guitar__inside .move p.move__from { font-size: 15px; font-style: italic; color: #75603f; }
 .move li button { width: 100%; height: 100%; min-height: 56px; padding: 8px 2px; color: #2b1d10; background: #efe2c3; border: 1.5px solid transparent; border-radius: 6px; }
 .move li button[aria-pressed="true"] { color: #f7f0e0; background: #2b1d10; }
 .move li b { display: block; font: 700 16px/1.2 var(--font-courier-prime), monospace; }

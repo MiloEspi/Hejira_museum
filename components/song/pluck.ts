@@ -168,7 +168,12 @@ export async function pluck(hz: number, { instrument = "guitar", sound, strength
   });
   if (sound && split) {
     const sides = audio.createChannelSplitter(2);
-    split.connect(gain).connect(sides);
+    // A soft touch also sounds darker
+    const tone = audio.createBiquadFilter();
+    tone.type = "lowpass";
+    tone.Q.value = 0.5;
+    tone.frequency.value = 1200 + 8000 * strength ** 2;
+    split.connect(gain).connect(tone).connect(sides);
     pair(sound).forEach((side, take) => sides.connect(side, take));
   } else {
     gain.connect(output());
