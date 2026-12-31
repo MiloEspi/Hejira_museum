@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useT } from "@/components/i18n/hooks";
+import { barePath } from "@/lib/i18n";
 import { stop, useRadio } from "@/lib/radio";
 import NowPlaying from "@/components/song/NowPlaying";
 import "@/styles/radio.css";
@@ -20,6 +22,7 @@ export default function RadioDock() {
   const dock = useRef<HTMLElement>(null);
   const off = useRadio((r) => r.status === "off");
   const tap = useRadio((r) => r.status === "tap");
+  const t = useT();
   const path = usePathname();
 
   const [follows, setFollows] = useState(false);
@@ -84,7 +87,8 @@ export default function RadioDock() {
     observer.observe(head);
     return () => observer.disconnect();
   }, [path]);
-  const bar = !off && !path.startsWith("/song/") && (path !== "/the-map" || headless);
+  const page = barePath(path);
+  const bar = !off && !page.startsWith("/song/") && (page !== "/the-map" || headless);
 
   const move = () => {
     before.current = dock.current!.getBoundingClientRect();
@@ -93,7 +97,7 @@ export default function RadioDock() {
 
   return (
     <>
-      <aside ref={dock} className="radio-dock" aria-label="Music" hidden={off}>
+      <aside ref={dock} className="radio-dock" aria-label={t("Music")} hidden={off}>
         <div id="radio-video" className="radio-dock__video" />
         <div className="radio-dock__caption">
           <span>Hejira, 1976</span>
@@ -102,15 +106,15 @@ export default function RadioDock() {
               type="button"
               className="radio-dock__button"
               onClick={move}
-              aria-label={laid ? "Keep the photo in sight" : "Put the photo down on the page"}
-              title={laid ? "Keep it in sight" : "Put it down on the page"}
+              aria-label={t(laid ? "Keep the photo in sight" : "Put the photo down on the page")}
+              title={t(laid ? "Keep it in sight" : "Put it down on the page")}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d={laid ? "M8 16L17 7M9.5 7H17v7.5" : "M6 18h12"} />
               </svg>
             </button>
           )}
-          <button type="button" className="radio-dock__button" onClick={stop} aria-label="Stop the music" title="Stop the music">
+          <button type="button" className="radio-dock__button" onClick={stop} aria-label={t("Stop the music")} title={t("Stop the music")}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
           </button>
         </div>

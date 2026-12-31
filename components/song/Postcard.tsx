@@ -1,8 +1,10 @@
 import Image from "next/image";
+import { useT } from "@/components/i18n/hooks";
+import type { UIText } from "@/lib/i18n";
 import type { Drawing } from "@/lib/map-stops";
 import type { Song } from "@/lib/songs-data";
 
-const JOURNEYS: Record<Song["journey"], string> = {
+const JOURNEYS: Record<Song["journey"], UIText> = {
   thunder: "Rolling Thunder Revue",
   guerin: "Tour with Guerin",
   solo: "Cross-country solo",
@@ -20,6 +22,7 @@ interface Props {
 
 /** The title of the song, on a print left on top of Joni's photo */
 export default function Postcard({ song, drawing, place, person }: Props) {
+  const t = useT();
   return (
     <div className="postcard">
       <Image
@@ -31,7 +34,7 @@ export default function Postcard({ song, drawing, place, person }: Props) {
         sizes="(max-width: 768px) 92vw, 500px"
         priority
       />
-      <p className="postcard__track">Track {song.trackNumber} · {song.duration} · {JOURNEYS[song.journey]}</p>
+      <p className="postcard__track">{t("Track {n}", { n: song.trackNumber })} · {song.duration} · {t(JOURNEYS[song.journey])}</p>
       <h1 className="postcard__title">{song.title}</h1>
       <p className="postcard__place">
         <svg viewBox="0 0 24 30" width="24" height="30" aria-hidden="true">
@@ -40,8 +43,8 @@ export default function Postcard({ song, drawing, place, person }: Props) {
         <span>{place}</span>
       </p>
       <div className="postcard__links">
-        <a href="#story" className="song-page__skip">The story ↓</a>
-        {person && <a href="#encounter" className="song-page__skip">Meet {person.replace(/^The /, "the ")} ↓</a>}
+        <a href="#story" className="song-page__skip">{t("The story")} ↓</a>
+        {person && <a href="#encounter" className="song-page__skip">{t("Meet {name}", { name: person.replace(/^The /, "the ") })} ↓</a>}
       </div>
     </div>
   );

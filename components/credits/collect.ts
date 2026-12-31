@@ -19,7 +19,8 @@ export interface Source { name: string; url: string }
 
 export interface Picture {
   photo: Photo;
-  author: string;
+  /** Nothing when nobody knows */
+  author?: string;
   licence: string;
   licenceUrl?: string;
   /** Titles of the other songs that show it */
@@ -74,7 +75,7 @@ function toPicture(photo: Photo, also: string[]): Picture {
   const licence = cut < 0 ? photo.credit : photo.credit.slice(cut + 2);
   return {
     photo,
-    author: cut < 0 ? "Author unknown" : photo.credit.slice(0, cut),
+    author: cut < 0 ? undefined : photo.credit.slice(0, cut),
     licence,
     licenceUrl: licenceUrl(licence),
     also,
@@ -147,4 +148,4 @@ export const MUSICIANS = [...SONGS.reduce((players, song) => {
   }
   return players;
 }, new Map<string, { name: string; instruments: Set<string>; songs: { slug: string; title: string }[] }>()).values()]
-  .map((player) => ({ ...player, instruments: [...player.instruments].join(", ") }));
+  .map((player) => ({ ...player, instruments: [...player.instruments] }));

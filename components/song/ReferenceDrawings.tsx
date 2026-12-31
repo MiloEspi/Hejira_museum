@@ -1,5 +1,8 @@
+"use client";
+
 import type { ComponentType } from "react";
 import Image from "next/image";
+import { useSay, useT } from "@/components/i18n/hooks";
 import PlayablePiano from "./PlayablePiano";
 import PlayableStrings, { type PlayableString } from "./PlayableStrings";
 
@@ -24,12 +27,13 @@ const BASS: PlayableString[] = [41.2, 55, 73.42, 98].map((hz, i) => ({
 }));
 
 function Trails({ still }: DrawingProps) {
+  const t = useT();
   return (
     <PlayableStrings
       strings={TRAILS}
       still={still}
-      strum="Strum the sky"
-      label="Drawing: six jets leave six white trails, side by side, over a desert road with one small car on it"
+      strum={t("Strum the sky")}
+      label={t("Drawing: six jets leave six white trails, side by side, over a desert road with one small car on it")}
       front={TRAILS.map(({ to: [x, y] }, i) => (
         <path key={i} d="M9 0 L2 -1.4 L-3 -6 L-5 -6 L-2 -1.4 L-6 -1.2 L-8 -3 L-9 -3 L-8 0 L-9 3 L-8 3 L-6 1.2 L-2 1.4 L-5 6 L-3 6 L2 1.4 Z"
           fill="#f8f1e2" transform={`translate(${x} ${y}) rotate(-15)`} pointerEvents="none" />
@@ -41,12 +45,13 @@ function Trails({ still }: DrawingProps) {
 }
 
 function Fretless({ still }: DrawingProps) {
+  const t = useT();
   return (
     <PlayableStrings
       strings={BASS}
       still={still}
-      strum="Play the open strings"
-      label="Drawing: the neck of a fretless bass, four strings over bare dark wood with only side dots to show the way"
+      strum={t("Play the open strings")}
+      label={t("Drawing: the neck of a fretless bass, four strings over bare dark wood with only side dots to show the way")}
     >
       <image href="/illustrations/ref/fretless.svg" width="400" height="300" />
     </PlayableStrings>
@@ -93,6 +98,8 @@ const PLAYABLE = {
 export type DrawingName = keyof typeof PICTURES | keyof typeof PLAYABLE;
 
 export default function ReferenceDrawing({ name, still }: { name: DrawingName } & DrawingProps) {
+  const t = useT();
+  const say = useSay();
   if (name in PLAYABLE) {
     const Drawing: ComponentType<DrawingProps> = PLAYABLE[name as keyof typeof PLAYABLE];
     return <Drawing still={still} />;
@@ -102,7 +109,7 @@ export default function ReferenceDrawing({ name, still }: { name: DrawingName } 
       src={`/illustrations/ref/${name}.svg`}
       width={800}
       height={600}
-      alt={`Drawing: ${PICTURES[name as keyof typeof PICTURES]}`}
+      alt={t("Drawing: {what}", { what: say(PICTURES[name as keyof typeof PICTURES]) })}
       unoptimized
       className="ref__drawing"
     />

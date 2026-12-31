@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/i18n/hooks";
+import Rich from "@/components/shared/Rich";
 import { audioContext } from "@/components/song/pluck";
 
 const OPEN_STRING = 110;
 const NECK = { left: 24, width: 932 };
-const NOTES = ["A", "A sharp", "B", "C", "C sharp", "D", "D sharp", "E", "F", "F sharp", "G", "G sharp", "A"];
+const NOTES = ["A", "A sharp", "B", "C", "C sharp", "D", "D sharp", "E", "F", "F sharp", "G", "G sharp", "A"] as const;
 
 /** Where a semitone falls between the end of the neck (0) and the octave (1), and back */
 const toPosition = (semitone: number) => 2 * (1 - 2 ** (-semitone / 12));
@@ -17,6 +19,7 @@ type Voice = { osc: OscillatorNode; gain: GainNode };
 
 /** One bass string to slide along: with the frets on it goes in steps, without them it sings. */
 export default function FretlessNeck() {
+  const t = useT();
   const [frets, setFrets] = useState(true);
   const [position, setPosition] = useState(toPosition(3.5));
   const voice = useRef<Voice | null>(null);
@@ -28,7 +31,7 @@ export default function FretlessNeck() {
   }, []);
 
   const semitone = toSemitone(position);
-  const note = NOTES[Math.min(12, frets ? Math.ceil(semitone - 0.02) : Math.round(semitone))];
+  const note = t(NOTES[Math.min(12, frets ? Math.ceil(semitone - 0.02) : Math.round(semitone))]);
   const inTune = Math.abs(semitone - Math.round(semitone)) < 0.12;
 
   const sound = (at: number, hold = 380) => {
@@ -60,15 +63,15 @@ export default function FretlessNeck() {
   return (
     <div className="piece piece--jaco">
       <div className="piece__intro">
-        <h3 className="piece__heading">Take the frets out</h3>
+        <h3 className="piece__heading">{t("Take the frets out")}</h3>
         <p>
-          This is one string of a bass. Drag your finger along it, first with the frets in, and then the way Jaco had it.
+          {t("This is one string of a bass. Drag your finger along it, first with the frets in, and then the way Jaco had it.")}
         </p>
       </div>
 
-      <div className="piece__choices" role="group" aria-label="The neck of the bass">
-        <button type="button" aria-pressed={frets} onClick={() => setFrets(true)}>With frets</button>
-        <button type="button" aria-pressed={!frets} onClick={() => setFrets(false)}>Without frets</button>
+      <div className="piece__choices" role="group" aria-label={t("The neck of the bass")}>
+        <button type="button" aria-pressed={frets} onClick={() => setFrets(true)}>{t("With frets")}</button>
+        <button type="button" aria-pressed={!frets} onClick={() => setFrets(false)}>{t("Without frets")}</button>
       </div>
 
       <div className="neck">
@@ -93,17 +96,17 @@ export default function FretlessNeck() {
           value={position}
           onChange={(e) => move(Number(e.target.value))}
           onPointerDown={() => sound(position)}
-          aria-label="Your finger on the string"
+          aria-label={t("Your finger on the string")}
           aria-valuetext={note}
         />
       </div>
 
       <p className="piece__text" aria-live="polite">
-        {frets
-          ? <>You hear <strong>{note}</strong>. Between one bar and the next, the note doesn’t change. The frets are doing the listening for you.</>
+        <Rich text={frets
+          ? t("You hear **{note}**. Between one bar and the next, the note doesn’t change. The frets are doing the listening for you.", { note })
           : inTune
-            ? <>That’s <strong>{note}</strong>. Nothing told you except your ear.</>
-            : <>You’re <strong>near {note}</strong>, and not on it. This is the place that a bass with frets can’t reach.</>}
+            ? t("That’s **{note}**. Nothing told you except your ear.", { note })
+            : t("You’re **near {note}**, and not on it. This is the place that a bass with frets can’t reach.", { note })} />
       </p>
     </div>
   );

@@ -1,0 +1,142 @@
+/* ─── ONE NIGHT OF THE TOUR, IN LARGE ─── */
+.augusta {
+  margin-top: 36px;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: clamp(20px, 1.7vw, 22px);
+  line-height: 1.55;
+}
+.augusta__opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 56px);
+  margin-bottom: 40px;
+}
+.augusta__opening p + p { margin-top: 0.8em; }
+.augusta .augusta__where {
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 16px;
+  color: #f0b765;
+}
+.augusta__title {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(30px, 3.6vw, 42px);
+  font-weight: 400;
+  line-height: 1.12;
+  margin: 8px 0 16px;
+}
+
+.tour-map {
+  position: relative;
+  overflow: hidden;
+  background: #e9dcc0;
+  border: 9px solid #fbf6e9;
+  box-shadow: 0 8px 26px rgba(20, 12, 4, 0.38);
+}
+.tour-map__ground { display: block; width: 100%; height: auto; }
+.tour-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tour-map path { fill: none; stroke-linecap: round; }
+.tour-map__road { stroke: #6b1f2a; stroke-width: 2; }
+.tour-map__later { stroke: #6b1f2a; stroke-width: 1.2; stroke-dasharray: 0.1 4; opacity: 0.75; }
+.tour-map circle { fill: #6b1f2a; }
+.tour-map text {
+  font-family: var(--font-im-fell-english), serif;
+  font-size: 9.5px;
+  fill: #2b1d10;
+  stroke: #f3e8d0;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.tour-map__ahead circle { fill: #f3e8d0; stroke: #6b1f2a; stroke-width: 1; }
+.tour-map__ahead text { fill: #6d5942; }
+.tour-map__here circle { fill: #f0a92e; stroke: #6b1f2a; stroke-width: 1.6; }
+.tour-map__here text { font-size: 13px; }
+
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  color: #2b1d10;
+  background: #f7f0e0;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+/* The picture stays while the words go by. Below the bars of the song and of the player. */
+.sheet__side { position: sticky; top: 140px; align-self: start; }
+.sheet__art { display: block; width: 100%; height: auto; }
+.sheet__listen {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 24px;
+  text-align: left;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 18px;
+  color: #f7f0e0;
+  background: #2b1d10;
+  border: 0;
+  cursor: pointer;
+}
+.sheet__listen:hover { background: #6b1f2a; }
+.sheet__listen span { display: inline-block; width: 1.4em; color: #f0b765; }
+.sheet__words { padding: clamp(24px, 3vw, 40px); }
+.sheet__title {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(30px, 3vw, 38px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.sheet__gist {
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 22px;
+  line-height: 1.35;
+  margin: 6px 0 20px;
+}
+.sheet__stanza { margin-bottom: 0.9em; }
+.sheet__line {
+  display: block;
+  margin-inline: -10px;
+  padding: 1px 10px;
+  line-height: 1.42;
+  transition: background-color 0.25s ease;
+}
+.sheet__line--sung { background: #f3c87c; }
+.sheet__change { padding: 22px 24px 28px; }
+.sheet__change span {
+  display: block;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 15px;
+  color: #6b1f2a;
+}
+.sheet__change p + p { margin-top: 8px; }
+.sheet__change .sheet__note {
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 21px;
+  line-height: 1.4;
+  margin-top: 14px;
+}
+
+/* Where the next verse will go */
+.augusta__gap {
+  margin: 26px 0;
+  padding: 26px 24px;
+  text-align: center;
+  color: #e6d3b3;
+  border: 1px dashed rgba(243, 230, 207, 0.45);
+}
+.augusta__footnote {
+  margin: 22px 0 28px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #dcc7a6;
+}
+
+@media (max-width: 860px) {
+  .augusta__opening, .sheet { grid-template-columns: minmax(0, 1fr); }
+  /* One column: the picture, the words, and then what changed in them */
+  .sheet__side { display: contents; }
+  .sheet__change { order: 1; padding: 0 clamp(24px, 3vw, 40px) 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet__line { transition: none; }
+}

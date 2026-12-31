@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/i18n/hooks";
 import { lyrics } from "@/lib/lyrics";
 
 /** Places in the wheat where he can hide, in viewBox units */
@@ -65,6 +66,7 @@ function Coyote() {
 
 /** Find the coyote in the wheat. He moves, hides and runs; at the end he has to choose. */
 export default function CoyoteHunt() {
+  const t = useT();
   const [phase, setPhase] = useState<Phase>("hiding");
   const [spot, setSpot] = useState(2);
   const [running, setRunning] = useState(false);
@@ -133,10 +135,9 @@ export default function CoyoteHunt() {
   return (
     <div className="tour hunt">
       <div className="tour__intro">
-        <h3 className="tour__heading">Try to catch him</h3>
+        <h3 className="tour__heading">{t("Try to catch him")}</h3>
         <p>
-          He’s hiding in the wheat, on the road to Baljennie. Look for his eyes and tap them. With a mouse, come slowly:
-          if you rush, he runs.
+          {t("He’s hiding in the wheat, on the road to Baljennie. Look for his eyes and tap them. With a mouse, come slowly: if you rush, he runs.")}
         </p>
       </div>
 
@@ -165,7 +166,7 @@ export default function CoyoteHunt() {
               className="hunt__target"
               role="button"
               tabIndex={0}
-              aria-label="Catch the coyote"
+              aria-label={t("Catch the coyote")}
               onClick={catchHim}
               onKeyDown={(event) => {
                 if (event.key !== "Enter" && event.key !== " ") return;
@@ -184,24 +185,24 @@ export default function CoyoteHunt() {
       </div>
 
       <div className="hunt__panel" aria-live="polite">
-        {phase === "hiding" && <p>Found {found} of {FINDS.length}.</p>}
+        {phase === "hiding" && <p>{t("Found {n} of {total}.", { n: found, total: FINDS.length })}</p>}
 
         {phase === "found" && (
           <>
-            <p>There he is. Found {found} of {FINDS.length}.</p>
-            <blockquote>{FINDS[found - 1].map((line) => <span key={line}>{line}<br /></span>)}</blockquote>
+            <p>{t("There he is. Found {n} of {total}.", { n: found, total: FINDS.length })}</p>
+            <blockquote lang="en">{FINDS[found - 1].map((line) => <span key={line}>{line}<br /></span>)}</blockquote>
             <div className="hunt__choices">
-              <button type="button" className="tour__next" onClick={letGo}>You can’t keep him →</button>
+              <button type="button" className="tour__next" onClick={letGo}>{t("You can’t keep him")} →</button>
             </div>
           </>
         )}
 
         {phase === "choice" && (
           <>
-            <p>No more wheat to hide in. In the song he has only two choices. You pick.</p>
+            <p>{t("No more wheat to hide in. In the song he has only two choices. You pick.")}</p>
             <div className="hunt__choices">
-              <button type="button" className="tour__next" onClick={() => setPhase("fight")}>Stand and fight</button>
-              <button type="button" className="tour__next" onClick={() => setPhase("gone")}>Take off</button>
+              <button type="button" className="tour__next" onClick={() => setPhase("fight")}>{t("Stand and fight")}</button>
+              <button type="button" className="tour__next" onClick={() => setPhase("gone")}>{t("Take off")}</button>
             </div>
           </>
         )}
@@ -210,12 +211,12 @@ export default function CoyoteHunt() {
           <>
             <p>
               {phase === "fight"
-                ? "He stands there and looks right at you. It can’t last: in the song, nobody stays."
-                : "He’s gone. But then she admits it: she has been running away too."}
+                ? t("He stands there and looks right at you. It can’t last: in the song, nobody stays.")
+                : t("He’s gone. But then she admits it: she has been running away too.")}
             </p>
-            {phase === "gone" && <blockquote>{lyrics.coyote[7][11]}</blockquote>}
+            {phase === "gone" && <blockquote lang="en">{lyrics.coyote[7][11]}</blockquote>}
             <div className="hunt__choices">
-              <button type="button" className="tour__next" onClick={restart}>Play again</button>
+              <button type="button" className="tour__next" onClick={restart}>{t("Play again")}</button>
             </div>
           </>
         )}

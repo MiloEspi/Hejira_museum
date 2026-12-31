@@ -1,3 +1,4 @@
+import { useSay, useT } from "@/components/i18n/hooks";
 import { getSongBySlug, type JourneySlug } from "@/lib/songs-data";
 import type { MapStop } from "@/lib/map-stops";
 import PhotoPlate from "./PhotoPlate";
@@ -9,22 +10,24 @@ export default function StopCard({ stop, journey, number, total }: {
   number: number;
   total: number;
 }) {
+  const t = useT();
+  const say = useSay();
   const { venue } = stop;
   return (
     <article className="map-card" data-journey={journey}>
       <p className="map-card__when">{stop.date}</p>
       <h2 className="map-card__title">{stop.title}</h2>
-      <p className="map-card__where">Stop {number} of {total}</p>
+      <p className="map-card__where">{t("Stop {n} of {total}", { n: number, total })}</p>
       {(stop.photo ?? venue?.photo) && <PhotoPlate photo={(stop.photo ?? venue?.photo)!} />}
       {stop.text.map((paragraph) => <p key={paragraph} className="map-card__text">{paragraph}</p>)}
       {stop.songs?.map((slug) => <SongTicket key={slug} song={getSongBySlug(slug)!} />)}
       {venue && (
         <section className="map-venue">
-          <p className="map-venue__label">The venue</p>
-          <h3>{venue.name}</h3>
+          <p className="map-venue__label">{t("The venue")}</p>
+          <h3>{say(venue.name)}</h3>
           <p className="map-card__text">{venue.note}</p>
           <p className="map-venue__source">
-            Source: <a href={venue.source} target="_blank" rel="noreferrer">Wikipedia, on this place</a>
+            {t("Source:")} <a href={venue.source} target="_blank" rel="noreferrer">{t("Wikipedia, on this place")}</a>
           </p>
           {stop.photo && venue.photo && <PhotoPlate photo={venue.photo} />}
         </section>

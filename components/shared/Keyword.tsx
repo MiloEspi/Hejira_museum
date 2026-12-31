@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import { useT } from "@/components/i18n/hooks";
 import type { KeywordEntry } from "@/lib/keywords";
 import ReferenceDrawing from "@/components/song/ReferenceDrawings";
 import "@/styles/keyword.css";
@@ -22,6 +23,7 @@ function placeCard(word: DOMRect): CSSProperties {
 
 /** A word of the story that explains itself: point at it for a card, click a picture to see it large. */
 export default function Keyword({ phrase, entry }: { phrase: string; entry: KeywordEntry }) {
+  const t = useT();
   const { text, photo, drawing } = entry;
   const hasPicture = !!(photo || drawing);
   const [card, setCard] = useState<CSSProperties | null>(null);
@@ -123,7 +125,7 @@ export default function Keyword({ phrase, entry }: { phrase: string; entry: Keyw
               )}
             </figcaption>
           </figure>
-          <button ref={closeButton} type="button" className="keyword-dialog__close" onClick={() => dialog.current?.close()}>Close</button>
+          <button ref={closeButton} type="button" className="keyword-dialog__close" onClick={() => dialog.current?.close()}>{t("Close")}</button>
         </dialog>,
         document.body,
       )}

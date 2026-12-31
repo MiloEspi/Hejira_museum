@@ -3,6 +3,7 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
+import { useT } from "@/components/i18n/hooks";
 import type { Photo } from "@/lib/photos";
 
 /**
@@ -10,6 +11,7 @@ import type { Photo } from "@/lib/photos";
  * Each one keeps its own shape. Click it, or press Enter, to see it large.
  */
 export default function Gallery({ photos }: { photos: Photo[] }) {
+  const t = useT();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const thumbs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -45,7 +47,7 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
                 ref={(el) => { thumbs.current[i] = el; }}
                 className="gallery__open"
                 onClick={() => open(i)}
-                aria-label={`See the picture larger: ${item.alt}`}
+                aria-label={t("See the picture larger: {what}", { what: item.alt })}
               >
                 <Image src={item.src} width={item.width} height={item.height} alt="" sizes="(max-width: 700px) 92vw, 560px" className="gallery__photo" />
               </button>
@@ -59,7 +61,7 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
       <dialog
         ref={dialog}
         className="gallery-view"
-        aria-label="Picture, larger"
+        aria-label={t("Picture, larger")}
         data-lenis-prevent
         onClick={(e) => { if (e.target === e.currentTarget) close(); }}
         onKeyDown={onKeyDown}
@@ -77,9 +79,9 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
               <Caption photo={photo} />
             </figure>
             <div className="gallery-view__bar">
-              <button type="button" onClick={() => step(-1)} aria-label="Previous picture">←</button>
-              <button type="button" ref={closeButton} onClick={close} className="gallery-view__close">Close</button>
-              <button type="button" onClick={() => step(1)} aria-label="Next picture">→</button>
+              <button type="button" onClick={() => step(-1)} aria-label={t("Previous picture")}>←</button>
+              <button type="button" ref={closeButton} onClick={close} className="gallery-view__close">{t("Close")}</button>
+              <button type="button" onClick={() => step(1)} aria-label={t("Next picture")}>→</button>
             </div>
           </>
         )}

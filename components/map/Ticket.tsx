@@ -1,4 +1,5 @@
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
+import { useT } from "@/components/i18n/hooks";
 import type { ReactNode } from "react";
 import type { Song } from "@/lib/songs-data";
 import SongCut from "./SongCut";
@@ -32,11 +33,12 @@ export function Way({ small, big }: { small: string; big: string }) {
 
 /** It carries the same figure as the marker on the map */
 export default function SongTicket({ song }: { song: Song }) {
+  const t = useT();
   return (
     <Link href={`/song/${song.slug}`} className="map-ticket" data-journey={song.journey}>
       <TicketFace
         picture={<span className="map-ticket__symbol"><SongCut slug={song.slug} /></span>}
-        small="Enter the song"
+        small={t("Enter the song")}
         big={song.title}
       />
     </Link>

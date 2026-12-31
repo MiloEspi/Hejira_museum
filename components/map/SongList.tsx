@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
+import { useSay, useT } from "@/components/i18n/hooks";
 import { JOURNEYS } from "@/lib/journey-data";
 import { SONG_PLACES } from "@/lib/map-stops";
 import { SONGS } from "@/lib/songs-data";
@@ -9,6 +10,8 @@ import SongCut from "./SongCut";
 
 /** The nine songs as plain links, in the order of the record */
 export default function SongList() {
+  const t = useT();
+  const say = useSay();
   return (
     <>
     <nav className="map-songs" aria-labelledby="map-songs-title">
@@ -19,7 +22,7 @@ export default function SongList() {
         <Keepsake what="postcard" />
         <Keepsake what="car-keys" />
       </div>
-      <h2 id="map-songs-title">The nine songs</h2>
+      <h2 id="map-songs-title">{t("The nine songs")}</h2>
       <ol>
         {SONGS.map((song) => {
           return (
@@ -28,8 +31,8 @@ export default function SongList() {
                 <span className="map-songs__symbol" aria-hidden="true"><SongCut slug={song.slug} /></span>
                 <span>
                   <strong>{song.title}</strong>
-                  <span className="map-songs__where">{SONG_PLACES[song.slug].where}</span>
-                  <span className="map-songs__journey">{JOURNEYS.find((j) => j.slug === song.journey)!.name}</span>
+                  <span className="map-songs__where">{say(SONG_PLACES[song.slug].where)}</span>
+                  <span className="map-songs__journey">{say(JOURNEYS.find((j) => j.slug === song.journey)!.name)}</span>
                 </span>
               </Link>
             </li>
@@ -38,10 +41,10 @@ export default function SongList() {
       </ol>
     </nav>
     <p className="map-sources">
-      After the last song: <Link href="/refuge-of-the-roads">What happened next</Link>
+      {t("After the last song")}: <Link href="/refuge-of-the-roads">{t("What happened next")}</Link>
     </p>
     <p className="map-sources">
-      <Link href="/credits">Credits and sources</Link>
+      <Link href="/credits">{t("Credits and sources")}</Link>
     </p>
     </>
   );

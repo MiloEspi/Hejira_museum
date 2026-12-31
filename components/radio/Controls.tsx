@@ -1,11 +1,13 @@
 "use client";
 
 import { useRef, useState, type CSSProperties } from "react";
+import { useT } from "@/components/i18n/hooks";
+import type { UIText } from "@/lib/i18n";
 import { clock, playNext, seek, toggle, useRadio, type Radio } from "@/lib/radio";
 import { getSongBySlug } from "@/lib/songs-data";
 import "@/styles/now-playing.css";
 
-const STATE: Record<Radio["status"], string> = {
+const STATE: Record<Radio["status"], UIText | ""> = {
   off: "",
   loading: "Loading…",
   stuck: "Press play",
@@ -17,13 +19,14 @@ const STATE: Record<Radio["status"], string> = {
 
 /** "Now playing", with its three bars */
 export function RadioState() {
+  const t = useT();
   const status = useRadio((r) => r.status);
   return (
     <span className="now-playing__state" role="status">
       {(status === "playing" || status === "paused") && (
         <span className="now-playing__bars" aria-hidden="true"><i /><i /><i /></span>
       )}
-      {STATE[status]}
+      {STATE[status] && t(STATE[status])}
     </span>
   );
 }
@@ -35,9 +38,10 @@ export function useSong() {
 }
 
 export function Toggle() {
+  const t = useT();
   const playing = useRadio((r) => r.status === "playing");
   return (
-    <button type="button" className="now-playing__toggle" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
+    <button type="button" className="now-playing__toggle" onClick={toggle} aria-label={t(playing ? "Pause" : "Play")}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         {playing ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 5l11 7-11 7z" />}
       </svg>
@@ -46,8 +50,9 @@ export function Toggle() {
 }
 
 export function Next() {
+  const t = useT();
   return (
-    <button type="button" className="now-playing__next" onClick={playNext} aria-label="Another song" title="Another song">
+    <button type="button" className="now-playing__next" onClick={playNext} aria-label={t("Another song")} title={t("Another song")}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7zM16 5h3v14h-3z" /></svg>
     </button>
   );
@@ -60,6 +65,7 @@ export function Time() {
 }
 
 export function Progress() {
+  const t = useT();
   const position = useRadio((r) => r.position);
   const duration = useRadio((r) => r.duration);
   // Where the visitor is dragging the bar to, until they let go
@@ -75,8 +81,8 @@ export function Progress() {
     <input
       type="range"
       className="now-playing__progress"
-      aria-label="Position in the song"
-      aria-valuetext={`${clock(at)} of ${clock(duration)}`}
+      aria-label={t("Position in the song")}
+      aria-valuetext={t("{at} of {duration}", { at: clock(at), duration: clock(duration) })}
       disabled={!duration}
       min={0}
       max={Math.max(1, Math.round(duration))}

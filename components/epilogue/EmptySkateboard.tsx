@@ -1,7 +1,7 @@
 /** The strange boy has no photograph. What is left of him is a yellow skateboard, rolling on by itself. */
-export default function EmptySkateboard() {
+export default function EmptySkateboard({ label }: { label: string }) {
   return (
-    <svg viewBox="0 0 400 300" role="img" aria-label="A yellow skateboard rolling by itself along an empty sidewalk, with a long evening shadow" className="ending__drawing">
+    <svg viewBox="0 0 400 300" role="img" aria-label={label} className="ending__drawing">
       <rect width="400" height="300" fill="#e3c79a" />
       <path d="M0 0 H400 V96 H0 Z" fill="#c98f62" />
       {/* a wall with a closed door, and the light of the evening on it */}

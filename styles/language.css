@@ -1,0 +1,31 @@
+/* ─── EN / ES ─── */
+.language { display: flex; align-items: center; }
+.language__option {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 14px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  text-underline-offset: 5px;
+}
+.language__option + .language__option { border-left: 1px solid rgba(43, 29, 16, 0.2); }
+.language__option:hover { color: var(--ink); text-decoration: underline; }
+.language__option[aria-current] { font-weight: 700; color: var(--ink); text-decoration: underline; }
+
+/* On a phone it goes up, next to the title: a row of its own would push the map down */
+@media (max-width: 600px) {
+  .map-head { position: relative; }
+  .map-head .language { position: absolute; top: 0; right: 0; }
+}
+
+.umbral__language { position: absolute; top: 16px; right: 20px; z-index: 2; }
+
+/* Spanish words are longer: the section links stay on one line */
+@media (min-width: 961px) {
+  :lang(es) .song-page__nav-center { width: max-content; gap: 18px; white-space: nowrap; }
+  :lang(es) .song-page__jump-link { letter-spacing: 0.06em; }
+  :lang(es) .song-page__track-num { padding-left: 18px; letter-spacing: 0.06em; }
+}

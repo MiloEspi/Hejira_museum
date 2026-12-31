@@ -37,6 +37,8 @@ export interface EncounterData {
   interludeAfter?: string;
   closing: { title: string; paragraphs: string[] };
   sources: { name: string; url: string }[];
+  /** In Spanish: says that the quotes are translated */
+  translationNote?: string;
 }
 
 const COMMONS = "https://commons.wikimedia.org/wiki/File:";

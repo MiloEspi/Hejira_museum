@@ -4,6 +4,7 @@ import {
   useCallback, useEffect, useEffectEvent, useRef, useState,
   type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode,
 } from "react";
+import { useT } from "@/components/i18n/hooks";
 import { MAP_HEIGHT, MAP_WIDTH } from "@/lib/routes-coords";
 
 interface View {
@@ -94,6 +95,7 @@ export default function MapView({
   /** What lies on the frame and doesn't move with the map */
   around?: ReactNode;
 }) {
+  const t = useT();
   const frameRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Size | null>(null);
   const [moved, setMoved] = useState<{ key: string; view: View } | null>(null);
@@ -266,9 +268,9 @@ export default function MapView({
       </div>
       {around}
       <div className="map-view__zoom">
-        <button type="button" onClick={() => zoomBy(1.5)} aria-label="Zoom in">+</button>
-        <button type="button" onClick={() => zoomBy(1 / 1.5)} aria-label="Zoom out">−</button>
-        <button type="button" onClick={() => setMoved(null)} aria-label="Put the map back" disabled={moved?.key !== target.key}>
+        <button type="button" onClick={() => zoomBy(1.5)} aria-label={t("Zoom in")}>+</button>
+        <button type="button" onClick={() => zoomBy(1 / 1.5)} aria-label={t("Zoom out")}>−</button>
+        <button type="button" onClick={() => setMoved(null)} aria-label={t("Put the map back")} disabled={moved?.key !== target.key}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
             <path d="M5 12a7 7 0 1 0 2.2-5.1M7 3v4.4h4.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

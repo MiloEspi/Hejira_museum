@@ -1,5 +1,6 @@
 // The pictures that WhatsApp, Facebook and the others show next to a link: public/share/*.jpg
 // Needs Chrome and the site running:  node scripts/compartir/build.mjs http://localhost:3000
+// The Spanish ones, public/share/es/*.jpg:  … http://localhost:3000 es
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,6 +8,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 
 const SITE = process.argv[2] ?? "http://localhost:3000";
+const SPANISH = process.argv[3] === "es";
 const CHROME = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const PORT = 9555;
 const SLUGS = ["coyote", "amelia", "furry", "strange-boy", "hejira", "sharon", "black-crow", "blue-motel", "refuge"];
@@ -68,8 +70,10 @@ await send("Page.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
 await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 
+if (SPANISH) mkdirSync("public/share/es", { recursive: true });
+const HOME = SPANISH ? "/es" : "", FOLDER = SPANISH ? "es/" : "";
 // The map itself, without its buttons
-await open("/the-map");
+await open(`${HOME}/the-map`);
 await run(`(() => {
   const style = document.createElement("style");
   style.textContent = ${JSON.stringify(LABEL)} + \`
@@ -80,12 +84,12 @@ await run(`(() => {
   document.head.append(style);
   const label = document.createElement("div");
   label.className = "share-label";
-  label.innerHTML = "<small>Joni Mitchell, 1976</small><b>Hejira</b><i>Nine songs, three journeys, one map</i>";
+  label.innerHTML = "<small>Joni Mitchell, 1976</small><b>Hejira</b><i>${SPANISH ? "Nueve canciones, tres viajes, un mapa" : "Nine songs, three journeys, one map"}</i>";
   document.body.append(label, Object.assign(document.createElement("div"), { className: "share-paper" }));
   window.dispatchEvent(new Event("resize"));
 })()`);
 await sleep(1500);
-await save("hejira-museum");
+await save(`${FOLDER}hejira-museum`);
 
 const poster = (picture, small, big, text, right = false) => run(`(() => {
   const label = document.querySelector(".share-label") ?? document.body.appendChild(Object.assign(document.createElement("div"), { className: "share-label" }));
@@ -98,14 +102,16 @@ const poster = (picture, small, big, text, right = false) => run(`(() => {
 })()`);
 
 for (const [i, slug] of SLUGS.entries()) {
-  await open(`/song/${slug}`);
+  await open(`${HOME}/song/${slug}`);
   const [title, place] = await run(`[document.querySelector("h1").innerText.replace(/\\s+/g, " "), document.querySelector(".postcard__place")?.innerText.trim() ?? ""]`);
-  await poster(`/illustrations/${slug === "furry" ? "furry-room" : slug}.webp`, `Hejira, track ${i + 1}`, title, place, RIGHT.includes(slug));
-  await save(slug);
+  await poster(`/illustrations/${slug === "furry" ? "furry-room" : slug}.webp`, `Hejira, ${SPANISH ? "canción" : "track"} ${i + 1}`, title, place, RIGHT.includes(slug));
+  await save(FOLDER + slug);
 }
-await open("/refuge-of-the-roads");
-await poster("/illustrations/refuge.webp", "Hejira, after the last song", "What happened next", "The drive home, and everybody after that");
-await save("what-happened-next");
+await open(`${HOME}/refuge-of-the-roads`);
+await (SPANISH
+  ? poster("/illustrations/refuge.webp", "Hejira, después de la última canción", "Qué pasó después", "El viaje a casa, y qué fue de todos")
+  : poster("/illustrations/refuge.webp", "Hejira, after the last song", "What happened next", "The drive home, and everybody after that"));
+await save(`${FOLDER}what-happened-next`);
 
 await send("Browser.close");
 chrome.kill();

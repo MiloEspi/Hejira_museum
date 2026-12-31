@@ -2,7 +2,8 @@
 
 import { useState, type CSSProperties } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
+import { useT } from "@/components/i18n/hooks";
 import type { Light } from "@/lib/epilogue";
 
 /**
@@ -10,6 +11,7 @@ import type { Light } from "@/lib/epilogue";
  * When all nine are lit, the cities can be turned off, and only the songs are left.
  */
 export default function NineLights({ lights }: { lights: Light[] }) {
+  const t = useT();
   const [current, setCurrent] = useState<string | null>(null);
   const [lit, setLit] = useState<ReadonlySet<string>>(new Set());
   const [citiesOff, setCitiesOff] = useState(false);
@@ -27,22 +29,22 @@ export default function NineLights({ lights }: { lights: Light[] }) {
   };
   
   const status = citiesOff
-    ? "The cities are off."
+    ? t("The cities are off.")
     : !next
-      ? "All nine are lit."
+      ? t("All nine are lit.")
       : lit.size === 0
-        ? "Nine songs, nine places. Choose one."
-        : `${lit.size} of ${lights.length} lit`;
+        ? t("Nine songs, nine places. Choose one.")
+        : t("{n} of {total} lit", { n: lit.size, total: lights.length });
 
   return (
     <div className="lights" data-cities={citiesOff ? "off" : "on"}>
       <div className="lights__globe">
         <div className="lights__picture lights__picture--wide">
-          <Image src="/photos/epilogue/night-wide.webp" fill sizes="100vw" alt="North America at night from space: the cities are bright dots and webs, and the rest is black" className="lights__cities" />
+          <Image src="/photos/epilogue/night-wide.webp" fill sizes="100vw" alt={t("North America at night from space: the cities are bright dots and webs, and the rest is black")} className="lights__cities" />
           <Image src="/photos/epilogue/dark-wide.webp" fill sizes="100vw" alt="" className="lights__dark" />
         </div>
         <div className="lights__picture lights__picture--tall">
-          <Image src="/photos/epilogue/night-tall.webp" fill sizes="100vw" alt="North America at night from space: the cities are bright dots and webs, and the rest is black" className="lights__cities" />
+          <Image src="/photos/epilogue/night-tall.webp" fill sizes="100vw" alt={t("North America at night from space: the cities are bright dots and webs, and the rest is black")} className="lights__cities" />
           <Image src="/photos/epilogue/dark-tall.webp" fill sizes="100vw" alt="" className="lights__dark" />
         </div>
         {/* For fingers and mice. The keyboard has the same nine switches below. */}
@@ -93,18 +95,18 @@ export default function NineLights({ lights }: { lights: Light[] }) {
               <p className="lights__where">{l.place}</p>
               <h3>{l.title}</h3>
               <p>{l.text}</p>
-              <Link href={`/song/${l.slug}`}>Back to “{l.song}”</Link>
+              <Link href={`/song/${l.slug}`}>{t("Back to “{title}”", { title: l.song })}</Link>
             </article>
           ))}
           {lit.size === 0 && (
-            <p className="lights__hint">Touch a number on the picture, or a song in the list. Its light comes on, and you can read what is there now.</p>
+            <p className="lights__hint">{t("Touch a number on the picture, or a song in the list. Its light comes on, and you can read what is there now.")}</p>
           )}
           {citiesOff && !current && (
-            <p className="lights__end">Now there are only nine lights. She isn’t at any of them. She had already left.</p>
+            <p className="lights__end">{t("Now there are only nine lights. She isn’t at any of them. She had already left.")}</p>
           )}
           {/* One button for both jobs, so that the keyboard doesn’t lose its place after the ninth light */}
           <button type="button" className="lights__action" onClick={act}>
-            {next ? `Light the ${lit.size === 0 ? "first" : "next"} one` : citiesOff ? "Turn the cities on" : "Turn off the cities"}
+            {next ? (lit.size === 0 ? t("Light the first one") : t("Light the next one")) : citiesOff ? t("Turn the cities on") : t("Turn off the cities")}
           </button>
         </div>
       </div>

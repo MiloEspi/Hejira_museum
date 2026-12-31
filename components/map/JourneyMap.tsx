@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useSay, useT } from "@/components/i18n/hooks";
+import LanguageSwitch from "@/components/i18n/LanguageSwitch";
 import RadioSlot from "@/components/radio/RadioSlot";
 import RadioStrip from "@/components/radio/RadioStrip";
 import { JOURNEYS, getJourneyBySlug } from "@/lib/journey-data";
@@ -8,6 +10,8 @@ import { RIDES } from "@/lib/map-rides";
 import { JOURNEY_SONGS, PASSES, SONG_PLACES, SOURCES, STOPS } from "@/lib/map-stops";
 import { PHOTOS } from "@/lib/photos";
 import { MAP_HEIGHT, MAP_WIDTH, ROUTES, legsOf, project, type Segment } from "@/lib/routes-coords";
+import type { Translate } from "@/lib/i18n";
+import type { Say } from "@/lib/say";
 import { SONGS, getSongBySlug, type JourneySlug } from "@/lib/songs-data";
 import Keepsake from "./Keepsake";
 import MapView, { placed, type MapTarget } from "./MapView";
@@ -227,22 +231,23 @@ function progressOf(journey: JourneySlug, at: number) {
 }
 
 /** "November 29, 1975" is on the page. On the map the year is always the same. */
-const shortDate = (date: string) => date.replace(/,? 197\d$/, "");
+const shortDate = (date: string) => date.replace(/(,| de)? 197\d$/, "");
 
 /* ───────── Where a song is, on hover ───────── */
 
 const CANADA = ["Saskatchewan", "British Columbia"];
 
 /** "Beale Street, Memphis, Tennessee" is a place, and the region it is in */
-function placeOf(slug: string) {
-  const { where } = SONG_PLACES[slug];
+function placeOf(slug: string, say: Say, t: Translate) {
+  const english = SONG_PLACES[slug].where;
+  const country = CANADA.some((region) => english.endsWith(region)) ? t("Canada") : t("United States");
+  const where = say(english);
   const comma = where.lastIndexOf(", ");
-  const region = where.slice(comma + 2);
-  return {
-    name: where.slice(0, comma),
-    region: `${region}, ${CANADA.includes(region) ? "Canada" : "United States"}`,
-  };
+  return { name: where.slice(0, comma), region: `${where.slice(comma + 2)}, ${country}` };
 }
+
+/** The night and the hall of a small dot */
+const hall = (pass: { date: string; venue: string }, say: Say) => ({ ...say(pass), venue: say(pass.venue) });
 
 /** A label with the city, the night and the hall */
 function DotTip({ city, date, venue }: { city: string; date: string; venue?: string }) {
@@ -276,21 +281,23 @@ function fitTip(marker: HTMLElement) {
 /* ───────── What comes next ───────── */
 
 /** The next stop, and after the last one the next journey. Its colour is the journey it leads to. */
-function wayOn(journey: JourneySlug, stop: number) {
+function wayOn(journey: JourneySlug, stop: number, say: Say, t: Translate) {
   const next = STOPS[journey][stop];
   if (next) {
-    const city = ROUTES[journey].find((w) => w.id === next.id)!.city.replace("?", "");
-    return { journey, stop: stop + 1, small: stop ? "Next stop" : "Start in", big: city };
+    const city = ROUTES[journey].find((w) => w.id === next.id)!.city;
+    return { journey, stop: stop + 1, small: stop ? t("Next stop|on the map") : t("Start in"), big: say(city).replace(/[¿?]/g, "") };
   }
   const after = JOURNEYS[JOURNEYS.findIndex((j) => j.slug === journey) + 1];
   return after
-    ? { journey: after.slug, stop: 0, small: "Next journey", big: after.name }
-    : { journey: null, stop: 0, small: "Back to", big: "The nine songs" };
+    ? { journey: after.slug, stop: 0, small: t("Next journey"), big: say(after.name) }
+    : { journey: null, stop: 0, small: t("Back to"), big: t("The nine songs") };
 }
 
 /* ───────── The map ───────── */
 
 export default function JourneyMap() {
+  const t = useT();
+  const say = useSay();
   const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => "");
   const { journey, stop } = useMemo(() => readPlace(hash), [hash]);
   const [openSong, setOpenSong] = useState<string | null>(null);
@@ -299,7 +306,7 @@ export default function JourneyMap() {
   const openDot = open?.hash === hash ? open.i : -1;
   const cardRef = useRef<HTMLElement>(null);
 
-  const stops = journey ? STOPS[journey] : [];
+  const stops = useMemo(() => (journey ? say(STOPS[journey]) : []), [journey, say]);
   const current = stop > 0 ? stops[stop - 1] : null;
   const target = journey ? DRAWN[journey].stops[Math.max(0, stop - 1)] : 0;
   const at = useTravel(journey, target);
@@ -311,8 +318,8 @@ export default function JourneyMap() {
   const passing = journey && moving
     ? ROUTES[journey][at < target ? Math.floor(at) : Math.ceil(at)]
     : undefined;
-  const passed = passing && PASSES[`${journey}/${passing.id}`];
-  const way = journey ? wayOn(journey, stop) : null;
+  const passed = passing && say(PASSES[`${journey}/${passing.id}`]);
+  const way = journey ? wayOn(journey, stop, say, t) : null;
   const song = openSong && !journey ? getSongBySlug(openSong) : undefined;
 
   const choose = (next: JourneySlug | null) => {
@@ -382,18 +389,19 @@ export default function JourneyMap() {
       <header className="map-head">
         <div>
           <h1>Hejira</h1>
-          <p>a map of three journeys, 1975 – 1976</p>
+          <p>{t("a map of three journeys, 1975 – 1976")}</p>
         </div>
         <RadioStrip />
-        <div className="map-tabs" role="group" aria-label="What the map shows">
+        <LanguageSwitch />
+        <div className="map-tabs" role="group" aria-label={t("What the map shows")}>
           <button type="button" aria-pressed={!journey} onClick={() => choose(null)}>
-            <strong>Nine songs</strong>
-            <span>All of the map</span>
+            <strong>{t("Nine songs")}</strong>
+            <span>{t("All of the map")}</span>
           </button>
           {JOURNEYS.map((j) => (
             <button key={j.slug} type="button" data-journey={j.slug} aria-pressed={journey === j.slug} onClick={() => choose(j.slug)}>
-              <strong>{j.name}</strong>
-              <span>{j.dateRange}</span>
+              <strong>{say(j.name)}</strong>
+              <span>{say(j.dateRange)}</span>
             </button>
           ))}
         </div>
@@ -404,7 +412,7 @@ export default function JourneyMap() {
           <MapView
             target={mapTarget}
             onPick={pickStop}
-            label={journey ? `Map of the ${getJourneyBySlug(journey).name}` : "Map of the nine songs"}
+            label={journey ? t("Map of the {journey}", { journey: say(getJourneyBySlug(journey).name) }) : t("Map of the nine songs")}
             around={!journey && <><Keepsake what="feather" /><Keepsake what="motel-key" /></>}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- a backdrop that has to stretch with the zoom */}
@@ -416,7 +424,7 @@ export default function JourneyMap() {
 
             {REGIONS.filter((region) => !journey || !QUIET_LAND[journey]?.includes(region.text)).map((region) => (
               <span key={region.text} className="map-region" aria-hidden="true" style={{ ...placed(project(region.coords)), rotate: `${region.turn ?? 0}deg` }}>
-                {region.text}
+                {say(region.text)}
               </span>
             ))}
 
@@ -450,7 +458,7 @@ export default function JourneyMap() {
                     style={placed(point)}
                     onPointerEnter={(e) => fitTip(e.currentTarget)}
                   >
-                    <DotTip city={waypoint.city} {...PASSES[`${journey}/${waypoint.id}`]} />
+                    <DotTip city={say(waypoint.city)} {...hall(PASSES[`${journey}/${waypoint.id}`], say)} />
                   </span>
                 );
               }
@@ -472,16 +480,16 @@ export default function JourneyMap() {
                 >
                   <i>{here ? stop : s.songs && <Note />}</i>
                   {(here || !again) && !crowded && (
-                    <b>{waypoint.city}{here && <small>{shortDate(s.date)}</small>}</b>
+                    <b>{say(waypoint.city)}{here && <small>{shortDate(s.date)}</small>}</b>
                   )}
-                  {!here && !again && <DotTip city={s.title} date={shortDate(s.date)} venue={s.venue?.name} />}
+                  {!here && !again && <DotTip city={s.title} date={shortDate(s.date)} venue={s.venue && say(s.venue.name)} />}
                 </span>
               );
             })}
 
             {passing && passed && (
               <span key={passing.id} className="map-passing" aria-hidden="true" style={placed(project(passing.coords))}>
-                <small>{passed.date}</small> {passing.city}
+                <small>{passed.date}</small> {say(passing.city)}
               </span>
             )}
 
@@ -493,7 +501,7 @@ export default function JourneyMap() {
 
             {!journey && SONGS.map((s) => {
               const point = project(s.coords);
-              const place = placeOf(s.slug);
+              const place = placeOf(s.slug, say, t);
               return (
                 <button
                   key={s.slug}
@@ -506,7 +514,7 @@ export default function JourneyMap() {
                   data-map-y={point[1]}
                   aria-haspopup="dialog"
                   aria-expanded={openSong === s.slug}
-                  aria-label={`${s.title}, ${SONG_PLACES[s.slug].where}`}
+                  aria-label={`${s.title}, ${say(SONG_PLACES[s.slug].where)}`}
                   style={{ ...placed(point), ...cutSize(s.slug) }}
                   onPointerEnter={(e) => fitTip(e.currentTarget)}
                   onFocus={(e) => fitTip(e.currentTarget)}
@@ -525,28 +533,28 @@ export default function JourneyMap() {
 
           {!journey && (
             <p className="map-hint">
-              <span className="map-hint__touch">Push the map sideways to look around. Two fingers bring it closer.</span>
-              <span className="map-hint__mouse">Drag the map to look around.</span>
+              <span className="map-hint__touch">{t("Push the map sideways to look around. Two fingers bring it closer.")}</span>
+              <span className="map-hint__mouse">{t("Drag the map to look around.")}</span>
             </p>
           )}
 
           {journey && way && (
-            <div className="map-travel" role="group" aria-label="Travel the journey">
+            <div className="map-travel" role="group" aria-label={t("Travel the journey")}>
               <p className="map-travel__here" aria-hidden="true">
                 {current ? (
                   <>
                     <time>{shortDate(current.date)}</time>
-                    <span><strong>{current.title}</strong>, stop {stop} of {stops.length}</span>
+                    <span><strong>{current.title}</strong>{t(", stop {n} of {total}", { n: stop, total: stops.length })}</span>
                   </>
                 ) : (
                   <>
                     <time>{shortDate(stops[0].date)}</time>
-                    <span>{stops.length} stops. The first is <strong>{ROUTES[journey][0].city}</strong></span>
+                    <span>{t("{n} stops. The first is", { n: stops.length })} <strong>{say(ROUTES[journey][0].city)}</strong></span>
                   </>
                 )}
               </p>
               <button type="button" className="map-button map-button--back" aria-disabled={stop <= 1} onClick={() => stop > 1 && goTo(journey, stop - 1)}>
-                <span aria-hidden="true">←</span> <span>Back</span>
+                <span aria-hidden="true">←</span> <span>{t("Back")}</span>
               </button>
               <div className="map-travel__slider">
                 <input
@@ -555,8 +563,8 @@ export default function JourneyMap() {
                   max={stops.length}
                   value={Math.max(1, stop)}
                   onChange={(e) => goTo(journey, Number(e.target.value))}
-                  aria-label="Stop"
-                  aria-valuetext={current ? `${stop} of ${stops.length}: ${current.title}, ${current.date}` : "Not started"}
+                  aria-label={t("Stop")}
+                  aria-valuetext={current ? t("{n} of {total}: {title}, {date}", { n: stop, total: stops.length, title: current.title, date: current.date }) : t("Not started")}
                 />
                 <span className="map-travel__road" aria-hidden="true" style={{ "--gone": progressOf(journey, at) } as CSSProperties}>
                   <span className="map-travel__gone" />
@@ -584,15 +592,14 @@ export default function JourneyMap() {
           {song && <SongCard ref={cardRef} song={song} onClose={closeSong} />}
           {!journey && (
             <div className={`map-card map-card--intro${song ? " is-behind" : ""}`}>
-              <h2 className="map-card__title">Where the songs come from</h2>
+              <h2 className="map-card__title">{t("Where the songs come from")}</h2>
               <p className="map-card__text">
-                Between November 1975 and the summer of 1976 Joni Mitchell joined a circus, lost a drummer,
-                and drove home the long way round. These nine songs are what she brought back.
+                {t("Between November 1975 and the summer of 1976 Joni Mitchell joined a circus, lost a drummer, and drove home the long way round. These nine songs are what she brought back.")}
               </p>
               <p className="map-card__text">
-                Choose a song on the map to see where it happened. Or choose a journey, and travel it one stop at a time.
+                {t("Choose a song on the map to see where it happened. Or choose a journey, and travel it one stop at a time.")}
               </p>
-              <PhotoPlate photo={PHOTOS.motelPostcard} />
+              <PhotoPlate photo={say(PHOTOS.motelPostcard)} />
             </div>
           )}
           {journey && !current && <JourneyStart journey={journey} />}
@@ -606,9 +613,9 @@ export default function JourneyMap() {
       {journey && (
         <p className="map-sources">
           {journey === "solo"
-            ? "Nobody wrote down the route. The stops come from her songs and interviews, and the line between them is a guess. "
-            : "The line goes through every concert in order. Nobody kept the drivers’ maps, so between the towns it follows the big roads. "}
-          Sources:{" "}
+            ? t("Nobody wrote down the route. The stops come from her songs and interviews, and the line between them is a guess.")
+            : t("The line goes through every concert in order. Nobody kept the drivers’ maps, so between the towns it follows the big roads.")}{" "}
+          {t("Sources:")}{" "}
           {SOURCES[journey].map((source, i) => (
             <span key={source.url}>
               {i > 0 && ", "}
@@ -622,25 +629,27 @@ export default function JourneyMap() {
 }
 
 function JourneyStart({ journey }: { journey: JourneySlug }) {
-  const data = getJourneyBySlug(journey);
-  const { note, songs } = JOURNEY_SONGS[journey];
-  const ride = RIDES[journey];
+  const t = useT();
+  const say = useSay();
+  const data = say(getJourneyBySlug(journey));
+  const { note, songs } = say(JOURNEY_SONGS[journey]);
+  const ride = say(RIDES[journey]);
   return (
     <div className="map-card" data-journey={journey}>
       <p className="map-card__when">{data.dateRange}</p>
-      <h2 className="map-card__title">{data.name}</h2>
+      <h2 className="map-card__title">{say(data.name)}</h2>
       <PhotoPlate photo={ride.cover} />
       {data.description.map((paragraph) => <p key={paragraph} className="map-card__text">{paragraph}</p>)}
       <button type="button" className="map-ticket" onClick={() => goTo(journey, 1)}>
-        <TicketFace picture={<Vehicle journey={journey} facing="right" />} small="Start in" big={ROUTES[journey][0].city} />
+        <TicketFace picture={<Vehicle journey={journey} facing="right" />} small={t("Start in")} big={say(ROUTES[journey][0].city)} />
       </button>
       <section className="map-venue">
-        <p className="map-venue__label">How {journey === "solo" ? "she" : "they"} travelled</p>
+        <p className="map-venue__label">{journey === "solo" ? t("How she travelled") : t("How they travelled")}</p>
         <h3>{ride.title}</h3>
         {ride.text.map((paragraph) => <p key={paragraph} className="map-card__text">{paragraph}</p>)}
         {ride.sources.length > 0 && (
           <p className="map-venue__source">
-            Source: {ride.sources.map((source, i) => (
+            {t("Source:")} {ride.sources.map((source, i) => (
               <span key={source.url}>
                 {i > 0 && ", "}
                 <a href={source.url} target="_blank" rel="noreferrer">{source.name}</a>
@@ -651,7 +660,7 @@ function JourneyStart({ journey }: { journey: JourneySlug }) {
         {ride.photos.map((photo) => <PhotoPlate key={photo.src} photo={photo} />)}
       </section>
       <section className="map-born">
-        <h3>{songs.length === 1 ? "The song it left behind" : "The songs it left behind"}</h3>
+        <h3>{songs.length === 1 ? t("The song it left behind") : t("The songs it left behind")}</h3>
         <ul>
           {songs.map(({ slug, stop, how }) => {
             const number = STOPS[journey].findIndex((s) => s.id === stop) + 1;
@@ -660,7 +669,7 @@ function JourneyStart({ journey }: { journey: JourneySlug }) {
                 <button type="button" onClick={() => goTo(journey, number)}>
                   <strong><Note /> {getSongBySlug(slug)!.title}</strong>
                   <span>{how}</span>
-                  <small>Go to stop {number} <span aria-hidden="true">→</span></small>
+                  <small>{t("Go to stop {n}", { n: number })} <span aria-hidden="true">→</span></small>
                 </button>
               </li>
             );
@@ -674,18 +683,20 @@ function JourneyStart({ journey }: { journey: JourneySlug }) {
 
 /** The small dots, for anybody who can't point at them */
 function OtherNights({ journey }: { journey: JourneySlug }) {
+  const t = useT();
+  const say = useSay();
   const nights = ROUTES[journey].filter((w) => `${journey}/${w.id}` in PASSES);
   if (!nights.length) return null;
   return (
     <section className="map-nights" data-journey={journey}>
-      <h2>The other nights</h2>
+      <h2>{t("The other nights")}</h2>
       <p className="map-card__text">
-        The small dots on the map. We don’t have a story for these, but somebody bought a ticket, and there was a concert.
+        {t("The small dots on the map. We don’t have a story for these, but somebody bought a ticket, and there was a concert.")}
       </p>
       <ol>
         {nights.map((w) => {
-          const { date, venue } = PASSES[`${journey}/${w.id}`];
-          return <li key={w.id}><time>{date}</time><strong>{w.city}</strong><span>{venue}</span></li>;
+          const { date, venue } = hall(PASSES[`${journey}/${w.id}`], say);
+          return <li key={w.id}><time>{date}</time><strong>{say(w.city)}</strong><span>{venue}</span></li>;
         })}
       </ol>
     </section>

@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { useT } from "@/components/i18n/hooks";
+import type { UIText } from "@/lib/i18n";
 
 const TIMES = [
   {
@@ -23,7 +25,7 @@ const TIMES = [
 
 type SceneName = (typeof TIMES)[number]["sharon" | "joni"]["scene"];
 
-const SCENES: Record<SceneName, string> = {
+const SCENES: Record<SceneName, UIText> = {
   farm: "Drawing: a red barn at sunset, and a wedding veil caught on the wire fence",
   stage: "Drawing: an empty stage with a microphone in the light, and an audience waiting",
   "farm-song": "Drawing: the same barn at night, under strings of lights, with somebody singing in the doorway for the neighbours",
@@ -32,28 +34,29 @@ const SCENES: Record<SceneName, string> = {
 
 /** The two girls of the song, and how their plans changed places. */
 export default function TwoLives() {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const time = TIMES[index];
 
   return (
     <div className="piece piece--sharon">
       <div className="piece__intro">
-        <h3 className="piece__heading">Two girls, two plans</h3>
-        <p>They grew up in the same small town, and each of them got what the other one had asked for.</p>
+        <h3 className="piece__heading">{t("Two girls, two plans")}</h3>
+        <p>{t("They grew up in the same small town, and each of them got what the other one had asked for.")}</p>
       </div>
 
-      <div className="piece__choices" role="group" aria-label="Moments in their lives">
+      <div className="piece__choices" role="group" aria-label={t("Moments in their lives")}>
         {TIMES.map(({ label }, i) => (
-          <button key={label} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>{label}</button>
+          <button key={label} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>{t(label)}</button>
         ))}
       </div>
 
       <div className="lives" aria-live="polite">
         {([["Sharon", time.sharon], ["Joni", time.joni]] as const).map(([name, life]) => (
           <div key={name} className="lives__card">
-            <Image src={`/illustrations/${life.scene}.svg`} alt={SCENES[life.scene]} width={800} height={460} unoptimized className="lives__scene" />
+            <Image src={`/illustrations/${life.scene}.svg`} alt={t(SCENES[life.scene])} width={800} height={460} unoptimized className="lives__scene" />
             <h4>{name}</h4>
-            <p>{life.text}</p>
+            <p>{t(life.text)}</p>
           </div>
         ))}
       </div>

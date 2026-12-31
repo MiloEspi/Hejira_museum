@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import Image from "next/image";
 import type { Note } from "@/lib/song-content";
+import { useT } from "@/components/i18n/hooks";
 import ReferenceDrawing from "./ReferenceDrawings";
 import Marked from "./Marked";
 
@@ -11,6 +12,7 @@ import Marked from "./Marked";
  * point at it to see it large beside the lyrics, click to open it.
  */
 export default function LyricNote({ note }: { note: Note }) {
+  const t = useT();
   const dialog = useRef<HTMLDialogElement>(null);
   const { photo, drawing } = note;
 
@@ -34,7 +36,7 @@ export default function LyricNote({ note }: { note: Note }) {
             type="button"
             className="note__thumb"
             onClick={() => dialog.current?.showModal()}
-            aria-label={`See the picture larger: ${photo?.caption ?? "drawing"}`}
+            aria-label={t("See the picture larger: {what}", { what: photo?.caption ?? t("drawing") })}
           >
             {photo ? (
               <Image src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} sizes="180px" className="note__small" style={{ objectPosition: photo.position }} />
@@ -50,7 +52,7 @@ export default function LyricNote({ note }: { note: Note }) {
               {large}
               {caption}
             </figure>
-            <button type="button" onClick={() => dialog.current?.close()} className="note__close">Close</button>
+            <button type="button" onClick={() => dialog.current?.close()} className="note__close">{t("Close")}</button>
           </dialog>
         </>
       )}

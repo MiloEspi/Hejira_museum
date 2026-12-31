@@ -1,0 +1,60 @@
+import type { SpanishSong } from "../types";
+
+export const SHARON: SpanishSong = {
+  storyTitles: ["Una carta", "A comprar una mandolina", "Encaje blanco", "Sin estribillo"],
+  storyParagraphs: [
+    "Empieza como una carta escrita desde un hotel. Fui a Staten Island, Sharon. Sharon existe. Se llamaba {Sharon Bell}, y ella y Joni fueron niñas juntas en {Maidstone, Saskatchewan|maidstone}. No hablaban desde la adolescencia. Quizás por eso Joni podía contárselo todo.",
+    "En la primavera de 1976, Joni estaba sola en Nueva York, y alguien le había robado una de sus guitarras. Tomó {el ferry|staten-ferry} y cruzó el puerto hasta {Mandolin Brothers|mandolin-brothers}, una tienda por la que gente como ella cruzaba océanos. En el camino vio un vestido de novia en una vitrina. Fue {a ver a una adivina|fortune} en Bleecker Street, en broma. Esa noche, desde su habitación del {Plaza|plaza}, podía ver a los patinadores en Central Park. Casi todo lo que cuenta la canción pasó, y la mayor parte en un solo día.",
+    "Tenía treinta y dos años. Había dejado a su hombre, pocos meses después de comprometerse con él, y estaba segura de que era lo correcto. Entonces un vestido en una vitrina {la hizo tambalear}. La canción quiere saber por qué. Vuelve atrás para buscarlo: las bodas a las que iba de niña, el chico al que perseguía por el hielo, {las medias de nylon de su madre|nylons} debajo de los jeans. Alguien le enseñó esto. Le gustaría averiguar quién.",
+    "Con más de ocho minutos y medio, es la canción más larga del disco, y {no tiene estribillo}. El bajo de Max Bennett y la batería de {John Guerin|guerin} caminan a la misma velocidad de principio a fin, como alguien que cruza una ciudad. Detrás de ella hay voces sin palabras, todas suyas. Ha dicho que escribió casi toda la canción bajo los efectos de la cocaína. Es lo más claro que hay en el disco.",
+  ],
+  joniQuote: "Fui a Staten Island a comprarme una mandolina. Y vi el largo vestido blanco del amor en un maniquí de una vitrina. Y pensé en Sharon.",
+  notes: {
+    "0-0": "{Staten Island|Staten Island} es la parte de Nueva York a la que se llega en barco. Ella iba a comprar {una mandolina|mandolin}. Lo que vio fue {el largo vestido blanco del amor|long white dress of love}, un vestido de novia, en un {maniquí|mannequin}, una de esas personas de plástico de las vitrinas.",
+    "1-0": "El ferry lleva autos adentro: tiene {la panza llena de autos|belly full of cars}. {“Chuggin’ back”|chuggin' back} es volver despacio, con el motor haciendo ruido. Ella se imagina a {alguna muchacha|Some girl} que va a pasar después por esa vitrina. A ella también le va a pasar.",
+    "2-0": "Los niños son mohawk, de Kahnawake, en {Canadá|Canada}, cerca de Montreal. (“Indian” era la palabra habitual en 1976.) {Las vigas|girders} son las piezas de acero que hay dentro de un rascacielos. Los hombres mohawk llevan cien años construyendo los de Nueva York, y caminan por ellas muy por encima de la calle. Los niños están practicando {el equilibrio|balance}.",
+    "3-0": "{“Miss Liberty”|Miss Liberty} es la Estatua de la Libertad, que se ve desde el ferry. Joni le pide luz, como a una santa. Pero lo que va a hacer en {la iglesia|the church} es jugar al {bingo|Bingo}, un juego de números y suerte. {“Fleece”|Fleece} es esquilar, quitarle la lana a una oveja, y también sacarle a alguien todo su dinero.",
+    "4-0": "En {el póker|poker}, el truco es no mostrar nada: con buenas o malas cartas, la misma cara. Por dinero, ella puede. {Cuando está en juego el amor|love's at stake}, no. {Lo lleva escrito en la cara|written on my face}, y cualquiera puede leerlo.",
+    "5-0": "{Bleecker Street|Bleecker Street} está en el Greenwich Village, un barrio de Nueva York. Habla de una adivina. (“{Gypsy|gypsy}”, gitana, es una vieja palabra para el pueblo romaní, y a muchos de ellos no les gusta.) Un {“buck”|bucks} es un dólar. {“Se hizo humo”|went up in smoke} quiere decir que se perdió para nada, y aquí es también una vela.",
+    "6-0": "{“La Gran Manzana”|\"Big Apple\"} es Nueva York. {“Junction”|junction} es un empalme, donde dos vías de tren se juntan y se separan. {“Malfunction”|malfunction} es una falla, lo que tiene una máquina cuando deja de andar. La máquina es {el sueño|dream's}: lo conoces, te casas con él, y ahí se termina el cuento.",
+    "7-0": "El amor es {un peligro que se repite|repetitious danger}. Uno pensaría que a eso una persona {se acostumbra|accustomed to}. Ella no. Solo le sale un poco mejor que antes {aceptar los cambios|accept the changes}.",
+    "8-0": "Esta es la estrofa más dura. Una mujer que ella conocía se ha quitado la vida. No nos dice quién, y no hace falta saberlo. {“Futility”|futility} es la sensación de que nada de lo que haces cambia nada. Joni busca una razón, encuentra dos, y con ese {“o”|Or} dice que no está segura de ninguna.",
+    "9-0": "Después de la noticia, los amigos {llaman por teléfono todo el día|calling up all day}. Hablan de sentimientos y de grandes ideas, porque es más fácil que hablar de ella. {Esa línea|that line} es la que cruzó la mujer. Todos se han dado cuenta de {lo cerca que está|so close}.",
+    "10-0": "Todos tienen un remedio para la tristeza. {Ten hijos|Have children}. {Haz obras de caridad|charity}. {La ecología|Ecology}. {“Noble”|noble} es bueno y generoso, y ella está de acuerdo en que todo eso es noble. Después dice lo que quiere de verdad, y no es nada de la lista: {encontrar otro amante|find another lover}. Es una de las frases más graciosas del disco, y la más honesta.",
+    "11-0": "{Maidstone|Maidstone} es el pueblito de campo donde fueron niñas. Una boda era teatro gratis: {lágrimas|tears}, besos y {un vestido de novia de encaje blanco|white lace wedding gown}. Una {ilusión|illusions} es algo hermoso que en realidad no está ahí. Las de ella empezaron aquí, en el camino de vuelta a casa.",
+    "12-0": "Reggie era un chico de la pista de hielo, {“el dorado Reggie”|Golden Reggie}, de tanto que le gustaba. Ella llevaba {las medias de nylon de mamá|Mama's nylons} debajo de {unos jeans de vaquera|cowgirl jeans}: mitad mujer, mitad niña. Él le enseñó el orden de las cosas. {Primero te tocan los besos|first you get the kisses}, {después te tocan las lágrimas|then you get the tears}.",
+    "12-6": "Una novia lleva {velo|veils}, una tela fina sobre la cara. Es bonito, y se ve peor a través de él. Ella a esta altura ya lo sabe. {Las campanas y el encaje|bells and lace} igual se le ponen delante de los ojos.",
+    "13-0": "{Wollman Rink|Wollman Rink} es la pista de hielo de Central Park. Desde arriba puede contar a los que patinan. {El anonimato|anonymity} es que nadie sepa tu nombre. Allá abajo ellos lo tienen, y se mueven. Ella es {la cara vacía en la ventana|blank face at the window}, y está quieta.",
+    "14-0": "Tiene dos maneras de decidir: {la razón|reason} y {el sentimiento profundo|deep feeling}. Parecen buenos sirvientes. {“Deceive”|deceive} es engañar, hacerle creer a alguien lo que no es. A ella le han mentido los dos.",
+    "15-0": "Pone las dos vidas una al lado de la otra. Sharon tiene {un marido|husband}, una familia y {una granja|farm}. Joni tiene {la manzana de la tentación|apple of temptation}, la que tomó Eva, y también la Gran Manzana. La serpiente de esa misma historia es ahora {una serpiente de diamantes|diamond snake}, una pulsera cara. Conocimiento, problemas y joyas.",
+    "15-4": "Y entonces deja de comparar. Cada una ha guardado un pedazo de la vida de la otra. Sharon {todavía tiene su música|still have your music}. Joni todavía mira {la tierra y el cielo|the land and the sky}. {“Green pastures”|green pastures} son los prados verdes donde pastan los animales. Están también en el Salmo 23 de la Biblia, donde a una persona cansada se le permite acostarse.",
+  },
+  references: {
+    mandolin: {
+      term: "La mandolina",
+      summary: "Era más grande que eso, y fueron dos.",
+      details: "Stan Jay y Hap Kuffner abrieron su tienda en 1971, cuando nadie quería mandolinas viejas, y se las vendieron a todos los que después sí las quisieron. Lo que Joni se llevó fue una mandocello Gibson de 1915, la hermana mayor de la mandolina, de voz grave, y una guitarra Martin. La tienda cerró en 2017. Durante cuarenta años, la gente entró a hablarles de esta canción.",
+      location: "Forest Avenue, Staten Island",
+    },
+    ironworkers: {
+      term: "El puente de Canadá",
+      summary: "Los niños que juegan en él ya saben cómo puede terminar esto.",
+      details: "En 1886, una empresa que construía un puente al lado de Kahnawake contrató a algunos hombres mohawk, y descubrió que caminaban por el acero como si fuera un sendero. Se volvió un oficio que pasaba de padres a hijos. En 1907, un puente cerca de Quebec se cayó mientras lo construían. Murieron setenta y cinco hombres, y unos treinta y tres eran de ese único pueblo. Las familias siguieron en el oficio, pero nunca más todas en el mismo puente.",
+      date: "Desde 1886",
+      location: "Kahnawake, Quebec",
+    },
+    "bleecker-street": {
+      term: "Dieciocho dólares",
+      summary: "Entró medio en broma. La gente hace eso.",
+      details: "Dieciocho dólares de 1976 son unos cien de hoy. Es cara para ser una broma. Quería saber si había alguna esperanza para su vida amorosa. La mujer encendió una vela por eso. Nunca oímos lo que le dijo, solo el precio.",
+      location: "Greenwich Village, Nueva York",
+    },
+    "wollman-rink": {
+      term: "Veintinueve patinadores",
+      summary: "El mismo hielo, visto desde arriba.",
+      details: "El patinaje atraviesa todo este disco. Está el chico de la pista en esta canción, la muchacha que baila en la nieve en “Hejira”, y la propia Joni con los brazos abiertos en la portada. Aquí ella solo mira. Los cuenta, uno por uno, y llega a veintinueve. Ese es el tiempo que lleva en la ventana.",
+      date: "Abierta desde 1950",
+      location: "Central Park, Nueva York",
+    },
+  },
+};

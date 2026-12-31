@@ -6,11 +6,16 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import CapeFigure from "@/components/encounter/CapeFigure";
+import LanguageSwitch from "@/components/i18n/LanguageSwitch";
+import { useLocale, useT } from "@/components/i18n/hooks";
+import { pathIn } from "@/lib/i18n";
 
 const SnowField = dynamic(() => import("./SnowField"), { ssr: false });
 
 export default function UmbralScene() {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useT();
   const [scope, animate] = useAnimate();
   const [done, setDone] = useState(false);
   // 0 is the woman on the ice, 1 the crow, and past 1 it is flying away
@@ -60,8 +65,8 @@ export default function UmbralScene() {
     animate("#snow-wrapper", { opacity: 0 }, { duration: 0.4 });
 
     await new Promise((r) => setTimeout(r, 400));
-    router.push("/the-map");
-  }, [animate, router]);
+    router.push(pathIn(locale, "/the-map"));
+  }, [animate, router, locale]);
 
   // Auto-start the choreography on mount
   useEffect(() => {
@@ -83,6 +88,7 @@ export default function UmbralScene() {
   // Enter, Space or Escape skips the intro without having to focus it first
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.target as Element).closest?.("a")) return;
       if (e.key === "Enter" || e.key === " " || e.key === "Escape") handleEnter();
     };
     window.addEventListener("keydown", onKey);
@@ -103,7 +109,7 @@ export default function UmbralScene() {
         onClick={handleEnter}
         tabIndex={0}
         role="button"
-        aria-label="Enter Hejira"
+        aria-label={t("Enter Hejira")}
         initial={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.6 }}
@@ -127,7 +133,7 @@ export default function UmbralScene() {
           viewBox="0 0 1600 1000"
           preserveAspectRatio="xMidYMid slice"
           role="img"
-          aria-label="A woman on a frozen lake opens her black cape, and it becomes the wings of a crow"
+          aria-label={t("A woman on a frozen lake opens her black cape, and it becomes the wings of a crow")}
           className="overflow-visible origin-[50%_71%] portrait:scale-[0.64] absolute inset-0 w-full h-full opacity-0 pointer-events-none"
         >
           <ellipse cx="800" cy="716" rx={80 + open * 110} ry={10 - open * 3} fill="#5f7080" opacity={(0.6 - open * 0.4) * (1 - away)} />
@@ -136,6 +142,10 @@ export default function UmbralScene() {
             <CapeFigure open={away > 0 ? 1 - 0.16 * Math.sin(away * Math.PI * 4) ** 2 : open} />
           </g>
         </svg>
+
+        <div className="umbral__language" onClick={(e) => e.stopPropagation()}>
+          <LanguageSwitch />
+        </div>
 
         {/* Title block — positioned bottom */}
         <div className="absolute bottom-[9%] left-1/2 -translate-x-1/2 text-center w-[90%] max-w-[700px]">
@@ -152,8 +162,8 @@ export default function UmbralScene() {
               lineHeight: 1.5,
             }}
           >
-            <em style={{ color: "#1f1b25", fontWeight: 400 }}>running away</em>{" "}
-            with honor
+            <em style={{ color: "#1f1b25", fontWeight: 400 }}>{t("running away")}</em>{" "}
+            {t("with honor")}
           </p>
 
           {/* HEJIRA title */}
@@ -184,7 +194,7 @@ export default function UmbralScene() {
             color: "#3a3440",
           }}
         >
-          — entering the museum —
+          — {t("entering the museum")} —
         </p>
         </motion.div>
       </AnimatePresence>

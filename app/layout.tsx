@@ -7,6 +7,7 @@ import {
   Reenie_Beanie,
   Homemade_Apple,
 } from "next/font/google";
+import HtmlLang from "@/components/i18n/HtmlLang";
 import RadioDock from "@/components/radio/RadioDock";
 import LenisProvider from "@/components/shared/LenisProvider";
 import { SITE_URL, shareWith } from "@/lib/share";
@@ -73,6 +74,9 @@ export const metadata: Metadata = {
     "An interactive museum dedicated to Joni Mitchell's Hejira (1976). Nine songs, three journeys, one map — trace the emotional geography of a woman in motion.",
 };
 
+/** Before anything is read aloud. See HtmlLang for why there is one layout for the two languages. */
+const SPANISH_ADDRESS = `if (/^\\/es(\\/|$)/.test(location.pathname)) document.documentElement.lang = "es"`;
+
 export default function RootLayout({
   children,
 }: {
@@ -81,9 +85,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // The script below may have changed it already
+      suppressHydrationWarning
       className={`${italiana.variable} ${imFellEnglish.variable} ${cormorantGaramond.variable} ${courierPrime.variable} ${reenieBeanie.variable} ${homemadeApple.variable}`}
     >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: SPANISH_ADDRESS }} />
+        <HtmlLang />
         <LenisProvider>{children}</LenisProvider>
         <RadioDock />
       </body>

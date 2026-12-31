@@ -24,7 +24,7 @@
 .credits a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .credits strong { font-weight: 500; }
 
-.credits__nav { padding: 12px 0; }
+.credits__nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
 .credits .credits__nav a,
 .credits .credits__footer a {
   display: inline-block;

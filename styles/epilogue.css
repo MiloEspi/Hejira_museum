@@ -74,14 +74,22 @@
   line-height: 1;
 }
 .epilogue__hero :is(.epilogue__date, .epilogue__lead) { color: #f3ead6; }
-.epilogue__hero > .epilogue__back {
+.epilogue__hero > .epilogue__nav {
   position: absolute;
   top: 22px;
   left: clamp(20px, 7vw, 110px);
+  right: clamp(20px, 7vw, 110px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.epilogue__back {
   padding: 12px 0;
   font-family: var(--font-courier-prime), monospace;
   font-size: 15px;
 }
+.epilogue__nav .language__option { color: inherit; }
+.epilogue__nav .language__option + .language__option { border-color: rgba(255, 255, 255, 0.35); }
 .epilogue__hero > .epilogue__hero-credit {
   position: absolute;
   right: 20px;

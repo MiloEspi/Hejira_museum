@@ -80,6 +80,8 @@ interface Live {
   state: number | null;
   /** What the player was last told to play */
   loaded: { slug: string; from: number } | null;
+  /** A piece of the song: it pauses at the end. It has begun once the player is inside it. */
+  clip?: { until: number; begun: boolean };
   /** Songs in a row that would not play */
   failures: number;
   /** Times in a row that the play button did not help */
@@ -168,6 +170,13 @@ function tick() {
   const position = player.getCurrentTime();
   const duration = player.getDuration();
   if (position !== radio.position || duration !== radio.duration) set({ position, duration });
+  if (!live.clip) return;
+  // Until the player gets there, it still answers with where it was before
+  if (position < live.clip.until) live.clip.begun = true;
+  else if (live.clip.begun) {
+    live.clip = undefined;
+    player.pauseVideo();
+  }
 }
 
 function onState(state: number) {
@@ -257,14 +266,17 @@ function clear() {
 
 /* ───────── What the buttons do ───────── */
 
-export function playSong(slug: string, from?: number) {
+/** With `until`, only that piece of the song sounds */
+export function playSong(slug: string, from?: number, until?: number) {
   live.bag = live.bag.filter((s) => s !== slug);
   const { radio, ready, player } = live;
   if (radio.slug === slug && ready && (radio.status === "playing" || radio.status === "paused")) {
     if (from !== undefined) seek(from);
+    if (until !== undefined) live.clip = { until, begun: false };
     player?.playVideo();
     return;
   }
+  live.clip = until === undefined ? undefined : { until, begun: false };
   set({ slug, status: "loading", position: from ?? 0, duration: 0 });
   wait();
   load(slug, from ?? 0);
@@ -291,11 +303,12 @@ export function toggle() {
   else {
     // It never got to sound: start over, now that there is a click to back it
     clear();
-    playSong(slug, position);
+    playSong(slug, position, live.clip?.until);
   }
 }
 
 export function seek(seconds: number) {
+  live.clip = undefined;
   live.player?.seekTo(seconds, true);
   set({ position: seconds });
 }

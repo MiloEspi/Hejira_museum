@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import Image from "next/image";
 import type { EncounterData, EncounterPhoto } from "@/lib/encounters";
+import { translateIn, type Locale } from "@/lib/i18n";
 import Prose from "@/components/shared/Prose";
 import "@/styles/encounter.css";
 
@@ -17,12 +18,13 @@ export function PhotoCredit({ photo }: { photo: EncounterPhoto }) {
 
 interface Props {
   data: EncounterData;
+  locale: Locale;
   /** The interactive piece of the story, placed after data.interludeAfter */
   children?: ReactNode;
 }
 
 /** A person on the song, told in full: chapters with photographs, like a scrapbook. */
-export default function Encounter({ data, children }: Props) {
+export default function Encounter({ data, locale, children }: Props) {
   const interludeAfter = data.interludeAfter ?? data.chapters.at(-1)?.id;
 
   return (
@@ -71,7 +73,8 @@ export default function Encounter({ data, children }: Props) {
           <p key={text} className="encounter__paragraph"><Prose text={text} /></p>
         ))}
         <p className="encounter__sources">
-          Sources:{" "}
+          {data.translationNote && <>{data.translationNote} </>}
+          {translateIn(locale)("Sources:")}{" "}
           {data.sources.map((source, i) => (
             <span key={source.url}>
               {i > 0 && " · "}

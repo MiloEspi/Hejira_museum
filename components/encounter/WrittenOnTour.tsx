@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Image from "next/image";
+import { useT } from "@/components/i18n/hooks";
+import type { UIText } from "@/lib/i18n";
 import { lyrics } from "@/lib/lyrics";
+import AugustaNight from "./AugustaNight";
 
 /** The four verses in album order: what happens in each, and two of its lines */
-const VERSES = [
+const VERSES: { title: UIText; gist: UIText; lines: string[]; art: string }[] = [
   { title: "The ranch", gist: "He gets up when she goes to bed.", lines: lyrics.coyote[0].slice(2, 4), art: "ranch" },
   { title: "The fire", gist: "A farmhouse burning, then a bar and a dance.", lines: lyrics.coyote[3].slice(0, 2), art: "farmhouse" },
   { title: "The coyote", gist: "A real one, with the same eyes as the man.", lines: lyrics.coyote[5].slice(0, 2), art: "coyote" },
@@ -13,7 +16,7 @@ const VERSES = [
 ];
 
 /** Dates and changes: Les Irvin, “The evolution of Coyote”, jonimitchell.com */
-const NIGHTS = [
+const NIGHTS: { date: UIText; place: UIText; verses: number[]; added?: number[]; text: UIText }[] = [
   {
     date: "Nov 13", place: "New Haven", verses: [],
     text: "Joni joins the tour, to play one night. She doesn’t go home. There is no song yet.",
@@ -40,19 +43,27 @@ const NIGHTS = [
   },
 ];
 
+/** The night that is told in large. The others still have their small cards. */
+const AUGUSTA = 1;
+
 /** "Coyote" being written, night by night, in front of the audience. */
-export default function WrittenOnTour() {
-  const [index, setIndex] = useState(1);
+export default function WrittenOnTour({ map }: {
+  /** The tour as far as Augusta, drawn on the server */
+  map: ReactNode;
+}) {
+  const t = useT();
+  const [index, setIndex] = useState(AUGUSTA);
   const night = NIGHTS[index];
+  const large = index === AUGUSTA;
 
   return (
     <div className="tour">
       <div className="tour__intro">
-        <h3 className="tour__heading">She wrote this song on tour, one verse at a time</h3>
-        <p>“Coyote” wasn’t finished when she first sang it in public. Go night by night and watch the verses arrive.</p>
+        <h3 className="tour__heading">{t("She wrote this song on tour, one verse at a time")}</h3>
+        <p>{t("“Coyote” wasn’t finished when she first sang it in public. Go night by night and watch the verses arrive.")}</p>
       </div>
 
-      <div className="tour__nights" role="group" aria-label="Nights of the tour">
+      <div className="tour__nights" role="group" aria-label={t("Nights of the tour")}>
         {NIGHTS.map((n, i) => (
           <button
             key={n.date}
@@ -61,42 +72,42 @@ export default function WrittenOnTour() {
             onClick={() => setIndex(i)}
             className="tour__night"
           >
-            <span className="tour__date">{n.date}</span>
-            <span>{n.place}</span>
+            <span className="tour__date">{t(n.date)}</span>
+            <span>{t(n.place)}</span>
           </button>
         ))}
       </div>
 
-      <p className="tour__text" aria-live="polite">{night.text}</p>
+      {large ? <AugustaNight map={map} /> : <p className="tour__text" aria-live="polite">{t(night.text)}</p>}
 
       <button type="button" className="tour__next" onClick={() => setIndex((index + 1) % NIGHTS.length)}>
-        {index === NIGHTS.length - 1 ? "Start again" : "Next night →"}
+        {index === NIGHTS.length - 1 ? t("Start again") : `${t("Next night")} →`}
       </button>
 
-      <ol className="tour__verses">
+      {!large && <ol className="tour__verses">
         {VERSES.map((verse, i) => {
-          const written = (night.verses as number[]).includes(i);
+          const written = night.verses.includes(i);
           const isNew = night.added?.some((added) => added === i);
           return (
             <li key={verse.title} className={`tour__verse${written ? " tour__verse--written" : ""}`}>
               {written ? (
                 <>
-                  {isNew && <span className="tour__new">New tonight</span>}
+                  {isNew && <span className="tour__new">{t("New tonight")}</span>}
                   <Image className="tour__art" src={`/illustrations/ref/${verse.art}.svg`} width={800} height={600} alt="" unoptimized />
-                  <span className="tour__verse-title">{verse.title}</span>
-                  <span className="tour__gist">{verse.gist}</span>
-                  <span className="tour__lines">
+                  <span className="tour__verse-title">{t(verse.title)}</span>
+                  <span className="tour__gist">{t(verse.gist)}</span>
+                  <span className="tour__lines" lang="en">
                     {verse.lines.map((line) => <span key={line}>{line}</span>)}
                   </span>
                 </>
               ) : (
-                <span className="tour__blank">{verse.title}<br />not written yet</span>
+                <span className="tour__blank">{t(verse.title)}<br />{t("not written yet")}</span>
               )}
             </li>
           );
         })}
-      </ol>
-      <p className="tour__footnote">The lines on the cards are as she sang them on the album.</p>
+      </ol>}
+      {!large && <p className="tour__footnote">{t("The lines on the cards are as she sang them on the album.")}</p>}
     </div>
   );
 }

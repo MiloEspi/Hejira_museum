@@ -2,12 +2,14 @@
 
 import { useState, useEffect, useRef, useCallback, type KeyboardEvent, type ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import type { Song } from "@/lib/songs-data";
 import { SONGS } from "@/lib/songs-data";
 import type { SongContent } from "@/lib/song-content";
 import { GALLERIES, JONI_PHOTOS } from "@/lib/gallery";
 import { clock, playSong, useRadio } from "@/lib/radio";
+import LanguageSwitch from "@/components/i18n/LanguageSwitch";
+import { useLocale, useSay, useT } from "@/components/i18n/hooks";
 import Listen from "./Listen";
 import { LYRIC_TIMINGS } from "@/lib/lyric-timings";
 import NowPlaying from "./NowPlaying";
@@ -60,6 +62,10 @@ function onActivate(e: KeyboardEvent, action: () => void) {
 }
 
 export default function SongPageLayout({ song, content, drawing, place, encounter }: Props) {
+  const t = useT();
+  const say = useSay();
+  // The lyrics are always in English, and a screen reader has to know
+  const lyricLang = useLocale() === "en" ? undefined : "en";
   const [openAnnotation, setOpenAnnotation] = useState<string | null>(null);
   const timings = LYRIC_TIMINGS[content.slug];
   // The line being sung; it stays marked while the song is paused
@@ -102,23 +108,24 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
       {/* Navigation */}
       <nav className="song-page__nav">
         <Link href="/the-map" className="song-page__back">
-          ← Map
+          ← {t("Map")}
         </Link>
         <div className="song-page__nav-center">
-          <a href="#lyrics" className="song-page__jump-link">The Song</a>
-          <a href="#story" className="song-page__jump-link">The Story</a>
+          <a href="#lyrics" className="song-page__jump-link">{t("The Song")}</a>
+          <a href="#story" className="song-page__jump-link">{t("The Story")}</a>
           {encounter && (
             <a href="#encounter" className="song-page__jump-link">{encounter.navLabel}</a>
           )}
           {content.references.length > 0 && (
-            <a href="#references" className="song-page__jump-link">References</a>
+            <a href="#references" className="song-page__jump-link">{t("References")}</a>
           )}
-          <a href="#gallery" className="song-page__jump-link">Photos</a>
+          <a href="#gallery" className="song-page__jump-link">{t("Photos")}</a>
           <span className="song-page__track-num">
             {song.trackNumber} / 9
           </span>
         </div>
         <div className="song-page__nav-arrows">
+          <LanguageSwitch />
           {prevSong ? (
             <Link href={`/song/${prevSong.slug}`} className="song-page__arrow" title={prevSong.title}>
               ←
@@ -164,8 +171,9 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
                 {content.joniQuote.source.name}
               </a>
             ) : (
-              "attributed, source unconfirmed"
+              t("attributed, source unconfirmed")
             )}
+            {content.joniQuote.translated && <> · {t("our translation")}</>}
           </cite>
         </section>
       )}
@@ -183,7 +191,7 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
         )}
         {/* Lyrics Column */}
         <section id="lyrics" className="song-page__lyrics">
-          <h2 className="song-page__section-title">The Song</h2>
+          <h2 className="song-page__section-title">{t("The Song")}</h2>
           {content.lyrics.map((section, sectionIndex) => (
             <div key={section.id} className="song-page__lyric-section">
               <div className="song-page__lyric-label">{section.label}</div>
@@ -224,8 +232,8 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
                                 <button
                                   type="button"
                                   className="song-page__lyric-time song-page__lyric-time--play"
-                                  aria-label={`Play from ${clock(time[0])}`}
-                                  title={`Play from ${clock(time[0])}`}
+                                  aria-label={t("Play from {time}", { time: clock(time[0]) })}
+                                  title={t("Play from {time}", { time: clock(time[0]) })}
                                   // The block around it opens its note on the same click and keys
                                   onClick={(e) => { e.stopPropagation(); playSong(song.slug, time[0]); }}
                                   onKeyDown={(e) => e.stopPropagation()}
@@ -238,7 +246,7 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
                                   <i /><i /><i />
                                 </span>
                               )}
-                              <Marked text={bLine.text} marks={bLine.marks} />
+                              <span lang={lyricLang}><Marked text={bLine.text} marks={bLine.marks} /></span>
                               {hasAnnotation && bIdx === 0 && (
                                 <span className="song-page__annotation-indicator">↗</span>
                               )}
@@ -262,12 +270,12 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
             </div>
           ))}
           {/* On a phone the story comes after the lyrics, so the way there stays at hand */}
-          <a href="#story" className="song-page__skip song-page__skip--phone">Skip to the story ↓</a>
+          <a href="#story" className="song-page__skip song-page__skip--phone">{t("Skip to the story")} ↓</a>
         </section>
 
         {/* Story Column */}
         <section id="story" className="song-page__story">
-          <h2 className="song-page__section-title">The Story</h2>
+          <h2 className="song-page__section-title">{t("The Story")}</h2>
           {content.storyParagraphs.map((para, i) => (
             <div
               key={i}
@@ -296,7 +304,7 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
                 transition: "opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s",
               }}
             >
-              <h3 className="song-page__subsection-title">The Photoshoot</h3>
+              <h3 className="song-page__subsection-title">{t("The Photoshoot")}</h3>
               <p>{content.photoshootNote}</p>
             </div>
           )}
@@ -315,7 +323,7 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
             )}
             <span className="song-page__onward-text">
               {encounter && <span className="song-page__onward-lead">{encounter.lead}</span>}
-              <span className="song-page__skip">{encounter ? `Meet ${encounter.name}` : "Skip the lyrics"} ↓</span>
+              <span className="song-page__skip">{encounter ? t("Meet {name}", { name: encounter.name }) : t("Skip the lyrics")} ↓</span>
             </span>
           </a>
         </section>
@@ -326,7 +334,7 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
       {/* References */}
       {content.references.length > 0 && (
         <section id="references" className="song-page__references">
-          <h2 className="song-page__section-title">References</h2>
+          <h2 className="song-page__section-title">{t("References")}</h2>
           <div className="song-page__references-grid">
             {content.references.map((ref) => (
               <ReferencePlate key={ref.id} reference={ref} />
@@ -337,7 +345,7 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
 
       {/* Personnel */}
       <section className="song-page__personnel">
-        <h2 className="song-page__section-title">Musicians</h2>
+        <h2 className="song-page__section-title">{t("Musicians")}</h2>
         <div className="players">
           {song.personnel.map((m) => (
             <MusicianCard key={m.name} player={m} songSlug={song.slug} />
@@ -351,12 +359,12 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
       {/* Thread Connections */}
       {song.threads.length > 0 && (
         <section className="song-page__threads">
-          <h2 className="song-page__section-title">Threads</h2>
+          <h2 className="song-page__section-title">{t("Threads")}</h2>
           <div className="threads">
             {song.threads.map((thread) => {
               const target = SONGS.find((s) => s.slug === thread.slug);
               if (!target) return null;
-              const photo = THREAD_PHOTOS[target.slug];
+              const photo = say(THREAD_PHOTOS[target.slug]);
               return (
                 <Link key={thread.slug} href={`/song/${thread.slug}`} className="thread">
                   <Image
@@ -369,9 +377,9 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
                     style={{ objectPosition: photo.position }}
                   />
                   <span className="thread__title">{target.title}</span>
-                  <span className="thread__where">Track {target.trackNumber} · {target.city}</span>
+                  <span className="thread__where">{t("Track {n}", { n: target.trackNumber })} · {say(target.city)}</span>
                   <span className="thread__reason">{thread.reason}</span>
-                  <span className="thread__go">Go to the song →</span>
+                  <span className="thread__go">{t("Go to the song")} →</span>
                 </Link>
               );
             })}
@@ -381,8 +389,8 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
 
       {/* Photo Gallery */}
       <section id="gallery" className="song-page__gallery">
-        <h2 className="song-page__section-title">Gallery</h2>
-        <Gallery photos={GALLERIES[song.slug]} />
+        <h2 className="song-page__section-title">{t("Gallery")}</h2>
+        <Gallery photos={say(GALLERIES[song.slug])} />
       </section>
 
       {/* Navigation Footer */}
@@ -390,28 +398,28 @@ export default function SongPageLayout({ song, content, drawing, place, encounte
         <div className="song-page__footer-nav">
           {prevSong ? (
             <Link href={`/song/${prevSong.slug}`} className="song-page__footer-link song-page__footer-link--prev">
-              <span className="song-page__footer-label">Previous</span>
+              <span className="song-page__footer-label">{t("Previous")}</span>
               <span className="song-page__footer-song">{prevSong.title}</span>
             </Link>
           ) : <div />}
           {nextSong ? (
             <Link href={`/song/${nextSong.slug}`} className="song-page__footer-link song-page__footer-link--next">
-              <span className="song-page__footer-label">Next</span>
+              <span className="song-page__footer-label">{t("Next")}</span>
               <span className="song-page__footer-song">{nextSong.title}</span>
             </Link>
           ) : (
             <Link href="/refuge-of-the-roads" className="song-page__footer-link song-page__footer-link--next">
-              <span className="song-page__footer-label">After the last song</span>
-              <span className="song-page__footer-song">What happened next</span>
+              <span className="song-page__footer-label">{t("After the last song")}</span>
+              <span className="song-page__footer-song">{t("What happened next")}</span>
             </Link>
           )}
         </div>
         <div className="song-page__footer-divider" />
         <Link href="/the-map" className="song-page__footer-back">
-          ← Back to the Map
+          ← {t("Back to the Map")}
         </Link>
         <Link href={`/credits#${song.slug}`} className="song-page__footer-credits">
-          Credits and sources
+          {t("Credits and sources")}
         </Link>
       </footer>
     </div>

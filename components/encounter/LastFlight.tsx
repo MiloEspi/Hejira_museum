@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { FlightStep, LastFlightData } from "@/lib/last-flight";
+import { useT } from "@/components/i18n/hooks";
+import type { UIText } from "@/lib/i18n";
 import { PhotoCredit } from "./Encounter";
 import { startEngines, type Engines } from "./engines";
 
@@ -21,10 +23,10 @@ const LABEL_OFFSET = { above: [0, -9], below: [0, 17], left: [-9, 4] } as const;
 /** How close, in map units, a stop has to be for the plane's own label to cover it */
 const CROWDED = 62;
 
-const OCEANS = [
-  { x: 262, y: 118, name: ["Atlantic", "Ocean"] },
-  { x: 628, y: 268, name: ["Indian", "Ocean"] },
-  { x: 902, y: 128, name: ["Pacific", "Ocean"] },
+const OCEANS: { x: number; y: number; name: UIText }[] = [
+  { x: 262, y: 118, name: "Atlantic Ocean" },
+  { x: 628, y: 268, name: "Indian Ocean" },
+  { x: 902, y: 128, name: "Pacific Ocean" },
 ];
 
 function StopLabel({ step }: { step: FlightStep }) {
@@ -38,6 +40,7 @@ function StopLabel({ step }: { step: FlightStep }) {
 }
 
 export default function LastFlight({ steps, grid, equatorY, dateLine, dateLineX, radioLog, width, height }: Props) {
+  const t = useT();
   const last = steps.length - 1;
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -101,15 +104,14 @@ export default function LastFlight({ steps, grid, equatorY, dateLine, dateLineX,
   return (
     <div ref={panel} className={`flight${lost ? " flight--lost" : ""}`}>
       <div className="flight__intro">
-        <h3 className="flight__heading">The last flight</h3>
+        <h3 className="flight__heading">{t("The last flight")}</h3>
         <p>
-          Oakland to Howland Island, May 20 to July 2, 1937. Fly it yourself: play it through,
-          drag the line, or click a stop on the map.
+          {t("Oakland to Howland Island, May 20 to July 2, 1937. Fly it yourself: play it through, drag the line, or click a stop on the map.")}
         </p>
       </div>
 
       <div className={`flight__map${follow ? " flight__map--follow" : ""}`}>
-        <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Map of Earhart’s route eastward from California to the Pacific">
+        <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={t("Map of Earhart’s route eastward from California to the Pacific")}>
           <g
             className="flight__camera"
             style={{
@@ -123,14 +125,14 @@ export default function LastFlight({ steps, grid, equatorY, dateLine, dateLineX,
             <path d={dateLine} className="flight__meridian" />
             <line x1={0} x2={width} y1={equatorY} y2={equatorY} className="flight__meridian" />
             {OCEANS.map(({ x, y, name }) => (
-              <text key={name[0]} x={x} y={y} className="flight__ocean">
-                {name.map((word, i) => <tspan key={word} x={x} dy={i * 15}>{word}</tspan>)}
+              <text key={name} x={x} y={y} className="flight__ocean">
+                {t(name).split(" ").map((word, i) => <tspan key={word} x={x} dy={i * 15}>{word}</tspan>)}
               </text>
             ))}
             <image href="/maps/flight-land.svg" width={width} height={height} className="flight__land" />
-            <text x={8} y={equatorY - 5} className="flight__line-name">Equator</text>
+            <text x={8} y={equatorY - 5} className="flight__line-name">{t("Equator")}</text>
             {!lost && (
-              <text transform={`translate(${dateLineX - 5} 330) rotate(-90)`} className="flight__line-name">Date line</text>
+              <text transform={`translate(${dateLineX - 5} 330) rotate(-90)`} className="flight__line-name">{t("Date line")}</text>
             )}
 
             {steps.map((s, i) =>
@@ -176,15 +178,15 @@ export default function LastFlight({ steps, grid, equatorY, dateLine, dateLineX,
           </g>
         </svg>
         <button type="button" onClick={() => setFollow(!follow)} aria-pressed={follow} className="flight__button flight__zoom">
-          {follow ? "See the whole route" : "Follow the plane"}
+          {t(follow ? "See the whole route" : "Follow the plane")}
         </button>
       </div>
 
       <div className="flight__controls">
         <button type="button" onClick={togglePlay} className="flight__button">
-          {playing ? "Pause" : lost ? "Fly again" : "Play"}
+          {t(playing ? "Pause" : lost ? "Fly again" : "Play")}
         </button>
-        <button type="button" onClick={() => go(index - 1)} disabled={index === 0} className="flight__button" aria-label="Previous stop">
+        <button type="button" onClick={() => go(index - 1)} disabled={index === 0} className="flight__button" aria-label={t("Previous stop")}>
           ←
         </button>
         <input
@@ -193,23 +195,27 @@ export default function LastFlight({ steps, grid, equatorY, dateLine, dateLineX,
           max={last}
           value={index}
           onChange={(e) => go(Number(e.target.value))}
-          aria-label="Stop on the route"
+          aria-label={t("Stop on the route")}
           aria-valuetext={`${step.date}, ${step.city}`}
           className="flight__slider"
         />
-        <button type="button" onClick={() => go(index + 1)} disabled={lost} className="flight__button" aria-label="Next stop">
+        <button type="button" onClick={() => go(index + 1)} disabled={lost} className="flight__button" aria-label={t("Next stop")}>
           →
         </button>
         <button type="button" onClick={toggleSound} aria-pressed={sound} className="flight__button">
-          {sound ? "Engines on" : "Engines off"}
+          {t(sound ? "Engines on" : "Engines off")}
         </button>
       </div>
 
       <div className="flight__stop-info" aria-live={playing ? "off" : "polite"}>
         <div className="flight__stop-text">
           <p className="flight__date">
-            {step.date}, 1937 ·{" "}
-            {lost ? "Never arrived" : `${step.miles.toLocaleString("en-US")} miles flown`}
+            {t("{date}, 1937", { date: step.date })} ·{" "}
+            {lost ? t("Never arrived") : t("{miles} miles flown", {
+              miles: step.miles.toLocaleString("en-US"),
+              // To the nearest ten, with the thin space that Spanish puts in large numbers
+              km: String(Math.round(step.miles * 0.1609344) * 10).replace(/\B(?=(\d{3})+$)/g, "\u202f"),
+            })}
           </p>
           <p className="flight__city">
             {step.city}
@@ -233,7 +239,7 @@ export default function LastFlight({ steps, grid, equatorY, dateLine, dateLineX,
         )}
 
         {lost && (
-          <ol className="flight__radio" aria-label="What the Itasca heard">
+          <ol className="flight__radio" aria-label={t("What the Itasca heard")}>
             {radioLog.map((entry) => (
               <li key={entry.time}>
                 <span className="flight__radio-time">{entry.time}</span>
@@ -242,19 +248,19 @@ export default function LastFlight({ steps, grid, equatorY, dateLine, dateLineX,
             ))}
             <li className="flight__silence">
               <span className="flight__radio-time" />
-              <span>Then nothing.</span>
+              <span>{t("Then nothing.")}</span>
             </li>
           </ol>
         )}
       </div>
 
       <details className="flight__all">
-        <summary>Every stop, as a list</summary>
+        <summary>{t("Every stop, as a list")}</summary>
         <ol>
           {steps.map((s, i) => (
             <li key={i}>
               {s.date}: {s.city}, {s.place}
-              {i === last && " (never arrived)"}
+              {i === last && ` (${t("never arrived")})`}
             </li>
           ))}
         </ol>

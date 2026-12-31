@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
+import { useT } from "@/components/i18n/hooks";
 
 /** Drums from the album credits; the songs about him, from the Ottawa Citizen interview and the lyrics */
 const TRACKS = [
@@ -14,33 +15,34 @@ const TRACKS = [
   { slug: "black-crow", title: "Black Crow", plays: false, about: false, note: "No drums, and nobody but her." },
   { slug: "blue-motel", title: "Blue Motel Room", plays: true, about: true, note: "She asks if he’ll still love her. He plays it very quietly." },
   { slug: "refuge", title: "Refuge of the Roads", plays: true, about: false, note: "He’s there when she drives away." },
-];
+] as const;
 
 const FILTERS = [
   { label: "The whole record", test: () => true, text: "Nine songs. Choose what to look for." },
   { label: "He’s in the words", test: (t: (typeof TRACKS)[number]) => t.about, text: "Four songs to him, or about him." },
   { label: "He’s on the drums", test: (t: (typeof TRACKS)[number]) => t.plays, text: "Four songs with him in the room." },
   { label: "Both", test: (t: (typeof TRACKS)[number]) => t.about && t.plays, text: "Twice, he keeps time while she sings about leaving him." },
-];
+] as const;
 
 /** The track list, looked at from the drummer's stool. */
 export default function WhereHePlays() {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const { test, text } = FILTERS[index];
 
   return (
     <div className="piece piece--guerin">
       <div className="piece__intro">
-        <h3 className="piece__heading">Where is he?</h3>
-        <p>He’s on this record twice: in what she says, and in what you hear behind it.</p>
+        <h3 className="piece__heading">{t("Where is he?")}</h3>
+        <p>{t("He’s on this record twice: in what she says, and in what you hear behind it.")}</p>
       </div>
 
-      <div className="piece__choices" role="group" aria-label="Which songs to show">
+      <div className="piece__choices" role="group" aria-label={t("Which songs to show")}>
         {FILTERS.map(({ label }, i) => (
-          <button key={label} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>{label}</button>
+          <button key={label} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>{t(label)}</button>
         ))}
       </div>
-      <p className="piece__text piece__text--short" aria-live="polite">{text}</p>
+      <p className="piece__text piece__text--short" aria-live="polite">{t(text)}</p>
 
       <ol className="tracks">
         {TRACKS.map((track, i) => (
@@ -48,7 +50,7 @@ export default function WhereHePlays() {
             <span className="tracks__number">{i + 1}</span>
             <span>
               <Link href={`/song/${track.slug}`}>{track.title}</Link>
-              <span className="tracks__note">{track.note}</span>
+              <span className="tracks__note">{t(track.note)}</span>
             </span>
           </li>
         ))}

@@ -44,6 +44,8 @@ export interface Reference {
 
 export interface Quote {
   text: string;
+  /** Not the words that were said, but a translation */
+  translated?: boolean;
   /** Where it was published. Without one, the page labels the quote as unconfirmed. */
   source?: { name: string; url: string };
 }
@@ -75,7 +77,7 @@ interface NoteSource {
 type AnnotationMap = Record<string, string | NoteSource>; // "stanza-line" -> note
 
 /** Splits a note into plain text and marks, and finds the matching words in its lines. */
-function parseNote(where: string, source: NoteSource, lines: string[]) {
+export function parseNote(where: string, source: NoteSource, lines: string[]) {
   const lineMarks: LyricMark[][] = lines.map(() => []);
   const marks: LyricMark[] = [];
   let text = "";
