@@ -22,7 +22,7 @@ export interface Moment {
   text: UIText;
   /** The second of the song when it lights up. It stays lit until the next moment. */
   from: number;
-  /** The first line of lib/lyrics.ts that names it. Nobody sings while the guitar is lit. */
+  /** The first line of lib/lyrics.ts that names it. While the guitar is lit, she sings without words. */
   line?: number;
   /** Where that picture goes. scripts/ilustracion/blue-motel.py says it at the end. */
   light: Box;
@@ -82,7 +82,7 @@ export const MOMENTS: Moment[] = [
   },
   {
     id: "sign", name: "Her guitar", title: "The man on the drums", from: 130.47,
-    text: "For half a minute there are no words. Listen to who’s playing: Chuck Domanico on the double bass, Larry Carlton on the acoustic guitar, Joni on the electric one, and very soft drums. The drums are John Guerin’s. She’s singing to him, and he keeps the time.",
+    text: "She has run out of words, and she goes on singing: doo doo, ooh. Behind her are Chuck Domanico on the double bass, Larry Carlton on the acoustic guitar, Joni herself on the electric one, and very soft drums. The drums are John Guerin’s. She’s singing to him, and he keeps the time.",
     light: [19.708, 6.667, 49.083, 74.583], spots: [[58.8, 25, 8.8, 43.5]], look: [46, 36, 1.4],
   },
   {

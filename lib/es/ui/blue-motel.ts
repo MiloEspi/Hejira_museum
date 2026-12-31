@@ -45,8 +45,8 @@ export const BLUE_MOTEL = {
     "Primero lo que él tenía eran gérmenes. Ahora lo que tiene es a Joni, como si fuera una enfermedad más. Es la única vez en todo el disco que dice su propio nombre. Está volviendo a casa, sola, y él queda avisado.",
   "Her guitar": "Su guitarra",
   "The man on the drums": "El hombre de la batería",
-  "For half a minute there are no words. Listen to who’s playing: Chuck Domanico on the double bass, Larry Carlton on the acoustic guitar, Joni on the electric one, and very soft drums. The drums are John Guerin’s. She’s singing to him, and he keeps the time.":
-    "Durante medio minuto no hay palabras. Escucha quiénes tocan: Chuck Domanico el contrabajo, Larry Carlton la guitarra acústica, Joni la eléctrica, y una batería muy suave. La batería es la de John Guerin. Ella le canta a él, y él lleva el ritmo.",
+  "She has run out of words, and she goes on singing: doo doo, ooh. Behind her are Chuck Domanico on the double bass, Larry Carlton on the acoustic guitar, Joni herself on the electric one, and very soft drums. The drums are John Guerin’s. She’s singing to him, and he keeps the time.":
+    "Se le acabaron las palabras y sigue cantando: “doo doo, ooh”. Detrás están Chuck Domanico en el contrabajo, Larry Carlton en la guitarra acústica, la misma Joni en la eléctrica, y una batería muy suave. La batería es la de John Guerin. Ella le canta a él, y él lleva el ritmo.",
   "The maps": "Los mapas",
   "Two dozen states": "Dos docenas de estados",
   "Two dozen is twenty-four. These are the big paper maps that nobody can fold up again. “Coast to coast” is from one ocean to the other: she had gone from Los Angeles to Maine, and then down to Georgia. It’s what she has on the bed instead of him.":
