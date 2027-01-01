@@ -37,6 +37,8 @@ export const DUKE = "hejira-duke";
  * Published by her label in "Joni Mitchell Archives, Vol. 4" (2024).
  */
 export const BOSTON = "furry-boston";
+/** "Black Crow" at Fort Worth, on the same stage as FORT_WORTH and from the same publication. */
+export const CROW_LIVE = "black-crow-fort-worth";
 /** Other nights of a song. Whoever asks for one does not want any other song instead. */
 export const NIGHTS: Record<string, { song: string; place: string; year: number }> = {
   [AUGUSTA]: { song: "coyote", place: "Augusta", year: 1975 },
@@ -45,6 +47,7 @@ export const NIGHTS: Record<string, { song: string; place: string; year: number 
   [FORT_WORTH]: { song: "sharon", place: "Fort Worth", year: 1976 },
   [DUKE]: { song: "hejira", place: "Durham", year: 1976 },
   [BOSTON]: { song: "furry", place: "Boston", year: 1976 },
+  [CROW_LIVE]: { song: "black-crow", place: "Fort Worth", year: 1976 },
 };
 
 const VIDEOS: Record<string, string> = {
@@ -63,6 +66,7 @@ const VIDEOS: Record<string, string> = {
   [FORT_WORTH]: "vYQtbG5drBs",
   [DUKE]: "tm4wFvl1-2Y",
   [BOSTON]: "PW2kb_QGO7o",
+  [CROW_LIVE]: "4A01jxiPzls",
 };
 
 export interface Radio {
