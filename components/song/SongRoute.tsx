@@ -9,6 +9,7 @@ import FretlessNeck from "@/components/encounter/FretlessNeck";
 import GhostStreet from "@/components/encounter/GhostStreet";
 import LastFlight from "@/components/encounter/LastFlight";
 import StepBack from "@/components/encounter/refuge/StepBack";
+import SkateRide from "@/components/encounter/strange-boy/SkateRide";
 import SongLetter from "@/components/encounter/sharon/SongLetter";
 import WrittenOnTour from "@/components/encounter/WrittenOnTour";
 import { getTourRoad } from "@/lib/tour-road";
@@ -48,6 +49,7 @@ function activitiesOf(slug: string, locale: Locale): [UIText, ReactNode][] {
     case "coyote": return [["The Tour", <WrittenOnTour key="tour" road={getTourRoad()} />]];
     case "amelia": return [["Last Flight", <LastFlight key="flight" {...getFlightIn(locale)} width={MAP_WIDTH} height={MAP_HEIGHT} />]];
     case "furry": return [["The Ghosts", <GhostStreet key="ghosts" />]];
+    case "strange-boy": return [["The Ride", <SkateRide key="ride" />]];
     case "hejira": return [["The Frets", <FretlessNeck key="frets" />]];
     case "sharon": return [["The Letter", <SongLetter key="letter" />]];
     case "black-crow": return [["The Cape", <CapeWings key="cape" />]];
@@ -82,8 +84,14 @@ export default function SongRoute({ locale, slug }: Props) {
     ),
   };
 
+  // A song without a person shows what there is to do by itself
+  const alone = !person && activities.length > 0 ? {
+    sections: activities.map(({ id, label }) => ({ id, label, activity: true })),
+    node: activities.map(({ id, node }) => <div key={id} id={id}>{node}</div>),
+  } : undefined;
+
   const { drawing, where } = SONG_PLACES[slug];
 
   // Keyed by song so open annotations and reveals reset between songs.
-  return <SongPageLayout key={slug} song={say(song)} content={content} drawing={say(drawing)} place={say(where)} encounter={encounter} />;
+  return <SongPageLayout key={slug} song={say(song)} content={content} drawing={say(drawing)} place={say(where)} encounter={encounter} alone={alone} />;
 }
