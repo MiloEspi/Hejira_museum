@@ -1,0 +1,112 @@
+/* ─── FURRY SINGS THE BLUES: the street and the room ─── */
+.beale {
+  background: #3a2c39;
+  color: #f4e8d2;
+  padding: clamp(32px, 4vw, 56px) 20px;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: clamp(20px, 1.7vw, 22px);
+  line-height: 1.5;
+}
+.beale > * { max-width: 1360px; margin-inline: auto; }
+.beale__heading {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.beale__intro p { max-width: 38em; }
+.beale .hear { width: auto; margin-top: 16px; color: #2b1d10; background: #edb457; }
+.beale .hear:hover { background: #f9ecd0; }
+.beale .hear span { color: #6b1f2a; }
+
+/* The drawing, the words and the line fit in the window together, under the bars of the page and over the button of the small screens */
+.beale__scene {
+  --below: 84px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 0 32px;
+  margin-top: 24px;
+}
+@media (min-width: 1360px) { .beale__scene { --below: 12px; } }
+.beale__stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: clamp(440px, calc(100svh - 150px - var(--below)), 860px);
+}
+.beale__view {
+  position: relative;
+  overflow: hidden;
+  background: #241a26;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.beale__view:active { cursor: grabbing; }
+.beale__view canvas { display: block; width: 100%; height: 100%; visibility: hidden; }
+.beale__view--on canvas { visibility: visible; }
+.beale__view p { position: absolute; inset: 0; margin: auto; height: fit-content; max-width: 26em; padding: 20px; text-align: center; }
+
+.beale__desk { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 28px; padding-top: 10px; }
+.beale__desk .sung-line { grid-column: 1 / -1; min-height: 1.35em; }
+.beale__desk input { width: 100%; height: 44px; margin: 0; accent-color: #edb457; cursor: pointer; }
+.beale__places { display: flex; gap: 6px; }
+.beale__places button {
+  min-height: 48px;
+  padding: 8px 14px;
+  font-family: var(--font-courier-prime), monospace;
+  font-size: 19px;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+.beale__places button:hover { background: #503d4d; }
+.beale__places [aria-current] { border-bottom-color: #edb457; color: #ffd890; }
+.beale :is(button, input):focus-visible { outline: 2px solid #f9ecd0; outline-offset: 3px; }
+
+/* What can be touched there, and what it was */
+.beale__things h4 { font-family: var(--font-italiana), serif; font-size: 30px; font-weight: 400; line-height: 1.15; margin-bottom: 8px; }
+.beale__things ul { margin: 0; padding: 0; list-style: none; }
+.beale__things li { border-bottom: 1px solid #6a5464; }
+.beale__things li button {
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 0;
+  font-size: 23px;
+  line-height: 1.25;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.beale__things li button:hover, .beale__things [aria-expanded="true"] { color: #ffd07a; }
+.beale__about { padding-top: 14px; }
+.beale__about h5 { font-size: 23px; font-weight: 400; color: #ffd07a; }
+/* Beside the drawing, its name is already lit in the list */
+@media (min-width: 1021px) { .beale__about .is-listed { display: none; } }
+.beale__about p { font-size: 19px; line-height: 1.42; color: #ecdfca; }
+.beale .beale__about .hear { min-height: 48px; margin-top: 10px; padding: 8px 16px; font-size: 19px; color: inherit; background: none; box-shadow: inset 0 0 0 2px #a58c98; }
+.beale .beale__about .hear:hover { background: #503d4d; }
+.beale .beale__about .hear span { color: #edb457; }
+
+.beale__note { margin-top: 24px; font-size: 19px; color: #dccdbf; }
+.beale__note p { max-width: 52em; }
+.beale__note p + p { margin-top: 8px; }
+
+@media (max-width: 1020px) {
+  .beale__scene { grid-template-columns: minmax(0, 1fr); }
+  /* What was touched, right under the drawing */
+  .beale__things { display: flex; flex-direction: column; margin-top: 12px; }
+  .beale__about { order: -1; padding: 0 0 20px; }
+}
+@media (max-width: 860px) {
+  .beale__stage { height: clamp(440px, calc(100svh - 150px - var(--below)), 640px); }
+  .beale__view { margin-inline: -20px; }
+  .beale__desk { grid-template-columns: minmax(0, 1fr); }
+  .beale__desk .sung-line { min-height: 2.7em; }
+  .beale__places { justify-content: space-between; gap: 0; }
+  .beale__places button { padding: 6px 4px; }
+}
