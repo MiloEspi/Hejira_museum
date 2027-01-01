@@ -43,6 +43,15 @@
 .letter-map__ground { position: absolute; left: 0; top: 0; aspect-ratio: 1120 / 1280; transform-origin: 0 0; will-change: transform; }
 .letter-map__ground img { display: block; width: 100%; height: auto; max-width: none; }
 .letter-map__ground > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.letter-map__ground > svg.letter-map__life { will-change: transform; }
+/* A small map in the corner says which part of the big one is in sight */
+.letter-map__where { position: absolute; top: 10px; right: 10px; width: clamp(76px, 18%, 120px); border: 2px solid #fbf6e9; box-shadow: 0 3px 10px rgba(12, 20, 28, 0.6); opacity: 0; pointer-events: none; transition: opacity 0.5s; }
+.letter-map__where--on { opacity: 1; }
+.letter-map__where img { display: block; width: 100%; height: auto; }
+.letter-map__where svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.letter-map__where rect { fill: none; stroke: #fff; stroke-width: 22; filter: drop-shadow(0 0 8px #1c1420); }
+.letter-map__where circle { fill: #6b1f2a; stroke: #fffdf6; stroke-width: 18; }
+.letter-map__needle circle.letter-map__pulse { fill: none; stroke: #fffdf6; stroke-width: 6; }
 .letter-map__lace path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .letter-map__lace .letter-map__fine { stroke: #fffdf6; stroke-width: 5; opacity: 0.85; }
 .letter-map__lace mask path { stroke-linecap: butt; }
@@ -277,8 +286,19 @@
 }
 /* One under the other: the map first */
 @media (max-width: 940px) {
-  .letter__table { grid-template: "map" auto "names" auto "sheet" auto / minmax(0, 1fr); }
+  /* Not a grid: a piece pinned inside a grid can't leave its own row */
+  .letter__table { display: flex; flex-direction: column; align-items: stretch; }
   .letter__board { position: static; }
+  /* The map small on the left, where it is and its buttons on the right */
+  .letter__board--pinned { --over-the-words: 1; position: sticky; top: 108px; z-index: 5; display: grid; grid-template: "map route" auto "map glasses" 1fr / 188px minmax(0, 1fr); }
+  .letter__board--pinned .letter__route { grid-area: route; min-height: 0; padding: 8px 10px 2px; font-size: 18px; }
+  .letter__board--pinned .letter__route span { font-size: 17px; }
+  .letter__board--pinned .letter__route .letter__arrow { margin-inline: 2px 6px; }
+  .letter__board--pinned .letter__glasses { grid-area: glasses; flex-direction: column; flex-wrap: nowrap; justify-content: flex-end; align-items: flex-start; padding: 0 2px 2px; }
+  .letter__board--pinned .letter__glasses button { min-height: 38px; font-size: 16px; text-align: left; }
+  .letter__board--pinned .letter-map { grid-area: map; height: 210px; }
+  .letter__board--pinned .letter-map__number { width: 20px; height: 20px; margin: -10px 0 0 -10px; font-size: 13px; line-height: 21px; }
+  .letter__board--pinned .letter-map__where { top: 4px; right: 4px; width: 44px; border-width: 1px; }
   .letter-map { height: min(100vw, 72vh); }
   .letter-map.letter-map--large { width: max(860px, 96vw); }
   .letter__places { grid-template-columns: repeat(3, minmax(0, 1fr)); }

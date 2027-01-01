@@ -10,6 +10,7 @@ import Listen from "../song/Listen";
 import SungLine from "../song/SungLine";
 import { cam, ramp, slope, type Panorama } from "./panorama";
 import { createRider, type Held, type Rider } from "./play";
+import { createGame, partOf, type Game } from "./game";
 import { anchorOf, createStage, type Stage } from "./stage";
 import "@/styles/strange-boy.css";
 
@@ -19,6 +20,9 @@ const STARTS = startsOf(SONG);
 const PICTURE = "/illustrations/strange-boy/panorama.json";
 /** The part that is drawn, in seconds of the song */
 const [FROM, TO] = [69, 128];
+/** Where the ride ends, a little before the drawing does, and until when it counts as begun in the yard */
+const [FINISH, EARLY] = [TO - 0.9, 73];
+const BEST = "hejira.tie-best";
 /** A finger moves the song at least at this speed, in units of the drawing for each second: when he stops, the street says nothing about the time */
 const LEAST = 60;
 
@@ -37,6 +41,18 @@ interface Sight {
 /** The keys, by their place on the keyboard: in France the same place has other letters */
 const KEYS: Record<string, keyof Held> = { KeyA: "left", KeyD: "right", KeyW: "up", KeyS: "down" };
 
+/** What to do in each part: with the keys, and with a finger */
+const ADVICE: [UIText, UIText][] = [
+  ["He goes back to his school days. Jump over what is on the ground. Hold W and jump, and he lands on a bench: stay up there when the three big shadows come.",
+    "He goes back to his school days. Tap to jump over what is on the ground, or onto a bench: stay up there when the three big shadows come."],
+  ["She shouts “Grow up!”, and he can’t go. Keep him on his board with A and D.",
+    "She shouts “Grow up!”, and he can’t go. Hold a finger on the side where he has to lean."],
+  ["He sees the cars as waves. Hold W, and hold Space for a high jump: he lands on a roof while it turns into water.",
+    "He sees the cars as waves. Tap when one comes: he lands on its roof while it turns into water."],
+  ["With W he climbs the wave. The higher, the better, but don’t go over the top, and mind the buoys.",
+    "Slide your finger to the left and he climbs the wave. The higher, the better, but don’t go over the top."],
+];
+
 const lineOf = (i: number): [number, number] => [STARTS[i] - 0.2, STARTS[i + 1] ?? TO];
 const SIGHTS: Sight[] = [
   {
@@ -51,7 +67,7 @@ const SIGHTS: Sight[] = [
   },
   {
     name: "The jump",
-    text: "The jump and the turns are our idea: the song only says that he rides. In 1976 people didn’t jump like this in the street. The first jumps without hands came at the end of the seventies, on curved walls. On flat ground, the first one that we know of is from 1982.",
+    text: "The jump, the turns and the tie that grows are our idea: the song only says that he rides. In 1976 people didn’t jump like this in the street. The first jumps without hands came at the end of the seventies, on curved walls. On flat ground, the first one that we know of is from 1982.",
     seen: [FROM, 89], hear: [STARTS[2] - 0.2, STARTS[3]], label: "Hear that line",
   },
   {
@@ -93,7 +109,9 @@ export default function SkateRide() {
   const [state, setState] = useState<"waiting" | "ready" | "failed">("waiting");
 
   /** Where the drawing is and where it goes. It lives outside React: it changes at every frame. */
-  const ride = useRef({ at: FROM, goal: FROM, held: false, free: true, wish: 0, lean: 0, road: null as Panorama | null, rider: null as Rider | null, hand: 0, played: false, drove: false, stage: null as Stage | null, awake: () => {} });
+  const ride = useRef({ at: FROM, goal: FROM, held: false, free: true, wish: 0, lean: 0, road: null as Panorama | null, rider: null as Rider | null, hand: 0, played: false, drove: false, stage: null as Stage | null, game: null as Game | null, auto: false, awake: () => {} });
+  /** What is said beside the drawing while somebody plays. `auto`: he goes by himself, without the song. */
+  const [told, setTold] = useState<{ part: number; tie: string; best: string; over: boolean; auto: boolean } | null>(null);
   const playing = useRadio((r) => r.slug === SONG && r.status === "playing");
   const status = useRadio((r) => (r.slug === SONG && r.until === TO ? r.status : "off"));
   const sounding = useRef(playing);
@@ -112,7 +130,27 @@ export default function SkateRide() {
   });
   const moveSong = useMoveSong(SONG);
   /** The song is taking the picture along: then the keys move him, and not the street */
-  const led = () => sounding.current && !ride.current.free;
+  const led = () => ride.current.auto || (sounding.current && !ride.current.free);
+  /** Nobody plays any more: he goes back to what he does by himself */
+  const stop = () => {
+    const r = ride.current;
+    r.auto = r.played = false;
+    r.game = null;
+    r.rider?.drop();
+    setTold(null);
+    r.awake();
+  };
+  /** Somebody plays. If the song isn't taking him along, he goes by himself. */
+  const begin = () => {
+    const r = ride.current;
+    r.played = true;
+    if (r.auto || (sounding.current && !r.free) || status === "loading") return;
+    r.auto = r.free = true;
+    r.held = false;
+    r.wish = 0;
+    // From the end it goes back to the school yard, all the way
+    if (r.goal >= FINISH - 0.1) { r.goal = FROM; r.game = null; }
+  };
   const release = () => {
     const r = ride.current;
     if (!r.held) return;
@@ -128,13 +166,24 @@ export default function SkateRide() {
     if (place.top >= COVERED - 12 && place.bottom <= window.innerHeight - (window.innerWidth < 1360 ? BELOW : 12)) return;
     window.scrollBy({ top: place.top - COVERED, behavior: isStill() ? "auto" : "smooth" });
   };
+  /** Without the song, for who has no keys or doesn't know that they are enough */
+  const alone = () => {
+    if (ride.current.auto) { stop(); return; }
+    bring();
+    begin();
+    frame.current!.focus({ preventScroll: true });
+    ride.current.awake();
+  };
   const play = () => {
     const r = ride.current;
-    r.free = false;
+    r.free = r.auto = false;
     bring();
+    // So that the space bar is for him, and doesn't press this button again
+    frame.current!.focus({ preventScroll: true });
     // It goes on from what is being looked at, and at the end it begins again
-    if (status === "playing" || (status === "paused" && Math.abs(r.at - r.goal) < 0.5 && r.goal < TO - 0.6)) toggle();
+    if (status === "playing" || (status === "paused" && !r.drove && Math.abs(r.at - r.goal) < 0.5 && r.goal < FINISH)) toggle();
     else if (status !== "loading") playSong(SONG, r.goal > TO - 1 ? FROM : r.goal, TO);
+    r.drove = false;
   };
 
   useEffect(() => {
@@ -144,17 +193,23 @@ export default function SkateRide() {
     const rider = r.rider ??= createRider();
     let asked = false, gone = false, seen = false;
     let request = 0, last = 0, density = 1, slow = 0, clock = 0;
-    let [sung, near] = [-2, ""];
+    let [sung, near, said] = [-2, "", ""];
+    let best = 0;
+    // Private windows can refuse to keep things
+    try { best = Number(localStorage.getItem(BEST)) || 0; } catch {}
+    const metres = new Intl.NumberFormat(document.documentElement.lang || "en", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const fit = () => { r.stage?.resize(box.clientWidth, box.clientHeight, density); r.awake(); };
     const step = (now: number) => {
       request = 0;
       if (!r.stage || !r.road || !seen) return;
       const passed = Math.min(0.5, last ? (now - last) / 1000 : 1 / 60);
       const live = sounding.current;
-      // In silence, his push is what moves the street
-      if (!(live && !r.free) && !r.held) {
-        const way = Number(rider.keys.right) - Number(rider.keys.left);
-        if (way) { r.goal = Math.min(TO, Math.max(FROM, r.goal + way * passed)); r.drove = true; }
+      const going = live && !r.free;
+      if (going) r.auto = false;
+      // In silence he goes as fast as she sings, a little more if he pushes and less if he brakes
+      if (r.auto && !r.held && Math.abs(r.goal - r.at) < 1.2) {
+        r.goal = Math.min(TO, r.goal + Math.min(0.1, passed) * (1 + 0.3 * Number(rider.keys.right) - 0.35 * Number(rider.keys.left)));
+        r.drove = true;
       }
       const gap = r.goal - r.at;
       // It catches up softly: a jump to another part is seen as a fast ride, and never as a cut
@@ -169,10 +224,26 @@ export default function SkateRide() {
       const street = goes * (1 - ramp(105, 110, s));
       const across = box.clientWidth * (r.stage.unit());
       const middle = anchorOf(across);
-      const him = rider.step(Math.min(0.05, passed), r.road, { seconds: s, free: goes > 0.6, span: [-Math.min(430, middle - 110), Math.min(560, across - middle - 130)] });
+      const him = rider.step(Math.min(0.05, passed), r.road, { seconds: s, free: goes > 0.6, played: r.played && (going || r.auto), span: [-Math.min(430, middle - 110), Math.min(560, across - middle - 130)] });
       r.hand += ((r.played ? 1 : 0) - r.hand) * (1 - Math.exp(-passed * 4));
       const alone = 1 - r.hand;
       const rock = calm ? 0 : Math.sin(clock * 2.3) * Math.min(1, clock);
+      // He rides from one place to the next: if somebody takes him elsewhere, the tie begins again
+      if (r.held || Math.abs(r.goal - r.at) > 1.2) r.game = null;
+      else if (r.played && (going || r.auto)) {
+        r.game ??= createGame(s);
+        if (r.game.step(Math.min(0.1, passed), r.road, s, FINISH, him)) rider.bump();
+      }
+      const { game = null, metres: long = null } = r.game ?? {};
+      if (game?.over) {
+        r.auto = false;
+        if (game.from < EARLY && long!() > best) { best = long!(); try { localStorage.setItem(BEST, String(best)); } catch {} }
+      }
+      if (game) {
+        const next = { part: partOf(s), tie: metres.format(long!()), best: best ? metres.format(best) : "", over: game.over, auto: r.auto };
+        const key = Object.values(next).join();
+        if (key !== said) { said = key; setTold(next); }
+      } else said = "";
       r.stage.draw({
         seconds: s,
         roll: (calm ? 0 : rock * 0.0045) + r.lean * (calm ? 0.05 : 0.09),
@@ -181,6 +252,7 @@ export default function SkateRide() {
         near: Math.sin(run / 330 + 1) * 13 * street * alone + him.near,
         high: him.high,
         moves: him.moves,
+        tie: { more: r.hand > 0.05 ? game?.tie ?? 0 : 0, air: going || r.auto ? (cam(r.road, s + 0.2) - cam(r.road, s - 0.2)) / 0.4 : 0, passed: Math.min(0.1, passed) },
       });
 
       if (line.current && !(r.held && document.activeElement === line.current)) line.current.value = String(s);
@@ -194,7 +266,7 @@ export default function SkateRide() {
         slow = now - last > 27 ? slow + 1 : Math.max(0, slow - 0.5);
         if (slow > 24 && density > 0.8) { slow = 0; density = Math.max(0.75, density * 0.8); r.stage.resize(box.clientWidth, box.clientHeight, density); }
       }
-      const more = him.busy || (alone > 0.01 && r.played) || (r.hand > 0.01 && !r.played) || r.at !== r.goal || r.lean !== r.wish || (live && !calm);
+      const more = r.auto || him.busy || (alone > 0.01 && r.played) || (r.hand > 0.01 && !r.played) || r.at !== r.goal || r.lean !== r.wish || (live && !calm);
       last = more ? now : 0;
       if (more) request = requestAnimationFrame(step);
     };
@@ -217,7 +289,11 @@ export default function SkateRide() {
       }
     };
     const coming = new IntersectionObserver(([entry]) => { if (entry.isIntersecting && !asked) void load(); }, { rootMargin: "900px" });
-    const watching = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; last = 0; if (seen) r.awake(); });
+    const watching = new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting; last = 0;
+      if (seen) r.awake();
+      else { rider.drop(); r.auto = false; }
+    });
     const sizes = new ResizeObserver(fit);
     coming.observe(box);
     watching.observe(box);
@@ -256,37 +332,54 @@ export default function SkateRide() {
   const act = (mouse: boolean) => {
     const r = ride.current;
     if (!r.rider) return;
-    r.played = true;
+    begin();
     if (mouse || r.rider.flying()) r.rider.trick(r.at > 108);
     else r.rider.jump(true);
     r.awake();
   };
-  const steer = (e: KeyboardEvent<HTMLDivElement>) => {
+  /** The keys are for him without a click, while most of the drawing is in the window and nothing is over its middle */
+  const facing = () => {
+    const box = frame.current!;
+    if (document.activeElement === box) return true;
+    const place = box.getBoundingClientRect();
+    const shown = Math.min(place.bottom, window.innerHeight) - Math.max(place.top, COVERED);
+    return shown >= place.height * 0.6 && box.contains(document.elementFromPoint(place.left + place.width / 2, place.top + place.height / 2));
+  };
+  const steer = (e: globalThis.KeyboardEvent) => {
     const r = ride.current;
     const way = KEYS[e.code];
-    if (e.ctrlKey || e.metaKey || e.altKey || !r.rider || !(way || e.code === "Space" || e.code === "Enter")) return;
+    if (e.code === "Escape" && r.played) { stop(); return; }
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !r.rider || !(way || e.code === "Space" || e.code === "Enter")) return;
+    // Whoever is writing keeps all the keys, and a button keeps the ones that press it
+    const on = e.target as Element;
+    if (on.closest("input:not([type=range]), textarea, select, [contenteditable]") || (!way && on.closest("button, a, summary, [role=button]"))) return;
+    if (!facing()) return;
     e.preventDefault();
-    r.played = true;
+    begin();
     if (way) r.rider.keys[way] = true;
     else if (!e.repeat) { if (e.code === "Space") r.rider.jump(); else r.rider.trick(r.at > 108); }
     r.awake();
   };
-  /** When the street was moved with the keys, the song goes to that place too */
-  const arrive = () => {
-    const r = ride.current;
-    if (!r.drove) return;
-    r.drove = false;
-    r.free = !moveSong(r.goal);
-  };
-  const letGo = (e: KeyboardEvent<HTMLDivElement>) => {
+  const letGo = (e: globalThis.KeyboardEvent) => {
     const r = ride.current;
     const way = KEYS[e.code];
-    if (!way || !r.rider) return;
-    r.rider.keys[way] = false;
+    if (!r.rider) return;
+    if (e.code === "Space") r.rider.release();
+    if (way) r.rider.keys[way] = false;
     r.awake();
-    if (way === "left" || way === "right") arrive();
   };
-  const away = () => { const r = ride.current; r.rider?.drop(); r.played = false; arrive(); r.awake(); };
+  /** He waits for whoever goes to another window */
+  const away = () => { const r = ride.current; r.rider?.drop(); if (r.auto) { r.auto = false; setTold((now) => now && { ...now, auto: false }); } };
+  useEffect(() => {
+    window.addEventListener("keydown", steer);
+    window.addEventListener("keyup", letGo);
+    window.addEventListener("blur", away);
+    return () => {
+      window.removeEventListener("keydown", steer);
+      window.removeEventListener("keyup", letGo);
+      window.removeEventListener("blur", away);
+    };
+  });
   const press = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -321,6 +414,7 @@ export default function SkateRide() {
     finger.current = null;
     const r = ride.current;
     r.rider?.follow(null);
+    if (f?.moved && !r.held) return;
     if (f?.moved) { r.wish = 0; r.awake(); release(); return; }
     if (!f || e.type !== "pointerup" || !r.road) return;
     // While somebody plays, a tap is a trick. If not, it asks what is there.
@@ -342,6 +436,7 @@ export default function SkateRide() {
     const to: Record<string, number> = { ArrowRight: goal + 1, ArrowUp: goal + 1, ArrowLeft: goal - 1, ArrowDown: goal - 1, PageUp: goal + 8, PageDown: goal - 8, Home: FROM, End: TO };
     if (!(e.key in to)) return;
     e.preventDefault();
+    stop();
     ride.current.held = true;
     go(to[e.key]);
   };
@@ -354,7 +449,7 @@ export default function SkateRide() {
     <div className="ride">
       <div className="ride__intro">
         <h2 className="ride__heading">{t("The skateboard ride")}</h2>
-        <p>{t("One long drawing that goes past while she sings. Press play and ride it yourself, or just watch the cars.")}</p>
+        <p>{t("One long drawing that goes past while she sings. Ride it yourself, with the song or without it, or just watch the cars.")}</p>
       </div>
       <div className="ride__whole" ref={whole}>
         <div
@@ -369,9 +464,6 @@ export default function SkateRide() {
           onPointerUp={lift}
           onPointerCancel={lift}
           onPointerLeave={leave}
-          onKeyDown={steer}
-          onKeyUp={letGo}
-          onBlur={away}
         >
           <canvas ref={canvas} />
           {state === "failed" && <p>{t("The picture couldn’t be loaded.")}</p>}
@@ -393,7 +485,7 @@ export default function SkateRide() {
                 defaultValue={FROM}
                 aria-label={t("How far he has gone")}
                 aria-valuetext={shown}
-                onPointerDown={() => { ride.current.held = true; }}
+                onPointerDown={() => { stop(); ride.current.held = true; }}
                 onKeyDown={type}
                 onChange={(e) => go(Number(e.target.value))}
                 onPointerUp={release}
@@ -413,19 +505,29 @@ export default function SkateRide() {
               <>
                 <h3>{t(sight.name)}</h3>
                 <p>{t(sight.text)}</p>
-                <Listen key={open} slug={SONG} from={sight.hear[0]} until={sight.hear[1]} label={sight.label} onStart={() => { ride.current.free = sight.hear[0] < FROM; }} />
+                <Listen key={open} slug={SONG} from={sight.hear[0]} until={sight.hear[1]} label={sight.label} onStart={() => { stop(); ride.current.free = sight.hear[0] < FROM; }} />
               </>
             ) : (
               <div id="ride-keys">
-                <h3>{t("Ride it yourself")}</h3>
+                <div className="ride__yours">
+                  <h3>{t("Ride it yourself")}</h3>
+                  {told && <p className="ride__tie">{t("His tie:")} <strong>{told.tie} m</strong>{told.best && <> · {t("your longest:")} {told.best} m</>}</p>}
+                  {status !== "playing" && <button type="button" onClick={alone}>{t(told?.auto ? "Stop the ride" : told?.over ? "Ride again" : "Ride without the song")}</button>}
+                </div>
                 <ul className="ride__keys">
                   <li><kbd>A</kbd><kbd>D</kbd> {t("brake, or push")}</li>
                   <li><kbd>W</kbd><kbd>S</kbd> {t("to the road, or to you")}</li>
                   <li><kbd>{t("Space")}</kbd> {t("jump")}</li>
-                  <li><kbd>{t("Click")}</kbd> {t("turn the board")}</li>
+                  <li><kbd>{t("Click")}</kbd> {t("in the air: turn the board")}</li>
                 </ul>
-                <p className="ride__with-keys">{t("Click the picture first. In the school yard, hold W and jump: he lands on a bench. In the sea, W climbs the wave.")}</p>
-                <p className="ride__with-finger">{t("Press play. Slide a finger over the picture to move him. Tap to jump, and tap again in the air to turn the board.")}</p>
+                {[0, 1].map((finger) => (
+                  <p key={finger} className={finger ? "ride__with-finger" : "ride__with-keys"}>
+                    {t(told?.over ? "He has come to the sea. What he did well made his tie longer, and every blow cut a piece off."
+                      : told ? ADVICE[told.part][finger]
+                      : finger ? "Press a button, and he is yours. What he does well makes his red tie longer. Tap to jump, and tap again in the air to turn the board."
+                      : "Press any of these keys, and he is yours. What he does well makes his red tie longer, and every blow cuts a piece off.")}
+                  </p>
+                ))}
               </div>
             )}
           </div>

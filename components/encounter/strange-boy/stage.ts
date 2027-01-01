@@ -1,6 +1,6 @@
 import { Earcut } from "three/src/extras/Earcut.js";
 import type { Move } from "./play";
-import { bigWave, cam, ramp, swell, type Panorama, type Shape, type Thing } from "./panorama";
+import { bigWave, cam, groundAt, hold, swell, type Panorama, type Shape, type Thing } from "./panorama";
 
 /**
  * Paints the panorama. Every shape is a cut-out with a flat colour, and over it go the shades, that dissolve in grain:
@@ -41,6 +41,8 @@ export interface Look {
   high: number;
   /** What he does because somebody plays with him */
   moves: Move[];
+  /** How much longer his tie is than it was drawn, how fast the air goes past it, and the seconds since the last picture */
+  tie: { more: number; air: number; passed: number };
 }
 export interface Stage {
   /** How many units of the drawing go in a pixel of the page */
@@ -120,6 +122,9 @@ export function createStage(canvas: HTMLCanvasElement, panorama: Panorama): Stag
   }));
 
   const him = pieces.find((piece) => piece.me)!;
+  const dropped = pieces.filter((piece) => piece.drop);
+  /** The tie is two of his shapes: the cloth and its shade */
+  const TIE = panorama.things.find((thing) => thing.me)!.s!.findIndex(({ c }) => c[0] === "#a93c2c");
 
   let room = 60000;
   let bytes = new ArrayBuffer(room * STRIDE);
@@ -284,6 +289,80 @@ export function createStage(canvas: HTMLCanvasElement, panorama: Panorama): Stag
     }
   }
 
+  /* ─── His tie, when it has grown: a ribbon of small pieces that the air takes, and each follows the one before ─── */
+  const LINK = 13;
+  const [CLOTH, DARK, SHINE] = ["#c4412d", "#6b2430", "#f0956a"].map(hex);
+  interface Ribbon { at: number[][]; age: number }
+  const tie: Ribbon = { at: [], age: 0 };
+  let scraps: Ribbon[] = [];
+  let breeze = 0;
+  function blow(ribbon: Ribbon, air: number, look: Look, loose: boolean) {
+    const stream = cam(panorama, look.seconds);
+    ribbon.at.forEach((p, i) => {
+      if (!i && !loose) return;
+      const [vx, vy] = [(p[0] - p[2]) * 0.95, (p[1] - p[3]) * 0.95];
+      p[2] = p[0]; p[3] = p[1];
+      const wave = Math.sin(i * 0.5 - breeze * 8) * 0.55 + Math.sin(i * 0.21 - breeze * 4.7) * 0.4;
+      p[0] += vx - (air * 12 + 90) / 3600;
+      p[1] += vy + ((loose ? 160 : 520) + wave * (air * 3.6 + 40)) / 3600;
+      p[1] = Math.min(p[1], groundAt(p[0], look.near, look.seconds, stream) - 3);
+      if (!i) return;
+      const before = ribbon.at[i - 1];
+      const [dx, dy] = [p[0] - before[0], p[1] - before[1]];
+      const long = Math.hypot(dx, dy) || 1;
+      if (long > LINK) { p[0] = before[0] + dx / long * LINK; p[1] = before[1] + dy / long * LINK; }
+    });
+  }
+  function paint({ at }: Ribbon, size: number, strength: number, whole: boolean) {
+    const n = at.length;
+    if (n < 3) return;
+    const side = at.map((p, i) => {
+      const [a, b] = [at[Math.max(0, i - 1)], at[Math.min(n - 1, i + 1)]];
+      const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const u = i / (n - 1);
+      // Narrow at the neck, wide at the end, and then a point
+      const wide = (whole ? 9 + 11 * Math.min(1, u * 1.2) : 18) * size * (i === n - 1 ? 0.12 : i === n - 2 ? 0.75 : 1) / 2;
+      return [-(b[1] - a[1]) / long * wide, (b[0] - a[0]) / long * wide];
+    });
+    // The cloth, the shade of its lower edge and the light of the upper one
+    for (const [color, from, to, top, kind] of [[CLOTH, -1, 1, 1, 0], [DARK, 1, -0.3, 0.85, 128], [SHINE, -1, 0, 0.6, 128]] as const) {
+      grow(n * 2);
+      at.forEach((p, i) => {
+        // It goes from right to left, so its side points up
+        const [sx, sy] = side[i];
+        for (const [k, u] of [[-from, 0], [-to, 1]]) vertex(p[0] + sx * k, p[1] + sy * k, i * LINK, k * 9, u, 0, color, color, 0, top * strength, kind ? 0 : strength, kind);
+        if (!i) return;
+        corners.set([count - 4, count - 3, count - 2, count - 2, count - 3, count - 1], used);
+        used += 6;
+      });
+    }
+  }
+  /** False when it is as short as in the drawing, and the drawing serves */
+  function longTie(x: number, y: number, size: number, look: Look) {
+    const { more, air, passed } = look.tie;
+    const links = more > 3 ? Math.round((117 + more) * size / LINK) : 0;
+    const { at } = tie;
+    // He has jumped to another part of the street
+    if (!links || (at.length && Math.hypot(at[0][0] - x, at[0][1] - y) > 260)) at.length = 0;
+    if (links && at.length - links > 2) scraps.push({ at: at.splice(links).map((p) => [...p]), age: 0 });
+    at.length = Math.min(at.length, links);
+    while (at.length < links) {
+      const [a, b] = [at.at(-1) ?? [x, y], at.at(-2)];
+      const [nx, ny] = b ? [a[0] * 2 - b[0], a[1] * 2 - b[1]] : [a[0] - (at.length ? LINK : 0), a[1]];
+      at.push([nx, ny, nx, ny]);
+    }
+    if (at.length) at[0] = [x, y, x, y];
+    for (let i = Math.min(6, Math.max(1, Math.round(passed * 60))); passed && i > 0; i--) {
+      breeze += 1 / 60;
+      if (at.length) blow(tie, air, look, false);
+      for (const cut of scraps) { blow(cut, air, look, true); cut.age += 1 / 60; }
+    }
+    scraps = scraps.filter(({ age }) => age < 2);
+    for (const cut of scraps) paint(cut, size, Math.min(1, 2 - cut.age), false);
+    paint(tie, size, 1, true);
+    return !!links;
+  }
+
   /** Him: what he does at that second of the song, and over it what the visitor asks him to do */
   let mixed = new Float32Array(2);
   const tone = new Uint8Array(3);
@@ -293,8 +372,9 @@ export function createStage(canvas: HTMLCanvasElement, panorama: Panorama): Stag
     const floor = 690 + look.near;
     const size = (floor - 386) / 304;
     const stream = cam(panorama, look.seconds);
-    const ground = floor + swell(1, look.across, look.seconds, stream) - bigWave(look.across, look.seconds) * hold(floor);
+    const ground = groundAt(look.across, look.near, look.seconds, stream);
     const [cos, sin] = [Math.cos(look.lean), Math.sin(look.lean)];
+    let grown = false;
     piece.cuts.forEach((cut, part) => {
       const length = cut.points[0].length;
       if (mixed.length < length) mixed = new Float32Array(length * 2);
@@ -315,6 +395,14 @@ export function createStage(canvas: HTMLCanvasElement, panorama: Panorama): Stag
         if (line) { const [g, h] = [pick(cut.lines!, k), pick(cut.lines!, k + 1)]; for (let i = 0; i < line.length; i++) line[i] += (g[i] + (h[i] - g[i]) * t - line[i]) * weight; }
       }
       // His shadow is the first thing that was drawn. It stays on the ground, and it is paler the higher he is.
+      if (part === TIE || part === TIE + 1) {
+        if (part === TIE) {
+          const last = length - 2;
+          const [x, y] = [(mixed[0] + mixed[last]) / 2, (mixed[1] + mixed[last + 1]) / 2];
+          grown = longTie(look.across + (x * cos - (y - 690) * sin) * size, ground + (x * sin + (y - 690) * cos) * size - look.high, size, look);
+        }
+        if (grown) return;
+      }
       const shadow = part === 0;
       if (shadow) { const pale = Math.max(0.12, 1 - look.high / 130); top *= pale; end *= pale; }
       if (top < 0.004 && end < 0.004) return;
@@ -358,7 +446,13 @@ export function createStage(canvas: HTMLCanvasElement, panorama: Panorama): Stag
         // When he goes near the road he passes behind her
         const behind = look.near < -6;
         if (piece.her && behind) rider(him, look);
-        if (piece.me) { if (!behind) rider(piece, look); } else if (piece.y) band(piece, look); else cutOut(piece, look);
+        if (piece.drop) continue;
+        if (piece.me) {
+          // What is on the pavement is drawn at his own line: nearer to us than that, he covers it
+          if (look.near > 8) for (const thing of dropped) cutOut(thing, look);
+          if (!behind) rider(piece, look);
+          if (look.near <= 8) for (const thing of dropped) cutOut(thing, look);
+        } else if (piece.y) band(piece, look); else cutOut(piece, look);
       }
       gl.uniform2f(roll, Math.cos(look.roll), Math.sin(look.roll));
       gl.bufferData(gl.ARRAY_BUFFER, tones.subarray(0, count * STRIDE), gl.STREAM_DRAW);
@@ -368,6 +462,3 @@ export function createStage(canvas: HTMLCanvasElement, panorama: Panorama): Stag
     dispose() { gl.deleteBuffer(vertices); gl.deleteBuffer(indices); gl.deleteTexture(texture); gl.deleteProgram(program); },
   };
 }
-
-/** The bottom of the picture goes up less than the edge of the wave */
-const hold = (y: number) => 1 - 0.45 * ramp(690, 800, y);

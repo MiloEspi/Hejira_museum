@@ -1,8 +1,8 @@
-import { cam, ramp, swell, bigWave, type Panorama } from "./panorama";
+import { bigWave, cam, groundAt, ramp, stepAt, type Panorama } from "./panorama";
 
 /**
  * How he moves when somebody plays with him: keys, clicks and fingers. The song still takes the street along;
- * this only moves him inside the picture. There is nothing to win, and he never falls: at most he wobbles.
+ * this only moves him inside the picture. He never falls: at most he wobbles. What can be won is in game.ts.
  */
 
 /** A drawing of MOVES or WATER_MOVES in scripts/ilustracion/strange-boy.py, and how much of it there is in him */
@@ -14,14 +14,26 @@ export interface Around {
   free: boolean;
   /** How far he can go to each side, so that he doesn't leave the picture */
   span: [number, number];
+  /** Somebody plays: in the quarrel he has to keep his balance */
+  played: boolean;
+}
+/** What he is doing, for game.ts */
+export interface Doing {
+  x: number; near: number; high: number; free: boolean;
+  on: "bench" | "roof" | null;
+  /** He came down in this moment: with so many turns, badly or not, and on what */
+  landed: { turns: number; bad: boolean; on: boolean } | null;
+  /** In the quarrel, he has lost his balance in this moment */
+  fell: boolean;
 }
 
 const GRAVITY = 1500;
 const LEAP = 560;
+/** With the key held he weighs half for a moment, and so he jumps higher: that is how he gets to a roof */
+const [LIGHT, LIGHT_FOR] = [0.5, 0.42];
 const FLIP = 0.4;
-/** The benches of the yard: where they are in their layer, until they begin to be cars */
-const BENCHES = [-300, 330, 950, 1570];
-const [BENCH_LAYER, BENCH_HALF, BENCH_HIGH, BENCH_DEEP, BENCH_END] = [0.74, 214, 72, -78, 85];
+/** The line of the benches and the cars, over there from his */
+const LANE = -78;
 /** From the kerb to the edge of the picture */
 const [FAR, NEAR] = [-34, 42];
 
@@ -48,21 +60,28 @@ export function createRider() {
     /** A finger takes him to this place */
     finger: null as number | null,
     helped: false,
+    /** The turns already done in this jump, and the jump that just ended */
+    turns: 0,
+    landed: null as Doing["landed"],
+    /** The jump is still held */
+    held: false,
+    /** How far he leans when he stands on the board and she shouts: at 1, he falls */
+    tip: 0, tipping: 0, calm: 0, poise: 0, clock: 0,
   };
   const keys: Held = { left: false, right: false, up: false, down: false };
 
-  /** How far he is from the middle of that bench, if it is there */
-  const benchAt = (i: number, run: number, seconds: number) => (seconds < BENCH_END ? s.x - (BENCHES[i] - run * BENCH_LAYER) : Infinity);
-  const ground = (around: Around, run: number) => swell(1, s.x, around.seconds, run) - bigWave(s.x, around.seconds);
-
   const jump = (helped = false) => {
     s.helped = helped;
+    s.held = true;
     if (s.air >= 0) s.again = 0.16;
     else if (s.crouch < 0) s.crouch = 0.08;
   };
   const trick = (water: boolean) => {
     if (s.air >= 0) {
-      if (!s.trick) s.trick = { kind: keys.left || keys.right || water ? "spin" : "flip", done: 0 };
+      // High enough, one turn can follow another
+      if (s.trick && s.trick.done < 1) return;
+      if (s.trick) s.turns++;
+      s.trick = { kind: keys.left || keys.right || water ? "spin" : "flip", done: 0 };
     } else if (water) s.cut = 0;
     else { s.wants = true; jump(); }
   };
@@ -85,12 +104,14 @@ export function createRider() {
     s.x = clamp(s.x + s.vx * dt, ...around.span);
     if (s.x === around.span[0] || s.x === around.span[1]) s.vx *= 0.5;
 
-    // A bench under him
-    if (s.bench >= 0 && (!free || Math.abs(benchAt(s.bench, run, seconds)) > BENCH_HALF)) { s.bench = -1; s.air = 0; s.vy = 130; }
+    // A bench or a roof under him
+    const ground = groundAt(s.x, s.near, seconds, run);
+    const under = stepAt(s.x, seconds, run);
+    if (s.bench >= 0 && (!free || under?.on !== s.bench)) { s.bench = -1; s.air = 0; s.vy = 130; }
     const wants = keys.up || s.helped;
-    const next = BENCHES.findIndex((_, i) => Math.abs(benchAt(i, run, seconds)) < BENCH_HALF - 30);
-    const reaching = s.air >= 0 && wants && next >= 0 && free;
-    const deep = s.bench >= 0 || reaching ? BENCH_DEEP : !free ? 0 : depth ? (depth > 0 ? NEAR : FAR) : clamp(s.near, FAR, NEAR) * 0.8;
+    const next = stepAt(s.x, seconds, run, 14);
+    const reaching = s.air >= 0 && wants && !!next && free;
+    const deep = s.bench >= 0 || reaching ? LANE : !free ? 0 : depth ? (depth > 0 ? NEAR : FAR) : clamp(s.near, FAR, NEAR) * 0.8;
     s.near = toward(s.near, deep, s.bench >= 0 || reaching ? 11 : s.near < FAR ? 7 : depth ? 4.5 : 3, dt);
 
     // Up and down
@@ -100,31 +121,52 @@ export function createRider() {
       s.crouch = -1;
       s.air = 0;
       // From high up in the wave he flies further
-      s.vy = LEAP + (water ? clamp(-ground(around, run), 0, 180) * 1.3 : 0);
+      s.vy = LEAP + (water ? clamp(bigWave(s.x, seconds), 0, 180) * 0.5 : 0);
       s.bench = -1;
+      s.turns = 0;
       if (s.wants) { s.trick = { kind: keys.left || keys.right ? "spin" : "flip", done: 0 }; s.wants = false; }
     }
     if (s.air >= 0) {
       s.air += dt;
-      s.vy -= GRAVITY * dt;
+      s.vy -= GRAVITY * (s.held && s.vy > 0 && s.air < LIGHT_FOR ? LIGHT : 1) * dt;
       const before = s.high;
       s.high += s.vy * dt;
       if (s.trick && s.air > 0.1) s.trick.done = Math.min(1, s.trick.done + dt / FLIP);
-      // He lands on the bench only from above: if he is late, he goes past it
-      const floor = reaching && s.near < -46 && before > BENCH_HIGH - 12 ? BENCH_HIGH : 0;
+      // He lands on it only from above: if he is late, he goes past it
+      const top = next ? ground - next.y : 0;
+      const floor = reaching && s.near < -46 && before > top - 22 ? top : 0;
       if (s.vy < 0 && s.high <= floor) {
         s.high = floor;
         s.air = -1;
         s.down = 0;
-        if (floor) s.bench = next;
+        if (floor) s.bench = next!.on;
         // The board had not finished its turn
-        if (s.trick && s.trick.done < 0.9) s.wobble = 0;
+        const bad = !!s.trick && s.trick.done < 0.9;
+        if (bad) s.wobble = 0;
+        s.landed = { turns: s.turns + (s.trick && !bad ? 1 : 0), bad, on: !!floor };
+        s.turns = 0;
         s.trick = null;
         s.vy = 0;
         if (s.again > 0) jump(s.helped);
       }
     } else if (s.bench < 0) s.high = toward(s.high, 0, 18, dt);
-    else s.high = BENCH_HIGH;
+    // The roof goes down while it turns into water, and he goes down with it
+    else if (under) s.high = ground - under.y;
+
+    // In the quarrel he can't go, and the board moves under him. The guitar rocks it, and her shout pushes it.
+    let fell = false;
+    s.clock += dt;
+    const standing = around.played && !free;
+    s.poise = toward(s.poise, standing ? 1 : 0, 5, dt);
+    if (standing) {
+      s.calm -= dt;
+      const shout = 1 + 0.7 * ramp(91.2, 91.5, seconds) * (1 - ramp(92.4, 93, seconds));
+      const push = (Math.sin(s.clock * 1.3) * 1.5 + Math.sin(s.clock * 2.3 + 1) * 0.9) * shout;
+      const help = s.finger !== null ? clamp((s.finger - s.x) / 90, -1, 1) : Number(keys.right) - Number(keys.left);
+      s.tipping += ((s.calm > 0 ? -6 * s.tip : 2.2 * s.tip + push) + help * 5 - s.tipping * 2.4) * dt;
+      s.tip += s.tipping * dt;
+      if (Math.abs(s.tip) > 1) { fell = true; s.wobble = 0; s.tip *= 0.4; s.tipping = 0; s.calm = 2.4; }
+    } else { s.tip = toward(s.tip, 0, 6, dt); s.tipping = 0; }
 
     for (const k of ["down", "cut", "wobble"] as const) s[k] += dt;
     const grounded = s.air < 0 && s.crouch < 0;
@@ -136,6 +178,9 @@ export function createRider() {
     // What is seen of all that, one over the other
     const moves: Move[] = [];
     const add = (at: number, weight: number) => { if (weight > 0.01) moves.push({ at, weight: Math.min(1, weight) }); };
+    // By himself he would have a foot on the ground
+    add(89.6, s.poise);
+    add(s.tip < 0 ? 219 : 220, Math.abs(s.tip) * s.poise);
     add(200 + ((s.roll / 0.8) % 1) * 4, s.push);
     add(205, s.brake * 0.9);
     add(221.5 + Math.sin(s.roll * 5) * 0.5, s.slide);
@@ -153,11 +198,18 @@ export function createRider() {
 
     const moving = Math.abs(s.vx) > 2 || Math.abs(s.x) > 1 || Math.abs(s.near) > 0.6 || s.high > 0.5;
     const busy = moving || !grounded || s.down < 0.4 || s.cut < 1 || s.wobble < 1 || s.push > 0.01 || s.brake > 0.01 || s.slide > 0.01
-      || sides !== 0 || depth !== 0 || s.bench >= 0;
-    return { x: s.x, near: s.near, high: s.high, tilt: clamp(s.vx / 300, -1, 1) * 0.09 + (s.air >= 0 ? clamp(s.vy / 900, -1, 1) * -0.05 : 0), moves, busy };
+      || sides !== 0 || depth !== 0 || s.bench >= 0 || s.poise > 0.01;
+    const landed = s.landed;
+    s.landed = null;
+    const on = s.bench >= 0 && grounded ? under?.kind ?? null : null;
+    return { x: s.x, near: s.near, high: s.high, free, on, landed, fell, tilt: s.tip * s.poise * 0.1 + clamp(s.vx / 300, -1, 1) * 0.09 + (s.air >= 0 ? clamp(s.vy / 900, -1, 1) * -0.05 : 0), moves, busy };
   }
 
-  const drop = () => { keys.left = keys.right = keys.up = keys.down = false; s.finger = null; };
-  return { keys, step, jump, trick, drop, flying: () => s.air >= 0, place: () => s.x, follow: (x: number | null) => { s.finger = x; } };
+  const drop = () => { keys.left = keys.right = keys.up = keys.down = false; s.finger = null; s.held = false; };
+  /** Something hits him. From the top of the wave he slides down again. */
+  const bump = () => { s.wobble = 0; s.vx += s.x < -300 ? 330 : -120; };
+  /** The key of the jump is let go: from there he weighs what he weighs */
+  const release = () => { s.held = false; };
+  return { keys, step, jump, trick, drop, bump, release, flying: () => s.air >= 0, place: () => s.x, follow: (x: number | null) => { s.finger = x; } };
 }
 export type Rider = ReturnType<typeof createRider>;
