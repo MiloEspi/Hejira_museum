@@ -145,8 +145,8 @@ const DRAWINGS = {
   },
   refuge: {
     src: "/illustrations/refuge.webp",
-    alt: "A small white car on a winding road at night, under an enormous Earth. There are tall red rocks on the left and a little petrol station on the right.",
-    caption: "At a petrol station she saw a photo of the Earth, and she was too small to be in it. The red rocks are the Flatirons, above Boulder.",
+    alt: "A woman with long blond hair, seen from behind, looks at a calendar for June with a photo of the whole Earth. Through the window are a petrol pump, a white car full of luggage and the sea.",
+    caption: "In the washroom of a petrol station, over the month of June, there was a photo of the whole Earth. She looked for herself in it, and she was too small to be there.",
   },
   amelia: {
     src: "/illustrations/amelia.webp",
@@ -573,7 +573,7 @@ export const JOURNEY_SONGS: Record<JourneySlug, { note: string; songs: { slug: s
       { slug: "strange-boy", stop: "damariscotta", how: "The flight attendant with the skateboard." },
       { slug: "sharon", stop: "new-york", how: "A ferry, a mandolin and a wedding dress." },
       { slug: "blue-motel", stop: "savannah", how: "A letter to the drummer from a motel by the sea." },
-      { slug: "refuge", stop: "boulder", how: "It starts with the teacher, and then tells the whole road." },
+      { slug: "refuge", stop: "gulf", how: "It starts with the teacher, and ends at a gas station." },
       { slug: "amelia", stop: "arizona", how: "Six white lines in the sky." },
       { slug: "black-crow", stop: "home", how: "The one from somewhere else." },
     ],
@@ -660,9 +660,8 @@ export const SONG_PLACES: Record<string, {
     drawing: DRAWINGS.blueMotel,
   },
   refuge: {
-    where: "Boulder, Colorado",
-    text: "A Buddhist teacher told her to stop thinking about herself, and for three days she did. The song starts with him, and then goes back over the whole road home.",
+    where: "A gas station, Gulf of Mexico",
+    text: "The song starts in Colorado with a Buddhist teacher and ends at a gas station, in front of a photo of the Earth. She never says where it was. We put it on the Gulf, where she had been cooking for some strangers.",
     drawing: DRAWINGS.refuge,
-    side: "n",
   },
 };

@@ -54,12 +54,11 @@ def motel(a):
     text(a, 264, 156, 'Blue', 54, '#e4f8ff', 'font-style="italic" font-weight="bold" transform="rotate(-3 264 156)"'); text(a, 265, 206, 'MOTEL', 30, '#7fd0ff', 'font-weight="bold" letter-spacing="1.5" transform="rotate(-2 264 204)"')
     ob(a, curve([(214,372),(268,360),(330,362),(396,374),(330,386),(250,386)]), '#e3c58f', '#a5764c', (0,390), (0,362))
 
-def road_under_earth(a):
-    g = curve([(424,214),(470,176),(500,196),(540,168),(584,200),(626,178),(674,216),(664,262),(600,284),(500,284),(434,262)]); ob(a, g, '#5d5274', '#2b2444', (0,290), (0,190), '#c79ab0', (640,160), (560,230))
-    rd = poly([(556,204),(562,204),(552,220),(586,234),(560,254),(598,284),(502,284),(526,252),(554,235),(538,221)]); a.add(fill(rd, '#e9dcc8')); a.shade(rd, '#8d7a88', (0,286), (0,216), .8)
-    P = lambda *q: [(550+x*.44,268+y*.44) for x, y in q]
-    ob(a, curve(P((-38,-38),(-30,-62),(0,-70),(30,-62),(38,-38))), '#dcd6d2', '#6b6480', (530,0), (562,0)); a.add(fill(curve(P((-28,-42),(-22,-58),(0,-62),(22,-58),(28,-42))), '#33304c'))
-    ob(a, curve(P((-52,-6),(-55,-26),(-42,-40),(0,-43),(42,-40),(55,-26),(52,-6),(0,0))), '#fbf5ea', '#7d7490', (526,0), (568,0)); a.add(fill(B(529,256,8,5), '#e0483a'), fill(B(564,256,8,5), '#e0483a'))
+def station_pump(a):
+    """The pump beside the calendar, so that the small figure says where she saw it"""
+    b = curve([(366,358),(366,204),(378,188),(426,188),(438,204),(438,358)]); ob(a, b, '#c04a36', '#6d2630', (440,0), (388,0), '#f08a64', (364,0), (398,0))
+    a.add(fill(B(380,220,44,38), '#f6ecd2'), fill(B(386,230,32,8), '#3d3854'), fill(B(356,354,92,14), '#3d3854'))
+    a.add(fill(E(402,162,30), '#fbf0cc'), fill(E(402,162,19), '#c04a36')); line(a, [(372,262),(348,312),(356,346),(378,318),(376,286)], 7, '#2a2438', .9)
 
 # what each one shows, and the part of the drawing to look at: centre and width
 FIGURES = {
@@ -67,7 +66,7 @@ FIGURES = {
     'furry': (lambda: add_to(b.furry, after=strumming), (606,238,360)), 'strange-boy': (lambda: figure(c.strange_boy), (470,296,260)),
     'hejira': (lambda: figure(b.hejira), (300,262,380)), 'sharon': (lambda: figure(b.sharon), (490,226,330)),
     'black-crow': (lambda: alone(lambda a: crow(a,400,230,1.05,28)), (400,230,440)), 'blue-motel': (lambda: alone(motel), (292,240,330)),
-    'refuge': (lambda: add_to(b.refuge, after=road_under_earth), (548,160,290)),
+    'refuge': (lambda: add_to(b.refuge, after=station_pump), (505,200,380)),
 }
 
 BRASS = '#c99a4a', '#6b4526', '#f8e0a0'; STEEL = '#b9bcbb', '#5f6770', '#f6f4ea'

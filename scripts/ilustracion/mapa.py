@@ -19,8 +19,8 @@ def PP(*q): return [P(*p) for p in q]
 
 # ── what has to stay readable (as in JourneyMap.tsx and map-stops.ts): the markers of the songs, their names, and the names of the regions ──
 # where, the side of the title, and the size and the step aside of the figure: the same as in SongCut.tsx
-SONGS = [(-107.535,52.321,'s','Coyote',71,100,0,0),(-111,35,'s','Amelia',102,92,0,0),(-90.05,35.14,'w','Furry Sings the Blues',84,101,0,0),(-69.519,44.033,'n','A Strange Boy',92,85,8,-16),(-89.416,43.1,'s','Hejira',102,85,0,0),(-74.116,40.633,'e','Song for Sharon',94,87,-2,18),(-123.833,49.5,'s','Black Crow',102,77,0,0),(-80.85,32,'s','Blue Motel Room',88,97,0,0),(-105.27,40.015,'n','Refuge of the Roads',90,90,0,0)]
-REGIONS = [(-105.6,45.2,'the Rockies'),(-96.3,41.3,'the plains'),(-99.6,31.6,'Texas'),(-86.4,31.9,'the South'),(-91.6,53.4,'Canada'),(-86.5,50.6,'Ontario'),(-107.2,31.2,'the desert'),(-106,55.5,'Saskatchewan')]
+SONGS = [(-107.535,52.321,'s','Coyote',71,100,0,0),(-111,35,'s','Amelia',102,92,0,0),(-90.05,35.14,'w','Furry Sings the Blues',84,101,0,0),(-69.519,44.033,'n','A Strange Boy',92,85,8,-16),(-89.416,43.1,'s','Hejira',102,85,0,0),(-74.116,40.633,'e','Song for Sharon',94,87,-2,18),(-123.833,49.5,'s','Black Crow',102,77,0,0),(-80.85,32,'s','Blue Motel Room',88,97,0,0),(-88.93,30.39,'s','Refuge of the Roads',90,90,0,0)]
+REGIONS = [(-105.6,45.2,'the Rockies'),(-96.3,41.3,'the plains'),(-99.6,31.6,'Texas'),(-85,34.2,'the South'),(-91.6,53.4,'Canada'),(-86.5,50.6,'Ontario'),(-107.2,31.2,'the desert'),(-106,55.5,'Saskatchewan')]
 KEEP = []
 for lon, lat, side, name, fw, fh, dx, dy in SONGS:
     # on a wide screen a unit of the map is about .78 pixels

@@ -10,6 +10,9 @@ export const TEXTS: Record<string, string> = {
   "Somewhere in the desert, Arizona": "En algún lugar del desierto, Arizona",
   "Baljennie, SK": "Baljennie, Saskatchewan, Canadá",
   "Boulder, CO": "Boulder, Colorado",
+  "Gulf of Mexico": "Golfo de México",
+  "A gas station, Gulf of Mexico": "Una gasolinera, Golfo de México",
+  "Somewhere on the Gulf of Mexico": "En algún lugar del Golfo de México",
 
   // Drawings of the songs
   "A white car on a straight desert road under six jets with six white trails. Beside the road, on the sand, is the shadow of an old plane.":
@@ -240,12 +243,12 @@ export const TEXTS: Record<string, string> = {
   "One room is awake, and she is writing to him. The lighthouse is the one on Tybee Island. The real motel was called the DeSoto Beach.":
     "Hay una sola habitación despierta, y ella le está escribiendo a él. El faro es el de Tybee Island. El motel de verdad se llamaba DeSoto Beach.",
   "Boulder, Colorado": "Boulder, Colorado",
-  "A Buddhist teacher told her to stop thinking about herself, and for three days she did. The song starts with him, and then goes back over the whole road home.":
-    "Un maestro budista le dijo que dejara de pensar en ella misma, y durante tres días lo logró. La canción empieza con él, y después vuelve a recorrer todo el camino a casa.",
-  "A small white car on a winding road at night, under an enormous Earth. There are tall red rocks on the left and a little petrol station on the right.":
-    "Un pequeño auto blanco en un camino con curvas, de noche, bajo una Tierra enorme. A la izquierda hay unas rocas rojas muy altas y a la derecha una pequeña gasolinera.",
-  "At a petrol station she saw a photo of the Earth, and she was too small to be in it. The red rocks are the Flatirons, above Boulder.":
-    "En una gasolinera vio una foto de la Tierra, y ella era demasiado pequeña para salir en ella. Las rocas rojas son las Flatirons, encima de Boulder.",
+  "The song starts in Colorado with a Buddhist teacher and ends at a gas station, in front of a photo of the Earth. She never says where it was. We put it on the Gulf, where she had been cooking for some strangers.":
+    "La canción empieza en Colorado con un maestro budista y termina en una gasolinera, frente a una foto de la Tierra. Ella nunca dice dónde estaba. La ubicamos en el Golfo, donde había estado cocinando para unos desconocidos.",
+  "A woman with long blond hair, seen from behind, looks at a calendar for June with a photo of the whole Earth. Through the window are a petrol pump, a white car full of luggage and the sea.":
+    "Una mujer de pelo rubio y largo, vista de espaldas, mira un calendario de junio con una foto de la Tierra entera. Por la ventana se ven un surtidor, un auto blanco lleno de valijas y el mar.",
+  "In the washroom of a petrol station, over the month of June, there was a photo of the whole Earth. She looked for herself in it, and she was too small to be there.":
+    "En el baño de una gasolinera, sobre el mes de junio, había una foto de la Tierra entera. Se buscó en ella, y era demasiado pequeña para estar ahí.",
 
   // Keywords: Furry Sings the Blues
   "Furry Lewis on stage in a dark suit and glasses, playing the guitar":

@@ -68,7 +68,7 @@ const REGIONS: { text: string; coords: [number, number]; turn?: number }[] = [
   { text: "the plains", coords: [-96.3, 41.3] },
   { text: "the desert", coords: [-107.2, 31.2], turn: 2 },
   { text: "Texas", coords: [-99.6, 31.6] },
-  { text: "the South", coords: [-86.4, 31.9], turn: -3 },
+  { text: "the South", coords: [-85, 34.2], turn: -3 },
 ];
 
 /** Where the names of the stops need the paper for themselves */

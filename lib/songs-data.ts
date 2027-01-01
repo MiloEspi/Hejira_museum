@@ -318,8 +318,8 @@ export const SONGS: Song[] = [
     trackNumber: 9,
     duration: "6:42",
     journey: "solo",
-    city: "Boulder, CO",
-    coords: [-105.27, 40.015],
+    city: "Gulf of Mexico",
+    coords: [-88.93, 30.39],
     symbolDescription:
       'A photograph of Earth from space (we don’t know which one), or a lone phone booth on an empty road',
     inspiredBy:

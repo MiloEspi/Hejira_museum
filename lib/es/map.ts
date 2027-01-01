@@ -379,7 +379,7 @@ export const MAP_TEXTS: Record<string, string> = {
   "The flight attendant with the skateboard.": "El asistente de vuelo de la patineta.",
   "A ferry, a mandolin and a wedding dress.": "Un ferry, una mandolina y un vestido de novia.",
   "A letter to the drummer from a motel by the sea.": "Una carta al baterista, desde un motel junto al mar.",
-  "It starts with the teacher, and then tells the whole road.": "Empieza con el maestro, y después cuenta todo el camino.",
+  "It starts with the teacher, and ends at a gas station.": "Empieza con el maestro, y termina en una gasolinera.",
   "Six white lines in the sky.": "Seis líneas blancas en el cielo.",
   "The one from somewhere else.": "La que viene de otro lado.",
 
