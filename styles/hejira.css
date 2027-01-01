@@ -1,0 +1,132 @@
+/* ─── HEJIRA: ONE WINDOW, AND WHAT IS ON THE OTHER SIDE OF IT ─── */
+.pane {
+  background: #dfe3e4;
+  color: #2a2531;
+  padding: clamp(36px, 5vw, 64px) 20px;
+  font-family: var(--font-im-fell-english), serif;
+  font-size: clamp(20px, 1.6vw, 22px);
+  line-height: 1.5;
+}
+.pane > * {
+  max-width: 1400px;
+  margin-inline: auto;
+}
+.pane__heading {
+  font-family: var(--font-italiana), serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 14px;
+}
+.pane__intro p { max-width: 44em; }
+.pane__table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: auto 1fr;
+  gap: 14px 32px;
+  margin-top: 28px;
+}
+
+/* The window. The table of the café and the inside of the car are part of the picture. */
+.pane__frame { align-self: start; overflow: hidden; background: #39343f; }
+.pane__stage {
+  position: relative;
+  aspect-ratio: 8 / 5;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pane__stage:active { cursor: grabbing; }
+.pane__paper, .pane__still { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.pane__stage .spot { cursor: pointer; }
+@media (hover: hover) {
+  .pane__stage .spot:hover { box-shadow: inset 0 0 0 2px rgb(255 248 230 / 0.75); border-radius: 14px; }
+}
+.pane__stage .spot[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #f0c98a; border-radius: 14px; }
+.pane__misted { position: absolute; left: 8%; top: 6.2%; width: 17.25%; height: 70%; touch-action: none; cursor: crosshair; }
+
+/* What she sings, and what it means */
+.pane__side { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; }
+.pane__side .hear { flex: none; padding-inline: 16px; font-size: 19px; }
+.pane__side .sung-line { min-height: 2.7em; margin-block: 18px 10px; color: #8c3436; font-size: 28px; }
+.pane__card { min-height: 296px; }
+.pane__card--short { min-height: 0; }
+.pane__card h4 { margin-bottom: 6px; font-size: 26px; font-weight: 400; line-height: 1.2; }
+.pane__card p { font-size: 20px; line-height: 1.45; }
+.pane__things { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 12px; }
+.pane__things button {
+  min-height: 48px;
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 20px;
+  color: inherit;
+  background: none;
+  border: 1px solid #7d8b99;
+  cursor: pointer;
+}
+.pane__things button:hover { background: #cdd4d8; }
+.pane__things button[aria-pressed="true"] { color: #fbf6ea; background: #46566a; border-color: #46566a; }
+
+/* The last window: the first verse and the last one. The half that isn't sung goes dark. */
+.pane__verses { margin-block: 12px; padding-left: 16px; border-left: 4px solid #8c3436; font-size: 20px; font-style: italic; line-height: 1.35; }
+.pane__verses p > span { display: block; }
+.pane__verses small { display: block; margin-top: 8px; font-size: 19px; font-style: normal; color: #4c5663; }
+.pane__now { background: #f3dcae; }
+.pane__other { position: absolute; top: 0; bottom: 0; width: 50%; background: rgb(32 28 44 / 0.5); pointer-events: none; }
+.pane__other--left { left: 0; }
+.pane__other--right { right: 0; }
+
+/* The windows, one beside the other, and a button at each end */
+.pane__strip { grid-column: 1; display: flex; gap: 6px; min-width: 0; }
+.pane__turn { flex: none; align-self: flex-start; width: 44px; height: 64px; font: inherit; font-size: 42px; line-height: 1; color: inherit; background: none; border: 0; cursor: pointer; }
+.pane__turn:hover { background: #cdd4d8; }
+.pane__turn:disabled { opacity: 0.3; cursor: default; }
+.pane__row {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pane__row::-webkit-scrollbar { display: none; }
+.pane__row li { flex: none; width: 118px; }
+.pane__row button { display: block; width: 100%; padding: 0; font: inherit; font-size: 19px; line-height: 1.2; color: inherit; background: none; border: 0; cursor: pointer; }
+.pane__row img { display: block; width: 100%; height: 56px; object-fit: cover; opacity: 0.72; }
+.pane__row button:hover img { opacity: 1; }
+.pane__row button[aria-pressed="true"] img { opacity: 1; outline: 4px solid #8c3436; }
+.pane__row span { display: block; margin-top: 7px; }
+.pane button:focus-visible { outline: 3px solid #8c3436; outline-offset: 2px; }
+/* Another night */
+.pane__live { margin-top: 34px; padding: clamp(20px, 3vw, 34px); color: #f1ece2; background: #2f3a4d; }
+.pane__live h4 { font-family: var(--font-italiana), serif; font-size: clamp(28px, 3.2vw, 38px); font-weight: 400; line-height: 1.15; }
+.pane__live p { max-width: 38em; margin-block: 8px 16px; }
+.pane__live .hear { max-width: 420px; font-size: 19px; }
+.pane__live .pane__livenote { margin-block: 16px 0; font-size: 19px; color: #ccd4dd; }
+.pane__footnote { margin-top: 24px; font-size: 19px; font-style: italic; color: #4c5663; }
+
+@media (max-width: 1100px) {
+  .pane__table { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 24px; }
+}
+@media (max-width: 960px) {
+  .pane__table { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .pane__side { grid-area: 3 / 1; }
+  .pane__side .sung-line { min-height: 1.35em; }
+  .pane__card { min-height: 0; }
+}
+/* On a phone the sides of the frame are left out, and the glass stays */
+@media (max-width: 860px) {
+  .pane__frame { margin-inline: -20px; }
+  .pane__stage { width: max(100%, calc(clamp(270px, 40svh, 420px) * 8 / 5)); left: 50%; transform: translateX(-50%); }
+  .pane__side .hear { min-height: 52px; }
+  .pane__side .sung-line { min-height: 2.6em; margin-block: 12px 6px; font-size: 24px; line-height: 1.3; }
+  .pane__strip { margin-inline: -14px; gap: 0; }
+  .pane__turn { width: 40px; }
+  .pane__row li { width: 112px; }
+  .pane__table { row-gap: 12px; }
+}
