@@ -298,7 +298,7 @@ export default function SongWindow() {
       </div>
 
       <p className="pane__footnote">
-        {t("These places are imagined. She doesn’t say which road it is, or which café.")}
+        {t("These places are imagined: she doesn’t say which road it is, or which café. The car is painted after her own, a white Mercedes 280SE.")}
         {" "}{t("From the café on, the narrow pane is misted over, and you can write on it with a finger.")}
       </p>
     </div>

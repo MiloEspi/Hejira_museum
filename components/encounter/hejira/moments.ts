@@ -38,10 +38,11 @@ export const END = 113.8;
 
 export const MOMENTS: Moment[] = [
   {
-    id: "car", name: "The car", title: "Some vehicle", line: 0, from: 0, rest: 13.4,
+    id: "car", name: "The car", title: "Some vehicle", line: 0, from: 0, rest: 16,
     text: "She says “some vehicle”, as if she hadn’t looked. It could be any car, on any road. What matters is that it’s taking her away.",
-    alt: "A white, empty road through the windscreen of a car. Two hands in black gloves hold the wheel, and the wipers push the snow away.",
+    alt: "A white, empty road through the windscreen of an old Mercedes, with the star at the end of its white bonnet. Two hands in black gloves hold the thin wheel, and the wipers push the snow away.",
     things: [
+      { name: "The star", boxes: [[44, 52, 12, 15]], title: "Bluebird", lines: [0, 0], text: "This is her own car, a white Mercedes 280SE that she called Bluebird. She bought it in 1969, with the first money from her songs. In the spring of 1976 it took her across the country, and she drove home alone. She had no driving licence, so she stayed behind the trucks." },
       { name: "The mirror", boxes: [[41, 10, 18, 9.5]], title: "What she leaves behind", lines: [0, 0], text: "“Hejira” is an English way to write the Arabic word for a journey: the one Muhammad made in the year 622, when it was dangerous to stay in Mecca. She found it in a dictionary. What she liked was the idea of leaving with honour." },
       { name: "The road map", boxes: [[61, 71.5, 21, 9.5]], title: "Before the journey", lines: [0, 0], text: "She sang this song on February 7, 1976, at Duke University in North Carolina. It was called “Traveling” then. The long drive across the country came later. She wrote about leaving first, and then she left." },
     ],
@@ -49,11 +50,11 @@ export const MOMENTS: Moment[] = [
   {
     id: "cafe", name: "The café", title: "Some café", line: 1, from: CHANGE, rest: 35.5,
     text: "Now the car is out there, and she’s behind another window. In the empty lot, some children have had a war with snow. Everybody has gone home, and one line of footprints comes to this door.",
-    alt: "The same car, parked in the snow outside a café. Across the street stand two forts made of snow, with a flag each, and footprints lead from one of them to the café. On the table are a cup of coffee, a black beret and gloves.",
+    alt: "The same car, white and long, parked in the snow outside a café. Across the street stand two forts made of snow, with a flag each, and footprints lead from one of them to the café. On the table are a cup of coffee, a black beret and gloves.",
     things: [
       { name: "The two forts", boxes: [[42, 41, 27, 16]], title: "The petty wars", lines: [2, 2], text: "“Petty” means small, about things that don’t matter. The petty wars are the little fights that two people have every day when they live together. Here they are two forts of snow, and a flag for each." },
       { name: "The footprints", boxes: [[46, 58, 14, 17.5]], title: "The defector", lines: [2, 2], text: "A defector is somebody who leaves their own side in a war and goes over to the other one. These steps come out of one fort, and they don’t go to the other fort. They come in here, to have a coffee." },
-      { name: "The car", boxes: [[66, 57, 27, 16]], title: "Shell shock", lines: [3, 3], text: "Shells are the big bombs that a cannon fires. “Shell shock” was what they called it, in the First World War, when soldiers were still shaking long after the bombs had stopped. She says that love can do that too." },
+      { name: "The car", boxes: [[60.5, 57.5, 32, 15.5]], title: "Shell shock", lines: [3, 3], text: "Shells are the big bombs that a cannon fires. “Shell shock” was what they called it, in the First World War, when soldiers were still shaking long after the bombs had stopped. She says that love can do that too." },
     ],
   },
   {

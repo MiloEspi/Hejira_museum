@@ -8,15 +8,19 @@ export const HEJIRA = {
   "One window, and the song outside": "Una ventana, y la canción afuera",
   "Sit down by the window and press play. What’s outside changes as she sings, and the snow takes you from one place to the next. You can also drag the window sideways, or touch what you see.":
     "Siéntate junto a la ventana y pon la canción. Lo que hay afuera cambia mientras ella canta, y la nieve te lleva de un lugar a otro. También puedes arrastrar la ventana de costado, o tocar lo que ves.",
-  "These places are imagined. She doesn’t say which road it is, or which café.": "Estos lugares son imaginados. Ella no dice qué carretera es, ni qué café.",
+  "These places are imagined: she doesn’t say which road it is, or which café. The car is painted after her own, a white Mercedes 280SE.": "Estos lugares son imaginados: ella no dice qué carretera es, ni qué café. El auto está pintado como el suyo, un Mercedes 280SE blanco.",
   "From the café on, the narrow pane is misted over, and you can write on it with a finger.": "Desde el café en adelante, el vidrio angosto está empañado y se puede escribir en él con el dedo.",
 
   "The car": "El auto",
   "Some vehicle": "Algún auto",
   "She says “some vehicle”, as if she hadn’t looked. It could be any car, on any road. What matters is that it’s taking her away.":
     "Dice “some vehicle”, algún vehículo, como si no lo hubiera mirado. Podría ser cualquier auto, en cualquier carretera. Lo que importa es que se la lleva lejos.",
-  "A white, empty road through the windscreen of a car. Two hands in black gloves hold the wheel, and the wipers push the snow away.":
-    "Una carretera blanca y vacía por el parabrisas de un auto. Dos manos con guantes negros sostienen el volante, y los limpiaparabrisas apartan la nieve.",
+  "A white, empty road through the windscreen of an old Mercedes, with the star at the end of its white bonnet. Two hands in black gloves hold the thin wheel, and the wipers push the snow away.":
+    "Una carretera blanca y vacía por el parabrisas de un Mercedes antiguo, con la estrella en la punta del capó blanco. Dos manos con guantes negros sostienen el volante fino, y los limpiaparabrisas apartan la nieve.",
+  "The star": "La estrella",
+  "Bluebird": "Bluebird, el pájaro azul",
+  "This is her own car, a white Mercedes 280SE that she called Bluebird. She bought it in 1969, with the first money from her songs. In the spring of 1976 it took her across the country, and she drove home alone. She had no driving licence, so she stayed behind the trucks.":
+    "Este es su propio auto, un Mercedes 280SE blanco al que llamaba Bluebird. Lo compró en 1969, con el primer dinero de sus canciones. En la primavera de 1976 cruzó el país en él, y volvió manejando sola. No tenía licencia de conducir, así que iba detrás de los camiones.",
   "What she leaves behind": "Lo que deja atrás",
   "“Hejira” is an English way to write the Arabic word for a journey: the one Muhammad made in the year 622, when it was dangerous to stay in Mecca. She found it in a dictionary. What she liked was the idea of leaving with honour.":
     "“Hejira” es una forma inglesa de escribir hégira, la palabra árabe para un viaje: el que hizo Mahoma en el año 622, cuando quedarse en La Meca era peligroso. Ella la encontró en un diccionario. Lo que le gustó fue la idea de irse con honor.",
@@ -29,8 +33,8 @@ export const HEJIRA = {
   "Some café": "Algún café",
   "Now the car is out there, and she’s behind another window. In the empty lot, some children have had a war with snow. Everybody has gone home, and one line of footprints comes to this door.":
     "Ahora el auto está allá afuera, y ella está detrás de otra ventana. En el terreno vacío, unos niños hicieron una guerra de nieve. Todos se han ido a casa, y una sola línea de huellas llega hasta esta puerta.",
-  "The same car, parked in the snow outside a café. Across the street stand two forts made of snow, with a flag each, and footprints lead from one of them to the café. On the table are a cup of coffee, a black beret and gloves.":
-    "El mismo auto, estacionado en la nieve frente a un café. Al otro lado de la calle hay dos fuertes de nieve, cada uno con su bandera, y unas huellas van de uno de ellos hasta el café. En la mesa hay una taza de café, una boina negra y unos guantes.",
+  "The same car, white and long, parked in the snow outside a café. Across the street stand two forts made of snow, with a flag each, and footprints lead from one of them to the café. On the table are a cup of coffee, a black beret and gloves.":
+    "El mismo auto, blanco y largo, estacionado en la nieve frente a un café. Al otro lado de la calle hay dos fuertes de nieve, cada uno con su bandera, y unas huellas van de uno de ellos hasta el café. En la mesa hay una taza de café, una boina negra y unos guantes.",
   "The two forts": "Los dos fuertes",
   "The petty wars": "Las guerras mezquinas",
   "“Petty” means small, about things that don’t matter. The petty wars are the little fights that two people have every day when they live together. Here they are two forts of snow, and a flag for each.":

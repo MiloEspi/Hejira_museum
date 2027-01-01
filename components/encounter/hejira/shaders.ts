@@ -92,6 +92,7 @@ uniform vec4 uHerAt, uHimAt;
 uniform vec4 uMirror;
 uniform vec4 uPane;
 uniform vec4 uWipe;
+uniform vec4 uAxis;
 uniform vec4 uMisted;
 in vec2 vAt; out vec4 color;
 vec4 seen(sampler2D art, vec4 at) {
@@ -117,7 +118,8 @@ void main() {
   // What has stuck to the glass. The wipers take it away, and it comes back.
   float much = uPane.x;
   if (uWipe.w > 0.0) for (int i = 0; i < 2; i++) {
-    vec2 d = vAt - vec2(i == 0 ? 452.0 : 946.0, 724.0); float r = length(d), at = atan(-d.y, d.x) / uWipe.z;
+    vec2 d = (vAt - vec2(i == 0 ? uAxis.x : uAxis.y, uAxis.z)) / uAxis.w; if (i == 1) d.x = -d.x;
+    float r = length(d), at = atan(-d.y, d.x) / uWipe.z;
     if (r > 100.0 && r < 476.0 && at > 0.0 && at < 1.0) {
       float u = acos(1.0 - 2.0 * at) / 6.2832, turns = uWipe.x;
       float since = turns < u ? 9.0 : min(fract(turns - u), turns < 1.0 - u ? 9.0 : fract(turns - 1.0 + u)) + max(0.0, uWipe.y);

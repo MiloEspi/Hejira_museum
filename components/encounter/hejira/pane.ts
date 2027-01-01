@@ -8,6 +8,13 @@ type Name = keyof typeof layers;
 type Box = [number, number, number, number];
 type Colour = [number, number, number];
 
+/** The wipers of her car: where each one turns, how far it reaches and how far it goes. They open from the middle, like two arms. */
+const WIPERS = { at: [418, 1182, 724], size: 1.06, swings: 1.86 } as const;
+/** What the wheel turns around */
+const HUB = [500, 880] as const;
+/** On its sheet the wheel is painted this much higher, so that the sleeves don’t end at the edge */
+const UP = 60;
+
 const SHEET: Box = [0, 0, WIDTH, HEIGHT];
 const DAY: Colour = [1, 1, 1];
 /** The pane of the café that is always misted over, on the sheet */
@@ -171,6 +178,7 @@ export function createPane(canvas: HTMLCanvasElement, small: boolean): Pane {
       const [x, y] = [830 + side / far, 408 + 470 / far];
       put("things", { cut, at: [x + (cut[0] - foot[0]) * k, y + (cut[1] - foot[1]) * k, cut[2] * k, cut[3] * k], alpha: Math.min(1, (0.55 + ROAD * 2.6 - far) / 3) });
     }
+    put("hood");
   };
 
   const street = (scene: Scene, seconds: number, slide: number) => {
@@ -278,18 +286,23 @@ export function createPane(canvas: HTMLCanvasElement, small: boolean): Pane {
       gl.uniform4f(g.uHimAt, ...(layers.him as Box));
       gl.uniform4f(g.uMirror, scene.her, scene.him, ...scene.mirror);
       gl.uniform4f(g.uPane, scene.glass, scene.mist, 0.92, 0);
-      const swings = 1.86;
-      gl.uniform4f(g.uWipe, scene.wipes, scene.still, swings, scene.road ? 1 : 0);
+      gl.uniform4f(g.uWipe, scene.wipes, scene.still, WIPERS.swings, scene.road ? 1 : 0);
+      gl.uniform4f(g.uAxis, ...WIPERS.at, WIPERS.size);
       if (scene.road) gl.uniform4f(g.uMisted, -9, -9, 1, 1);
       else gl.uniform4f(g.uMisted, ...MISTED);
       paint();
 
       wear(layer, seconds);
       if (scene.road) {
-        const angle = -swings * (0.5 - 0.5 * Math.cos(scene.wipes * 2 * Math.PI));
-        const box = layers.wiper as Box;
-        for (const x of [452, 946]) put("wiper", { at: [box[0] + x - 100, box[1] + 724 - 500, box[2], box[3]], turn: [x, 724, angle] });
+        const angle = -WIPERS.swings * (0.5 - 0.5 * Math.cos(scene.wipes * 2 * Math.PI));
+        const [left, top, wide, high] = (layers.wiper as Box).map((v, i) => WIPERS.size * (v - [100, 500, 0, 0][i])) as Box;
+        const [one, other, y] = WIPERS.at;
+        put("wiper", { at: [other - left - wide, y + top, wide, high], cut: [WIDTH, 0, -WIDTH, HEIGHT], turn: [other, y, -angle] });
+        put("wiper", { at: [one + left, y + top, wide, high], turn: [one, y, angle] });
         put("dash");
+        // Her hands are never quite still
+        const [x, above, ...size] = layers.wheel as Box;
+        put("wheel", { at: [x, above + UP, ...size], turn: [...HUB, 0.022 * Math.sin(scene.gone * 1.9) + 0.012 * Math.sin(scene.gone * 4.3 + 1)] });
       } else {
         const dim = 1 - 0.3 * scene.dusk;
         put("cafe", { light: [dim, dim * 0.98, dim] });

@@ -99,51 +99,150 @@ def glove(a, P, k, s):
     for u, v, w in [(-38, -26, 21), (-14, -36, 22), (11, -36, 22), (34, -26, 20)]: line(a, L([(u, v+22), (u-2, v-4), (u-7, v-20), (u-9, v-6)]), w, '#2f2935', taper=(1, .9)); line(a, L([(u+6, v+12), (u+4, v-6), (u-1, v-17)]), 3, '#756b7b')
     line(a, L([(-46, 34), (-66, 18), (-72, -4), (-60, -14)]), 21, '#28222e', taper=(1, .9)); line(a, L([(-50, 24), (-64, 12), (-67, -4)]), 3, '#756b7b')
 
+def leather(a, d, y0, y1, base='#3d3743', dark='#15121b', light='#8b7f8d'):
+    """Black padding, with the light of the snow on its upper side"""
+    ob(a, d, base, dark, (0, y1), (0, y0+(y1-y0)*.15), light, (0, y0-4), (0, y0+(y1-y0)*.38))
+
+def wood(a, d, x0, x1, y0, y1, n=30):
+    """Polished walnut"""
+    def grain():
+        a.add(fill(B(x0, y0-20, x1-x0, y1-y0+40), '#8a5438')); a.shade(B(x0, y0-20, x1-x0, y1-y0+40), '#c58a58', (0, y0-4), (0, y0+(y1-y0)*.55), .8)
+        for _ in range(n):
+            x, y, l, s = R(x0-60, x1), R(y0, y1), R(70, 320), R(-9, 9); line(a, [(x+l*i/6, y+s*math.sin(i*1.1)+R(-1.5, 1.5)) for i in range(7)], R(2, 5.5), random.choice(['#5c3427', '#5c3427', '#6b3d2b', '#b87c4e']), 'opacity=".7"', (0, 0))
+        for _ in range(int((x1-x0)/190)):   # the eyes of the wood
+            x, y = R(x0, x1), R(y0+14, y1-14)
+            for k in (15, 9, 4): a.add(f'<path d="{E(x, y, k*1.7, k*.8)}" fill="none" stroke="#54301f" stroke-width="2.4" opacity=".65"/>')
+        a.shade(B(x0, y0-20, x1-x0, y1-y0+40), '#2c1718', (0, y1+6), (0, y0+(y1-y0)*.35), .95)
+    a.k += 1; a.inside(f'wood{a.k}', d, grain)
+
+def chrome(a, p, w, taper=(1, 1)):
+    line(a, p, w, '#5b5763', taper=taper); line(a, [(x, y-w*.16) for x, y in p], w*.62, '#c9ccd0', taper=taper); line(a, [(x, y-w*.28) for x, y in p], w*.24, '#fbf9f4', taper=taper)
+
+def ring(a, d, w, c, extra=''): a.add(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" {extra}/>')
+
+def star(a, x, y, r, c='#e9e8e4', d='#6a6672', w=None):
+    """The star on its ring"""
+    w = w or r*.16; ring(a, E(x+r*.05, y+r*.06, r), w*1.7, d); ring(a, E(x, y, r), w, c)
+    for i in range(3):
+        t = -math.pi/2+i*2*math.pi/3; X, Y = x+r*math.cos(t), y+r*math.sin(t); nx, ny = -math.sin(t)*r*.17, math.cos(t)*r*.17
+        a.add(fill(poly([(X, Y), (x+nx, y+ny), (x, y)]), c)); a.add(fill(poly([(X, Y), (x-nx, y-ny), (x, y)]), d))
+
+def dial(a, x, y, r, ticks, hands, a0=.78, a1=2.22, small=()):
+    """A clock of the dashboard, in its ring of chrome"""
+    a.add(fill(E(x, y+3, r+11, n=20), '#0e0c13')); ring(a, E(x, y, r+5, n=20), 8, '#6d6975'); ring(a, E(x-1, y-1, r+5, n=20), 3.4, '#e4e3e0'); a.add(fill(E(x, y, r+1, n=20), '#17141d')); a.glow((x, y+r*.2), r, '#e9b06a', .3)
+    for i in range(ticks):
+        t = math.pi*(a0+(a1-a0)*i/(ticks-1)); big = i % 2 == 0; q = r*(.74 if big else .83); line(a, [(x+k*math.cos(t), y+k*math.sin(t)) for k in (q, (q+r*.93)/2, r*.93)], 3.4 if big else 2, '#f4e6c9')
+    for X, Y, w in small: line(a, [(x+X-w, y+Y), (x+X, y+Y-.5), (x+X+w, y+Y)], 3, '#cdbb9b')
+    for t, l, c in hands: t *= math.pi; line(a, [(x-r*.14*math.cos(t), y-r*.14*math.sin(t)), (x+l*r*.5*math.cos(t), y+l*r*.5*math.sin(t)), (x+l*r*math.cos(t), y+l*r*math.sin(t))], r*.075, c, taper=(1, .3))
+    a.add(fill(E(x, y, r*.11), '#3a3541')); line(a, [(x-r*.66, y-r*.5), (x-r*.3, y-r*.8), (x+r*.2, y-r*.86)], r*.07, '#ffffff', 'opacity=".28"')
+
+def knob(a, x, y, r):
+    a.add(fill(E(x+1, y+4, r+3), '#0e0c13')); ob(a, E(x, y, r), '#c3c5c9', '#4d4956', (x-r, y+r), (x+r*.5, y-r*.4)); ob(a, E(x, y, r*.66), '#2f2a36', '#121018', (x, y+r), (x, y-r*.5)); line(a, [(x, y-r*.55), (x+.5, y-r*.3), (x, y-r*.05)], 2.6, '#efe7d8')
+
 def dash_layer(a):
-    """Some vehicle: what there is around the glass"""
+    """The inside of her car, a Mercedes 280SE: black padding, walnut and chrome, and three clocks under a hood"""
     glass = curve([(128, 118), (460, 86), (800, 78), (1140, 86), (1472, 118), (1512, 300), (1560, 560), (1590, 700), (1200, 716), (800, 720), (400, 716), (10, 700), (40, 560), (88, 300)])
-    frame = ALLP+glass; a.add(f'<path d="{frame}" fill="#39343f" fill-rule="evenodd"/>')
-    top = poly([(-9, -9), (1609, -9), (1609, 96), (1472, 112), (1140, 84), (800, 76), (460, 84), (128, 112), (-9, 96)]); a.add(fill(top, '#6b6067')); a.shade(top, '#2b2631', (0, -9), (0, 90), .95)
-    for i in range(1, 12): line(a, Q(i*134, -9, 800+(i*134-800)*.93, 84, 3, 1), 2.4, '#4a424d')
-    line(a, [(120, 116), (460, 88), (800, 80), (1140, 88), (1480, 116)], 11, '#241f2a'); line(a, [(130, 110), (460, 82), (800, 74), (1140, 82), (1470, 110)], 3, '#a7989c', 'opacity=".7"')
+    a.add(f'<path d="{ALLP+glass}" fill="#39343f" fill-rule="evenodd"/>')
+    # the ceiling, pale and padded, and the rim of the windscreen
+    top = poly([(-9, -9), (1609, -9), (1609, 96), (1472, 112), (1140, 84), (800, 76), (460, 84), (128, 112), (-9, 96)]); a.add(fill(top, '#8b7d7c')); a.shade(top, '#2f2934', (0, -12), (0, 92), .95)
+    for i in range(1, 12): line(a, Q(i*134, -9, 800+(i*134-800)*.93, 84, 3, 1), 2.4, '#5d515a')
+    line(a, [(120, 116), (460, 88), (800, 80), (1140, 88), (1480, 116)], 12, '#211d27'); chrome(a, [(130, 109), (460, 81), (800, 73), (1140, 81), (1470, 109)], 5)
     for s in (1, -1):
         X = lambda x: x if s == 1 else W-x
-        p = poly([(X(-9), 60), (X(134), 108), (X(92), 300), (X(42), 560), (X(8), 716), (X(-9), 716)]); a.add(fill(p, '#4d4550')); a.shade(p, '#1f1a25', (X(-9), 0), (X(80), 0), .95); line(a, [(X(133), 116), (X(92), 300), (X(44), 558), (X(12), 704)], 7, '#a7989c', 'opacity=".75"')
-    # the shelf under the glass, with what she has thrown on it
-    sh = curve([(-20, 708), (400, 722), (800, 727), (1200, 722), (1620, 708), (1620, 800), (1200, 806), (800, 812), (400, 806), (-20, 800)]); ob(a, sh, '#5a4a4f', '#2a232d', (0, 812), (0, 722), '#b7a49f', (0, 704), (0, 742))
-    body = poly([(-9, 788), (400, 796), (800, 801), (1200, 796), (1609, 788), (1609, 1009), (-9, 1009)]); a.add(fill(body, '#453a45')); a.shade(body, '#1d1822', (0, 1009), (0, 820), .95); line(a, [(-9, 791), (400, 799), (800, 804), (1200, 799), (1609, 791)], 5, '#8d7a7d');
-    P = place(1130, 762, 1, 0); L = lambda l: [P(*p) for p in l]   # a road map that will never be folded again
-    d = poly(L([(-150, 10), (-96, -34), (-36, -8), (22, -42), (84, -14), (150, -40), (172, 6), (104, 36), (36, 14), (-26, 42), (-86, 20)])); a.shade(E(1140, 800, 190, 16), '#17121d', (0, 786), (0, 812), .9); ob(a, d, '#e9dfc8', '#a48f86', P(-160, 0), P(110, 0))
+        p = poly([(X(-9), 60), (X(134), 108), (X(92), 300), (X(42), 560), (X(8), 716), (X(-9), 716)]); a.add(fill(p, '#574b52')); a.shade(p, '#1f1a25', (X(-9), 0), (X(84), 0), .95)
+        line(a, [(X(133), 116), (X(92), 300), (X(44), 558), (X(12), 704)], 10, '#211d27'); chrome(a, [(X(125), 118), (X(84), 300), (X(36), 558), (X(4), 704)], 5)
+        # the visor, folded up
+        v = curve([(X(196), 70), (X(330), 62), (X(560), 56), (X(606), 62), (X(610), 92), (X(590), 108), (X(420), 118), (X(230), 132), (X(198), 124), (X(190), 92)]); ob(a, v, '#c9bba9', '#6f5f62', (0, 134), (0, 74), '#ece2d2', (0, 54), (0, 92)); line(a, [(X(206), 118), (X(420), 106), (X(596), 96)], 2.4, '#8d7c78', 'opacity=".8"'); line(a, [(X(612), 72), (X(640), 66), (X(664), 70)], 7, '#b9b9bd')
+    # the walnut that runs under the glass, and the padding on top of the dashboard
+    st = curve([(-20, 700), (400, 714), (800, 719), (1200, 714), (1620, 700), (1620, 728), (1200, 740), (800, 744), (400, 740), (-20, 728)]); wood(a, st, -20, 1620, 700, 744, 26); chrome(a, [(-20, 703), (400, 716), (800, 721), (1200, 716), (1620, 703)], 4)
+    pad = curve([(-20, 724), (400, 737), (800, 741), (1200, 737), (1620, 724), (1620, 806), (1200, 814), (800, 818), (400, 814), (-20, 806)]); leather(a, pad, 724, 818)
+    line(a, [(-20, 796), (400, 805), (800, 809), (1200, 805), (1620, 796)], 2.4, '#6f6573', 'opacity=".8"')
+    for x in (724, 1330):   # the slots that blow on the glass
+        d = curve([(x, 751), (x+110, 752), (x+214, 750), (x+218, 757), (x+110, 761), (x-2, 758)]); a.add(fill(d, '#0e0c13')); line(a, [(x, 763), (x+110, 765), (x+216, 762)], 2.2, '#8b7f8d')
+    for i in range(6): line(a, Q(736+i*3, 772+i*5, 940-i*2, 772+i*5, 3, .6), 2.6, '#121018'); line(a, Q(736+i*3, 774.6+i*5, 940-i*2, 774.6+i*5, 3, .6), 1.4, '#6f6573')
+    # the face of the dashboard: walnut between two lines of chrome, and the padding for the knees
+    fc = poly([(-9, 806), (400, 815), (800, 819), (1200, 815), (1609, 806), (1609, 906), (1200, 914), (800, 917), (400, 914), (-9, 906)]); wood(a, fc, -9, 1609, 806, 917, 62)
+    low = poly([(-9, 904), (400, 913), (800, 917), (1200, 913), (1609, 904), (1609, 1009), (-9, 1009)]); leather(a, low, 904, 1009, '#37313d', '#131019', '#7d7280')
+    chrome(a, [(-20, 808), (400, 816), (800, 820), (1200, 816), (1620, 808)], 6); chrome(a, [(-20, 905), (400, 914), (800, 917), (1200, 914), (1620, 905)], 7)
+    line(a, [(-20, 966), (400, 974), (800, 978), (1200, 974), (1620, 966)], 2.6, '#6f6573', 'opacity=".7"')
+    # a road map that will never be folded again
+    P = place(1130, 760, 1, 0); L = lambda l: [P(*p) for p in l]
+    d = poly(L([(-150, 10), (-96, -34), (-36, -8), (22, -42), (84, -14), (150, -40), (172, 6), (104, 36), (36, 14), (-26, 42), (-86, 20)])); a.shade(E(1140, 797, 186, 14), '#0c0a10', (0, 784), (0, 810), .9); ob(a, d, '#e9dfc8', '#a48f86', P(-160, 0), P(110, 0))
+    for p, c in (([(-96, -34), (-36, -8), (-26, 42), (-86, 20)], '#cdbfae'), ([(22, -42), (84, -14), (104, 36), (36, 14)], '#cdbfae')): a.shade(poly(L(p)), '#9b8580', P(p[0][0], 0), P(p[2][0], 0), .55)
     for p in ([(-96, -34), (-86, 20)], [(-36, -8), (-26, 42)], [(22, -42), (36, 14)], [(84, -14), (104, 36)]): line(a, L(p), 3, '#a7948a')
-    line(a, L([(-124, 6), (-90, -8), (-50, 12), (-4, 0), (40, -14), (90, 10), (144, -10)]), 5, '#a9433c'); line(a, L([(-110, -10), (-60, 20), (10, 10), (60, 4)]), 2.4, '#6f8ba0'); line(a, L([(30, -26), (60, -4), (120, -18), (156, -2)]), 2.4, '#6f8ba0')
-    # the radio, the only warm light in here
-    rd = curve([(980, 836), (1230, 832), (1486, 836), (1494, 884), (1488, 934), (1230, 940), (984, 934), (974, 884)]); ob(a, rd, '#2c2530', '#141019', (0, 940), (0, 832)); face = curve([(1062, 852), (1240, 849), (1410, 852), (1414, 872), (1410, 892), (1240, 895), (1062, 892), (1058, 872)]); a.add(fill(face, '#f0b765')); a.shade(face, '#b06a3a', (0, 898), (0, 850), .9); a.glow((1236, 872), 220, '#f6c27a', .35, 70)
-    for i in range(15): line(a, [(1080+i*22, 856), (1080+i*22, 864), (1080+i*22, 869 if i % 3 else 876)], 2.6, '#5b3326')
-    line(a, [(1296, 850), (1297, 872), (1296, 894)], 5, '#a9332e')
-    for x in (1018, 1454): ob(a, E(x, 874, 27), '#8d7f80', '#2d2630', (x-20, 900), (x+14, 854)); a.add(fill(E(x, 874, 15), '#4a404a')); line(a, [(x, 862), (x+1, 868), (x, 873)], 3, '#e7d8c6')
-    for i in range(5): a.add(fill(B(1090+i*62, 908, 46, 16), '#6f6268')); line(a, [(1092+i*62, 910), (1113+i*62, 909), (1134+i*62, 910)], 3, '#b9a9a6')
-    # the clocks behind the wheel
-    for x, r in ((420, 66), (640, 66)):
-        ob(a, E(x, 868, r+9), '#8f8285', '#2a232d', (x-60, 930), (x+40, 800)); a.add(fill(E(x, 868, r), '#1b1620')); a.glow((x, 868), r, '#f0b765', .28)
-        for i in range(11): t = math.pi*(.8+i*.14); line(a, [(x+(r-15)*math.cos(t), 868+(r-15)*math.sin(t)), (x+(r-10)*math.cos(t), 868+(r-10)*math.sin(t)), (x+(r-5)*math.cos(t), 868+(r-5)*math.sin(t))], 3, '#f3e3c4')
-    line(a, [(420, 868), (444, 844), (462, 822)], 5, '#e2583f', taper=(1, .3)); line(a, [(640, 868), (620, 838), (612, 820)], 5, '#e2583f', taper=(1, .3))
-    # the wheel, and her hands
-    cx, cy, r = 530, 1010, 292
-    for rad, w, c in ((r, 34, '#241e2a'), (r+7, 11, '#7f7380')): a.add(f'<path d="{E(cx, cy, rad, rad*.93, 28)}" fill="none" stroke="{c}" stroke-width="{w}"/>')
-    for i in range(34): t = math.pi*(1.04+i*.0275); line(a, [(cx+(r-15)*math.cos(t), cy+(r-15)*.93*math.sin(t)), (cx+r*math.cos(t+.012), cy+r*.93*math.sin(t+.012)), (cx+(r+15)*math.cos(t), cy+(r+15)*.93*math.sin(t))], 2.6, '#4d4350')
-    for s in (-1, 1): d = curve([(cx+s*60, 1000), (cx+s*150, 978), (cx+s*282, 960), (cx+s*286, 990), (cx+s*170, 1009), (cx+s*60, 1030)]); ob(a, d, '#6d626c', '#2a232d', (0, 1009), (0, 958))
-    glove(a, place(cx-232, 846, .92, -30), 1, -1); glove(a, place(cx+232, 846, .92, 30), 1, 1)
+    line(a, L([(-124, 6), (-90, -8), (-50, 12), (-4, 0), (40, -14), (90, 10), (144, -10)]), 5, '#a9433c'); line(a, L([(-110, -10), (-60, 20), (10, 10), (60, 4)]), 2.4, '#6f8ba0'); line(a, L([(30, -26), (60, -4), (120, -18), (156, -2)]), 2.4, '#6f8ba0'); line(a, L([(-70, -18), (-60, 2), (-66, 22)]), 2.4, '#b98a4e'); line(a, L([(56, -24), (74, -2), (80, 20)]), 2.4, '#b98a4e')
+    for u, v in ((-90, -8), (-4, 0), (90, 10)): a.add(fill(E(*P(u, v), 4.5), '#5d2a2c'))
+    # the levers of the heating, and the radio under them
+    for y, x0, x1, x in ((832, 912, 1196, 980), (843, 912, 1196, 1122)): line(a, Q(x0, y, x1, y, 3, .5), 5, '#120f17'); line(a, Q(x0, y+3, x1, y+3, 3, .5), 1.8, '#d9b48c'); a.add(fill(B(x, y-6, 30, 12), '#d4d5d6'), fill(B(x, y+2, 30, 4), '#6d6975'))
+    fr = curve([(890, 856), (1050, 853), (1216, 856), (1221, 877), (1216, 900), (1050, 903), (890, 900), (885, 877)]); ob(a, fr, '#c6c8cb', '#5b5763', (0, 905), (0, 856)); rd = curve([(896, 860), (1050, 857), (1210, 860), (1214, 877), (1210, 896), (1050, 899), (896, 896), (892, 877)]); a.add(fill(rd, '#191620'))
+    face = poly([(948, 863), (1158, 863), (1158, 882), (948, 882)]); a.add(fill(face, '#f0b765')); a.shade(face, '#b06a3a', (0, 886), (0, 862), .9); a.glow((1053, 872), 190, '#f6c27a', .4, 60)
+    for i in range(19): line(a, [(954+i*11, 864), (954+i*11, 868), (954+i*11, 870 if i % 3 else 875)], 2, '#5b3326')
+    line(a, [(1086, 862), (1086.6, 872), (1086, 883)], 4, '#a9332e')
+    for i in range(5): a.add(fill(B(950+i*43, 886, 36, 8), '#d4d5d6'), fill(B(950+i*43, 891, 36, 3), '#6d6975'))
+    knob(a, 920, 877, 16); knob(a, 1187, 877, 16)
+    # the glove box, with its lock
+    for p in ([(1262, 826), (1400, 824), (1560, 820)], [(1262, 896), (1400, 895), (1560, 892)], [(1262, 826), (1260, 860), (1262, 896)]): line(a, p, 4, '#2c1718'); line(a, [(x+2.4, y+2.4) for x, y in p], 1.6, '#d09a68', 'opacity=".8"')
+    knob(a, 1412, 842, 12); knob(a, 842, 868, 24); line(a, [(826, 838), (842, 832), (858, 838)], 2.4, '#efe7d8')
+    # what there is to the left of the wheel
+    ob(a, E(120, 858, 36), '#bfc1c6', '#4d4956', (90, 890), (140, 830)); a.add(fill(E(120, 858, 29), '#1a1721')); [line(a, Q(96, 842+i*8, 144, 842+i*8, 2, .4), 3.6, '#57515f') for i in range(5)]; knob(a, 212, 864, 20)
+    # the hood over the clocks
+    a.shade(E(500, 822, 300, 20), '#0c0a10', (0, 800), (0, 838), .8)
+    hd = curve([(236, 826), (238, 774), (262, 712), (322, 672), (410, 654), (500, 650), (590, 654), (678, 672), (738, 712), (762, 774), (764, 826), (640, 836), (500, 838), (360, 836)]); leather(a, hd, 650, 838, '#443d4a', '#17131d', '#a096a2'); line(a, [(252, 764), (276, 714), (330, 682), (412, 666), (500, 662), (588, 666), (670, 682), (724, 714), (748, 764)], 2.6, '#736877', 'opacity=".8"')
+    ins = curve([(262, 828), (266, 776), (290, 728), (346, 698), (420, 684), (500, 680), (580, 684), (654, 698), (710, 728), (734, 776), (738, 828), (620, 836), (500, 838), (380, 836)]); a.add(fill(ins, '#15121b')); a.shade(ins, '#4b4351', (0, 850), (0, 760), .8)
+    dial(a, 372, 770, 60, 13, [(1.32, .74, '#e2683f')], small=[(0, 24, 15), (0, 33, 9)]); dial(a, 628, 770, 60, 15, [(1.18, .8, '#e2683f')], small=[(0, 26, 16)]); dial(a, 500, 734, 30, 12, [(1.62, .62, '#f4e6c9'), (.1, .5, '#f4e6c9')], 0, 1.84)
+    for x, c in ((470, '#b8433a'), (500, '#6f9a78'), (530, '#d79a4a')): a.add(fill(E(x, 790, 6), c)); a.glow((x, 790), 13, c, .5)
+    # the gear lever, on the column
+    line(a, [(640, 884), (712, 824), (792, 742)], 15, '#1c1822', 'opacity=".5"'); chrome(a, [(630, 882), (704, 818), (784, 736)], 11); ob(a, curve([(770, 744), (772, 720), (792, 702), (808, 706), (808, 724), (792, 746), (778, 752)]), '#37313d', '#0e0c13', (770, 750), (804, 708), '#a096a2', (796, 698), (786, 722))
     # the mirror: the road behind, and the edge of a black beret
-    line(a, [(800, 76), (801, 96), (800, 116)], 15, '#2a232d'); m = curve([(664, 124), (700, 110), (800, 106), (900, 110), (938, 124), (940, 160), (916, 186), (800, 191), (684, 186), (660, 160)]); ob(a, m, '#2a232d', '#120f18', (0, 192), (0, 106)); g = curve([(676, 130), (704, 120), (800, 116), (896, 120), (926, 130), (928, 158), (908, 176), (800, 181), (692, 176), (672, 158)]); a.add(fill(g, '#b4c0ca'))
+    chrome(a, [(800, 74), (801, 92), (800, 112)], 15); m = curve([(660, 122), (700, 108), (800, 104), (900, 108), (942, 122), (944, 160), (918, 188), (800, 193), (682, 188), (656, 160)]); ob(a, m, '#2a232d', '#120f18', (0, 192), (0, 106)); ring(a, curve([(667, 127), (702, 114), (800, 110), (898, 114), (935, 127), (937, 159), (913, 182), (800, 187), (687, 182), (663, 159)]), 3.2, '#c9ccd0'); g = curve([(676, 130), (704, 120), (800, 116), (896, 120), (926, 130), (928, 158), (908, 176), (800, 181), (692, 176), (672, 158)]); a.add(fill(g, '#b4c0ca'))
     def behind():
         a.shade(g, '#eee4da', (0, 170), (0, 120)); a.add(fill(poly([(660, 150), (950, 148), (950, 190), (660, 190)]), '#e9eae8')); a.add(fill(poly([(764, 149), (770, 149), (820, 190), (704, 190)]), '#94a4b3')); line(a, [(767, 149), (764, 166), (756, 190)], 3, '#f6f5f1')
         for x, h in ((690, 26), (706, 18), (722, 13), (836, 14)): pine(a, x, 151, h, '#5b737c', '#3b525e', '#eef0ee')
         ob(a, curve([(850, 192), (852, 158), (872, 138), (902, 130), (940, 134), (950, 192)]), '#231e29', '#0f0c14', (0, 192), (0, 130), '#7d7182', (880, 122), (890, 150)); ob(a, curve([(846, 194), (850, 170), (868, 162), (880, 176), (876, 196)]), BLOND, BLONDD, (844, 0), (880, 0))
     a.inside('mirror', g, behind); line(a, [(690, 122), (800, 114), (904, 121)], 3, '#f6f2ea', 'opacity=".7"')
 
+UP = 60   # the wheel is painted this much higher than it goes, so that its sleeves don't end at the edge when it turns
+def wheel_layer(a):
+    """The wheel, big and thin, with its ring of chrome and the star, and her hands on it. It turns around (500, 880)"""
+    cx, cy, r, q = 500, 880, 236, .96
+    def paint():
+        el = lambda k, n=32, a0=0, a1=2: [(cx+k*math.cos(math.pi*(a0+(a1-a0)*i/n)), cy+k*q*math.sin(math.pi*(a0+(a1-a0)*i/n))) for i in range(n+1)]
+        # two arms, a little below the middle
+        for s in (-1, 1): d = curve([(cx+s*40, cy-22), (cx+s*110, cy-4), (cx+s*(r-4), cy+14), (cx+s*(r-2), cy+46), (cx+s*110, cy+44), (cx+s*40, cy+38)]); ob(a, d, '#3a3440', '#121018', (0, cy+50), (0, cy-8), '#8b7f8d', (0, cy-22), (0, cy+8))
+        # the ring that sounds the horn
+        h = el(128, 30, -.985, -.015); ring(a, curve([(x, y+3) for x, y in h], False), 10, '#1a1721', 'opacity=".55"'); ring(a, curve(h, False), 9, '#67636f'); ring(a, curve(h, False), 5, '#cfd1d4'); ring(a, curve([(x-1, y-1.6) for x, y in h], False), 1.8, '#ffffff')
+        h = el(128, 20, .12, .88); ring(a, curve(h, False), 9, '#67636f'); ring(a, curve(h, False), 5, '#b9bbc1')
+        # its padded middle
+        a.add(fill(E(cx+2, cy+8, 76, 72, 20), '#0e0c13')); ob(a, E(cx, cy, 73, 69, 20), '#443d4a', '#15121b', (cx-50, cy+70), (cx+30, cy-40), '#a096a2', (cx+30, cy-76), (cx+10, cy-26)); ring(a, E(cx, cy, 58, 55, 20), 2.4, '#1a1721'); a.add(fill(E(cx, cy, 30, 29, 16), '#1e1a25')); star(a, cx, cy, 25, '#efeeea', '#77737f', 3.6)
+        # the rim
+        ring(a, curve(el(r)[:-1]), 27, '#16131c'); ring(a, curve(el(r+2)[:-1]), 19, '#332d39'); ring(a, curve(el(r+7, 24, -.93, -.07), False), 4.6, '#8f8492'); ring(a, curve(el(r+9, 12, -.74, -.36), False), 3, '#e6e1dc', 'opacity=".75"')
+        for i in range(13): t = math.pi*(-.80+i*.05); line(a, [(cx+k*math.cos(t), cy+k*q*math.sin(t)) for k in (r-13, r-9, r-5)], 4, '#4d4653')
+        glove(a, place(cx-212, cy-100, .86, -20), 1, -1); glove(a, place(cx+224, cy-58, .86, 14), 1, 1)
+    a.group(f'transform="translate(0 {-UP})"', paint)
+
+def hood_layer(a):
+    """Her white car from where she sits: the long bonnet, the star at the end of it, and some snow that hasn't blown away"""
+    a.shade(curve([(60, 770), (150, 680), (300, 612), (480, 616), (640, 590), (800, 580), (960, 590), (1120, 616), (1300, 612), (1450, 680), (1540, 770)]), '#6d8096', (0, 690), (0, 585), .9)
+    b = curve([(96, 760), (150, 700), (226, 652), (316, 630), (392, 636), (470, 634), (590, 612), (700, 602), (800, 599), (900, 602), (1010, 612), (1130, 634), (1208, 636), (1284, 630), (1374, 652), (1450, 700), (1504, 760)]); a.add(fill(b, '#f3ead9')); a.shade(b, '#8193a8', (0, 756), (0, 620), 1)
+    # the dips between the bonnet and each wing, and the ridge down the middle
+    for s in (-1, 1):
+        X = lambda u: 800+s*u
+        d = curve([(X(330), 636), (X(408), 637), (X(520), 690), (X(600), 750), (X(470), 750), (X(400), 690)]); a.shade(d, '#6b7e92', (X(330), 0), (X(560), 0), .75); line(a, [(X(324), 634), (X(372), 664), (X(428), 704), (X(478), 752)], 3.6, '#5d6f83'); line(a, [(X(332), 634), (X(382), 664), (X(438), 704), (X(490), 752)], 3, '#fffdf7')
+        d = curve([(X(430), 640), (X(486), 632), (X(566), 652), (X(640), 698), (X(560), 676)]); a.add(fill(d, '#fffdf7', 'opacity=".85"'))
+        d = curve([(X(30), 606), (X(130), 612), (X(250), 636), (X(330), 690), (X(240), 672), (X(110), 640)]); a.shade(d, '#fffdf7', (X(30), 0), (X(300), 0), .9)
+    for s in (-1, 1): line(a, [(800+s*6, 604), (800+s*15, 650), (800+s*30, 744)], 2.6, '#8a9bad', 'opacity=".8"')
+    line(a, [(470, 634), (590, 612), (700, 602), (800, 599), (900, 602), (1010, 612), (1130, 634)], 5, '#8d9dad', taper=(.3, .3)); line(a, [(226, 652), (316, 630), (392, 636)], 5, '#8495a6', taper=(.3, .3)); line(a, [(1374, 652), (1284, 630), (1208, 636)], 5, '#8495a6', taper=(.3, .3))
+    # the snow, and the slots for the air
+    for p in ([(150, 704), (226, 690), (300, 700), (360, 726), (300, 742), (170, 740)], [(1180, 712), (1260, 694), (1360, 690), (1440, 706), (1470, 742), (1230, 742)], [(560, 706), (640, 696), (700, 708), (690, 724), (580, 726)]): d = curve(p); ob(a, d, '#fbfaf7', '#a9b7c5', (0, 744), (0, 700))
+    for i in range(8): x = 470+i*84; d = curve([(x, 716-5*math.sin(i*.45)), (x+38, 714-5*math.sin(i*.45+.2)), (x+76, 716-5*math.sin(i*.45+.4)), (x+75, 724-5*math.sin(i*.45+.4)), (x+38, 723-5*math.sin(i*.45+.2)), (x+1, 725-5*math.sin(i*.45))]); a.add(fill(d, '#2a2732'))
+    # the star
+    chrome(a, [(786, 603), (800, 599), (814, 603)], 9); chrome(a, [(800, 600), (800, 592), (800, 584)], 6); star(a, 800, 560, 26, '#dfe1e3', '#565462', 4.4); line(a, [(782, 548), (790, 539), (802, 535)], 2, '#ffffff')
+
 def wiper_layer(a):
-    """One wiper, lying down: its axis is at the left end, on (100, 500)"""
-    line(a, [(100, 500), (260, 488), (420, 474)], 12, '#241f2a', taper=(1, .7)); line(a, [(100, 497), (260, 485), (420, 471)], 3, '#8f8285'); line(a, [(230, 470), (400, 460), (570, 458)], 9, '#17131c', taper=(.6, .5)); line(a, [(236, 464), (400, 455), (566, 453)], 2.4, '#7c7078'); a.add(fill(E(100, 500, 17), '#241f2a'), fill(E(98, 496, 7), '#8f8285'))
+    """One wiper, lying down: its axis is at the left end, on (100, 500). The other one is this one in a mirror"""
+    line(a, [(190, 474), (380, 463), (572, 459)], 11, '#15121b', taper=(.6, .5)); line(a, [(196, 468), (380, 457), (566, 453)], 3, '#57515f')
+    chrome(a, [(100, 500), (176, 484), (262, 462), (330, 452), (384, 456)], 9, (1, .7)); line(a, [(372, 448), (386, 454), (400, 462)], 10, '#2a2732', taper=(1, 1))
+    a.add(fill(E(100, 500, 17), '#5b5763'), fill(E(99, 498, 13), '#c9ccd0'), fill(E(96, 494, 5), '#fbf9f4'))
 
 # ─── 2. The café, and the street ───
 
@@ -239,14 +338,31 @@ def lamp(a):
     x, y = 648, 726; a.shade(E(x+30, y+3, 70, 9), '#8193a5', (0, y-6), (0, y+13), .8); ob(a, poly([(x-9, y), (x+10, y), (x+6, y-40), (x+4, 300), (x-3, 300), (x-5, y-40)]), '#4a4753', '#24212b', (x-9, 0), (x+7, 0)); ob(a, curve([(x-15, y+2), (x-10, y-26), (x+11, y-26), (x+16, y+2)]), '#4a4753', '#24212b', (x-16, 0), (x+10, 0)); line(a, [(x, 304), (x+6, 268), (x+44, 258), (x+66, 274)], 8, '#3b3844', taper=(1, .8)); g = curve([(x+46, 286), (x+52, 272), (x+80, 272), (x+88, 286), (x+78, 312), (x+56, 312)]); ob(a, g, '#efe4cb', '#a99c92', (x+46, 0), (x+80, 0)); line(a, [(x+40, 284), (x+67, 268), (x+94, 284)], 11, '#3b3844', taper=(.5, .5)); roof_snow(a, [(x+42, 276), (x+67, 262), (x+92, 276)], 12); line(a, [(x-18, y+4), (x, y-6), (x+20, y+4)], 14, SNOW)
 
 def car(a):
-    """The car of the first window, asleep under the snow"""
-    P = place(1286, 716, 1.24, 0); L = lambda l: [P(*p) for p in l]
-    a.shade(E(*P(4, 6), 236, 17), '#6d8094', P(0, -10), P(0, 20), .95)
-    b = curve(L([(-172, -14), (-178, -44), (-164, -60), (-104, -68), (-70, -104), (-10, -112), (56, -108), (92, -72), (150, -64), (176, -52), (180, -20), (166, -10), (0, -6)])); ob(a, b, '#5f7885', '#2d3c4a', P(0, -4), P(0, -86))
-    w = curve(L([(-88, -70), (-62, -98), (-10, -103), (50, -100), (76, -72), (0, -68)])); a.add(fill(w, '#2f3a49')); a.shade(w, '#9fb1bd', P(-70, -100), P(20, -66), .8); line(a, L([(-6, -104), (-4, -86), (-6, -68)]), 7, '#5f7885', taper=(1, 1)); line(a, L([(-170, -40), (0, -36), (174, -42)]), 4, '#b9c5cb'); line(a, L([(-6, -66), (-8, -40), (-4, -14)]), 2.4, '#2d3c4a'); line(a, L([(-56, -52), (-46, -53), (-34, -52)]), 5, '#cfd8dc')
-    for u in (-112, 116): ob(a, E(*P(u, -12), 31), '#26222d', '#100d15', P(u, 10), P(u, -20)); ob(a, E(*P(u, -12), 14), '#a7b1b8', '#5a6570', P(u-10, 0), P(u+8, -16)); line(a, L([(u-30, -20), (u-18, -40), (u, -45), (u+18, -40), (u+30, -20)]), 7, '#2d3c4a')
-    ob(a, curve(L([(-176, -34), (-168, -40), (-162, -34), (-166, -26), (-174, -27)])), '#f0dcae', '#a88a68', P(-178, 0), P(-164, 0)); ob(a, B(*P(171, -40), 11, 15), '#8d3f3a', '#4d2429', P(182, 0), P(170, 0))
-    d = curve(L([(-78, -104), (-60, -119), (-10, -127), (46, -122), (68, -106), (30, -109), (-20, -111)])); ob(a, d, SNOW, SNOWD, P(0, -102), P(0, -122)); d = curve(L([(-172, -58), (-150, -72), (-112, -77), (-96, -70), (-130, -64)])); ob(a, d, SNOW, SNOWD, P(0, -58), P(0, -74)); d = curve(L([(94, -72), (120, -79), (160, -72), (176, -56), (130, -64)])); ob(a, d, SNOW, SNOWD, P(0, -58), P(0, -76)); line(a, L([(-206, 14), (-130, 8), (-60, 15), (40, 8), (120, 14), (206, 12)]), 38, SNOW)
+    """The car of the first window, a white Mercedes 280SE, asleep under the snow"""
+    P = place(1222, 712, 1.26, 0); L = lambda l: [P(*p) for p in l]; C, D = '#efebe0', '#8294a7'
+    a.shade(E(*P(4, 12), 246, 17), '#5f7388', P(0, -6), P(0, 24), .95)
+    # roof and glass
+    rf = curve(L([(-70, -54), (-52, -72), (-30, -92), (-8, -98), (30, -100), (66, -98), (88, -91), (106, -72), (124, -54), (30, -50)])); ob(a, rf, C, D, P(0, -50), P(0, -92))
+    for w in ([(-56, -59), (-44, -73), (-27, -89), (-4, -93), (17, -94), (18, -59)], [(25, -59), (25, -94), (58, -93), (78, -88), (92, -75), (103, -59)]): d = poly(L(w)); a.add(fill(d, '#2f3a49')); a.shade(d, '#a9bac5', P(w[0][0]-6, -96), P(w[0][0]+44, -62), .85); ring(a, d, 2.6, '#d5d9dc')
+    line(a, L([(-32, -84), (-32, -72), (-32, -59)]), 3.4, '#d5d9dc'); line(a, L([(84, -84), (84, -72), (84, -59)]), 3, '#d5d9dc')
+    # the body: long, straight and low
+    b = curve(L([(-186, -14), (-189, -32), (-186, -48), (-174, -54), (-120, -57), (-66, -58), (30, -57), (124, -57), (166, -55), (184, -50), (190, -36), (188, -14), (176, -5), (60, -3), (-60, -3), (-172, -5)])); ob(a, b, C, D, P(0, 0), P(0, -40), '#fffdf6', P(0, -60), P(0, -44))
+    a.shade(poly(L([(-188, -30), (188, -30), (186, -3), (-186, -3)])), '#6f8296', P(0, 2), P(0, -28), .7)
+    chrome(a, L([(-180, -33), (-60, -34), (60, -34), (184, -33)]), 4); chrome(a, L([(-88, -4), (0, -3), (56, -4)]), 4)
+    for l in ([(-62, -57), (-64, -34), (-60, -4)], [(21, -58), (21, -34), (20, -4)], [(98, -58), (94, -38), (84, -30)]): line(a, L(l), 2.2, '#8b98a5')
+    for u in (4, 78): chrome(a, L([(u-9, -47), (u, -48), (u+7, -47)]), 5)
+    # wheels: the caps are as white as the car
+    for u in (-121, 86):
+        line(a, L([(u-31, -4), (u-25, -24), (u, -36), (u+25, -24), (u+31, -4)]), 9, '#56677a'); ob(a, E(*P(u, -11), 33), '#2b2733', '#100d15', P(u, 14), P(u, -24)); ring(a, E(*P(u, -11), 20), 4, '#c9ccd0'); ob(a, E(*P(u, -11), 17), '#eeeae0', '#8796a6', P(u-8, 4), P(u+8, -20)); star(a, *P(u, -11), 6.5, '#8d98a4', '#6a7683', 1.6)
+    # the face: two round lamps, one over the other, under one glass; the grille and the star
+    d = curve(L([(-189, -49), (-181, -53), (-172, -50), (-170, -36), (-173, -24), (-183, -22), (-190, -27)])); ob(a, d, '#dfe2e3', '#77838f', P(-170, 0), P(-188, 0)); [ob(a, E(*P(-181, v), 8.5, 9.5), '#f6e7bd', '#b39a73', P(-174, 0), P(-188, 0)) for v in (-44, -31)]
+    chrome(a, L([(-193, -56), (-195, -38), (-193, -18)]), 6); chrome(a, L([(-196, -57), (-189, -60), (-180, -59)]), 5); star(a, *P(-187, -65), 6.5, '#5d6772', '#8d98a4', 2)
+    a.add(fill(E(*P(-176, -15), 6, 5), '#d98442')); ob(a, curve(L([(181, -49), (189, -46), (191, -33), (188, -24), (181, -25)])), '#a8433c', '#5c2529', P(192, 0), P(180, 0))
+    for s in (-1, 1): chrome(a, L([(s*150, -11), (s*184, -11), (s*198, -16)]), 10, (.4, .9))
+    # the mirror on the door
+    chrome(a, L([(-44, -56), (-46, -62), (-44, -67)]), 7)
+    for l in ([(-40, -95), (-8, -107), (30, -112), (70, -107), (94, -93), (70, -97), (30, -99), (-8, -97)], [(-178, -53), (-150, -63), (-110, -67), (-72, -62), (-66, -57), (-120, -56)], [(122, -57), (136, -64), (166, -62), (184, -52), (160, -54)]): d = curve(L(l)); ob(a, d, SNOW, SNOWD, P(0, min(v for _, v in l)+14), P(0, min(v for _, v in l)+3))
+    line(a, L([(-214, 17), (-130, 12), (-60, 18), (40, 12), (120, 18), (214, 15)]), 26, SNOW)
 
 def dusk_layer(a):
     """What the evening lights in that street, to lay over it: some windows and the lamp"""
@@ -433,6 +549,7 @@ def waltz_layer(a):
 LAYERS = {  # name: (what draws it, how it is cut, how big it is saved). Without a cut, the whole sheet
     'road': (road_layer, None, 1), 'dash': (dash_layer, None, 1), 'wiper': (wiper_layer, 'fit', 1), 'sky': (sky_layer, None, .8), 'street': (street_layer, None, 1), 'dusk': (dusk_layer, None, .5), 'clouds': (clouds_layer, None, .6), 'cafe': (cafe_layer, None, 1),
     'her': (her_layer, 'fit', .8), 'him': (him_layer, 'fit', .8), 'walkers': (walkers_layer, None, .8), 'things': (things_layer, None, .8), 'lace': (lace_layer, None, .8), 'waltz': (waltz_layer, None, 1),
+    'hood': (hood_layer, 'fit', 1), 'wheel': (wheel_layer, 'fit', 1),
 }
 
 QUALITY = {'road': 60, 'sky': 60, 'street': 70, 'lace': 60, 'dusk': 55, 'waltz': 68, 'cafe': 72}
@@ -456,7 +573,7 @@ def stills(out):
     def scene(light, *more): im = tint(get('sky'), light); [im.alpha_composite(l) for l in more]; im.alpha_composite(get('cafe')); return im
     crowd = Image.new('RGBA', S)
     for x0, x1, x in ((8, 348, 488), (851, 1276, 900)): p = tint(sheet.crop((round(x0*k), 0, round(x1*k), S[1])), grey); p = p.resize((round(p.width*1.15), round(p.height*1.15)), Image.LANCZOS); crowd.alpha_composite(p.crop((0, round(158*k), p.width, p.height)), (round(x*k), 0))
-    girl = girl.resize((round(girl.width*1.62), round(girl.height*1.62)), Image.LANCZOS); dance = Image.new('RGBA', S); dance.alpha_composite(girl.crop((0, round(58*k), girl.width, girl.height)), (round((800-133*1.62)*k), 0)); road = get('road'); road.alpha_composite(get('dash')); town = get('street'); dim = tint(town, grey); cloud = tint(get('clouds'), grey)
+    girl = girl.resize((round(girl.width*1.62), round(girl.height*1.62)), Image.LANCZOS); dance = Image.new('RGBA', S); dance.alpha_composite(girl.crop((0, round(58*k), girl.width, girl.height)), (round((800-133*1.62)*k), 0)); road = get('road'); wheel = Image.new('RGBA', S); wheel.paste(get('wheel'), (0, round(UP*k))); [road.alpha_composite(l) for l in (get('hood'), get('dash'), wheel)]; town = get('street'); dim = tint(town, grey); cloud = tint(get('clouds'), grey)
     done = {'car': road, 'cafe': scene((1, 1, 1), town), 'sky': scene(grey, cloud, dim), 'two': scene(grey, cloud, dim, faint(get('him'), .75), faint(get('her'), .8)), 'everyone': scene(grey, cloud, dim, crowd, faint(get('her'), .5)), 'lace': scene(night, tint(get('clouds'), night), tint(town, night), get('dusk'), dance)}
     for n, im in done.items(): im.convert('RGB').save(out/f'still-{n}.webp', quality=72, method=4)
 
