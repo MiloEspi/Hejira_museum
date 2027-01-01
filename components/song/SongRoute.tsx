@@ -8,6 +8,7 @@ import CapeWings from "@/components/encounter/CapeWings";
 import FretlessNeck from "@/components/encounter/FretlessNeck";
 import GhostStreet from "@/components/encounter/GhostStreet";
 import LastFlight from "@/components/encounter/LastFlight";
+import SongWindow from "@/components/encounter/hejira/SongWindow";
 import StepBack from "@/components/encounter/refuge/StepBack";
 import SongLetter from "@/components/encounter/sharon/SongLetter";
 import WrittenOnTour from "@/components/encounter/WrittenOnTour";
@@ -48,7 +49,7 @@ function activitiesOf(slug: string, locale: Locale): [UIText, ReactNode][] {
     case "coyote": return [["The Tour", <WrittenOnTour key="tour" road={getTourRoad()} />]];
     case "amelia": return [["Last Flight", <LastFlight key="flight" {...getFlightIn(locale)} width={MAP_WIDTH} height={MAP_HEIGHT} />]];
     case "furry": return [["The Ghosts", <GhostStreet key="ghosts" />]];
-    case "hejira": return [["The Frets", <FretlessNeck key="frets" />]];
+    case "hejira": return [["The Window", <SongWindow key="window" />], ["The Frets", <FretlessNeck key="frets" />]];
     case "sharon": return [["The Letter", <SongLetter key="letter" />]];
     case "black-crow": return [["The Cape", <CapeWings key="cape" />]];
     case "blue-motel": return [["The Room", <BlueMotelRoom key="room" />]];
