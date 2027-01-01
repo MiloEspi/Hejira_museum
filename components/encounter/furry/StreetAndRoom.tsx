@@ -7,7 +7,8 @@ import { useRadio } from "@/lib/radio";
 import { BELOW, COVERED, isStill, startsOf, useMoveSong, useSongClock, useSungLine } from "../song/clock";
 import Listen from "../song/Listen";
 import SungLine from "../song/SungLine";
-import { ARRIVES, LEAVES, calmViewAt, ramp, viewAt } from "./path";
+import { ARRIVES, DOORS, HIS_SIDE, LEAVES, NIGHT, calmViewAt, ramp, viewAt } from "./path";
+import Boston from "./Boston";
 import { PLACES, THINGS, placeAt, type ThingId } from "./things";
 import type { World } from "./world";
 import "@/styles/furry.css";
@@ -24,6 +25,16 @@ const EARLY = 0.3;
 /** Across the whole drawing, a finger walks this many seconds */
 const REACH = 24;
 
+/** The streets and the rooms, along the line under the drawing */
+const part = (second: number) => `${(((second - LEAVES) / (ARRIVES - LEAVES)) * 100).toFixed(1)}%`;
+const TRACK = `linear-gradient(90deg, ${PLACES.map(({ from, indoors }, i) => {
+  const colour = indoors ? "#edb457" : "#7d6678";
+  return `${colour} ${part(Math.max(LEAVES, from))} ${part(PLACES[i + 1]?.from ?? ARRIVES)}`;
+}).join(", ")})`;
+/** Where the line of the ghosts can be moved, and the place from where they are seen best */
+const STREET_OF_GHOSTS = { from: DOORS[2].out, to: NIGHT.gone, at: 239 };
+
+const numberOf = (line: string | number) => (typeof line === "number" ? line : LINES.indexOf(line));
 const lineAt = (second: number) => Math.max(0, STARTS.findLastIndex((start) => second + 0.01 >= start));
 const place = (second: number) => Math.min(ARRIVES, Math.max(LEAVES, second));
 
@@ -34,16 +45,21 @@ export default function StreetAndRoom() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLInputElement>(null);
+  const parts = useRef<HTMLElement>(null);
   const told = useRef<HTMLDivElement>(null);
+  const his = useRef<HTMLImageElement>(null);
+  const full = useRef<HTMLInputElement>(null);
   const world = useRef<World | null>(null);
   const [here, setHere] = useState(0);
   const [words, setWords] = useState(0);
   const [open, setOpen] = useState<ThingId | null>(null);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  /** In the last scene, whose eyes these are */
+  const [side, setSide] = useState<"hers" | "his">("hers");
 
   /** Where she is on the walk and where she goes, in seconds of the song. It lives outside React: it changes at every frame. */
-  const walk = useRef({ at: LEAVES, goal: LEAVES, speed: 0, veil: 0, fading: false, held: false, free: true, awake: () => {} });
+  const walk = useRef({ at: LEAVES, goal: LEAVES, speed: 0, veil: 0, fading: false, held: false, free: true, crowd: null as number | null, awake: () => {} });
   const playing = useRadio((r) => r.slug === SONG && r.status === "playing");
 
   const go = useCallback((second: number) => {
@@ -62,10 +78,16 @@ export default function StreetAndRoom() {
   const bring = () => {
     const box = stage.current!.getBoundingClientRect();
     const bottom = window.innerHeight - (window.innerWidth < 1360 ? BELOW : 12);
-    if (box.top >= COVERED - 12 && box.bottom <= bottom) return;
+    // The names of the parts are under it. On a telephone they are not there, and this is 0.
+    const names = parts.current!.getBoundingClientRect().bottom;
+    if (box.top >= COVERED - 12 && Math.max(box.bottom, names) <= bottom) return;
     window.scrollBy({ top: box.top - COVERED, behavior: isStill() ? "auto" : "smooth" });
   };
-  const follow = () => { walk.current.free = false; bring(); };
+  const follow = () => {
+    Object.assign(walk.current, { free: false, crowd: null });
+    setOpen(null);
+    bring();
+  };
 
   /** On a narrow window the text is under the drawing: the page goes down just enough to read it */
   const show = () => requestAnimationFrame(() => {
@@ -82,10 +104,11 @@ export default function StreetAndRoom() {
     w.held = false;
     // If the song is in the player, it goes to where the visitor has let go
     w.free = !moveSong(w.goal);
+    w.awake();
   };
   /** To another part of the walk, and the song with her if it is in the player */
   const visit = (second: number) => {
-    walk.current.free = !moveSong(second);
+    Object.assign(walk.current, { free: !moveSong(second), crowd: null });
     go(second);
     bring();
   };
@@ -102,7 +125,26 @@ export default function StreetAndRoom() {
     let last = 0;
     let density = 1;
     let slow = 0;
-    let [shown, written] = [0, 0];
+    let [shown, written, seat] = [0, 0, "hers"];
+
+    /** All that changes outside the drawing. `veil` is how much of it is faded out. */
+    const tell = (second: number, veil: number) => {
+      if (line.current && !(w.held && document.activeElement === line.current)) line.current.value = String(second);
+      const at = placeAt(second);
+      if (at !== shown) { shown = at; setHere(at); }
+      const sung = lineAt(second);
+      if (sung !== written) { written = sung; setWords(sung); }
+      const eyes = second >= HIS_SIDE ? "his" : "hers";
+      if (eyes !== seat) { seat = eyes; setSide(eyes as "hers" | "his"); }
+      if (his.current) his.current.style.opacity = String(ramp(HIS_SIDE - 0.7, HIS_SIDE + 0.7, second) * (1 - ramp(0, 1, veil)));
+    };
+    /** Without 3D there is one picture for each part, and no way between them */
+    const plain = () => {
+      world.current = null;
+      w.awake = () => { w.at = w.goal; tell(w.at, 0); };
+      w.awake();
+      setFailed(true);
+    };
 
     const fit = () => {
       if (!world.current) return;
@@ -134,16 +176,15 @@ export default function StreetAndRoom() {
       if (resting) { w.at = w.goal; w.speed = 0; }
 
       const view = still ? calmViewAt(w.at) : viewAt(w.at);
+      // The visitor’s hand goes before the song, until it plays again
+      if (w.crowd !== null && w.at > STREET_OF_GHOSTS.from && w.at < STREET_OF_GHOSTS.to) view.night = w.crowd;
+      else if (full.current) full.current.value = String(Math.round(view.night * 100));
       // Two steps in every metre and a half. Not for those who have asked for less movement.
       const bob = still ? 0 : Math.abs(Math.sin((view.s + view.x) * 2.1)) * 0.022 * ramp(0, 1, Math.abs(w.speed));
       world.current.draw(view, bob);
       paper.style.opacity = String(1 - ramp(0, 1, w.veil));
 
-      if (line.current && !(w.held && document.activeElement === line.current)) line.current.value = String(w.at);
-      const at = placeAt(w.at);
-      if (at !== shown) { shown = at; setHere(at); }
-      const sung = lineAt(w.at);
-      if (sung !== written) { written = sung; setWords(sung); }
+      tell(w.at, w.veil);
 
       // A slow computer gets a drawing with fewer dots
       if (last && !resting) {
@@ -162,17 +203,16 @@ export default function StreetAndRoom() {
         if (gone) return;
         const small = window.matchMedia("(max-width: 860px)").matches;
         density = Math.min(window.devicePixelRatio, small ? 1.75 : 2);
-        const made = createWorld(paper, small);
+        const made = createWorld(paper, small, () => w.awake());
         world.current = made;
-        paper.addEventListener("webglcontextlost", () => { if (!gone) { world.current = null; setFailed(true); } }, { once: true });
+        paper.addEventListener("webglcontextlost", () => { if (!gone) plain(); }, { once: true });
         await made.ready;
         if (gone) return;
         fit();
         setLoaded(true);
       } catch (error) {
         console.warn("The street couldn’t be drawn:", error);
-        world.current = null;
-        if (!gone) setFailed(true);
+        if (!gone) plain();
       }
     };
     const coming = new IntersectionObserver(([entry]) => { if (entry.isIntersecting && !asked) void load(); }, { rootMargin: "900px" });
@@ -192,6 +232,11 @@ export default function StreetAndRoom() {
       w.awake = () => {};
     };
   }, []);
+
+  const spot = PLACES[here];
+  // The last scene has nothing to choose but the eyes: there is always one of the two
+  const about = THINGS.find(({ id }) => id === (spot.id === "versions" ? side : open));
+  const photo = about?.place === spot.id ? about.photo : undefined;
 
   // On the drawing: a tap touches what is there, and dragging walks. To the left is forward, as if the street were pulled.
   const finger = useRef<{ x: number; from: number; walks: boolean } | null>(null);
@@ -225,7 +270,9 @@ export default function StreetAndRoom() {
     finger.current = null;
     if (f?.walks) release();
     else if (f && e.type === "pointerup") {
-      const thing = under(e);
+      // A tap on a photograph takes it away
+      const thing = photo ? null : under(e);
+      if (photo) setOpen(null);
       if (thing) { setOpen(thing); show(); }
     }
   };
@@ -244,14 +291,27 @@ export default function StreetAndRoom() {
   };
 
   /** Opens it, or closes it, and goes to where it is seen well */
-  const touch = (id: ThingId, at: number) => {
-    setOpen(open === id ? null : id);
-    if (open !== id) { visit(at); show(); }
+  const touch = ({ id, place, at, photo }: (typeof THINGS)[number]) => {
+    const closes = open === id;
+    // In the last scene one of the two is always open, so there is nothing to remember
+    setOpen(closes || place === "versions" ? null : id);
+    if (closes) return;
+    visit(at);
+    // A photograph is for looking at: the page stays where it is seen
+    if (!photo) show();
+  };
+
+  /** How many of them are in the street. It is asked for by hand, so it waits for the song to begin again. */
+  const fill = (much: number) => {
+    const w = walk.current;
+    w.crowd = much;
+    if (w.goal < 234 || w.goal > NIGHT.ends) {
+      w.free = !moveSong(STREET_OF_GHOSTS.at);
+      go(STREET_OF_GHOSTS.at);
+    } else w.awake();
   };
 
   const sung = useSungLine(SONG, STARTS);
-  const spot = PLACES[here];
-  const about = THINGS.find(({ id }) => id === open);
 
   return (
     <div className="beale">
@@ -276,8 +336,12 @@ export default function StreetAndRoom() {
             onPointerCancel={lift}
           >
             <canvas ref={canvas} />
+            {/* eslint-disable @next/next/no-img-element -- the same files as the drawing, already of the right size */}
+            {failed && <img src={`/illustrations/furry/still-${spot.id}.webp`} alt="" draggable={false} />}
+            {(loaded || failed) && <img ref={his} src="/illustrations/furry/from-his-bed.webp" alt="" draggable={false} decoding="async" style={{ opacity: 0 }} />}
+            {photo && <img className="beale__photo" src={photo.src} alt={t(photo.alt)} draggable={false} />}
+            {/* eslint-enable @next/next/no-img-element */}
             {!loaded && !failed && <p>{t("Loading…")}</p>}
-            {failed && <p>{t("This browser can’t draw the street.")}</p>}
           </div>
 
           <div className="beale__desk">
@@ -289,6 +353,7 @@ export default function StreetAndRoom() {
               max={ARRIVES}
               step={0.1}
               defaultValue={LEAVES}
+              style={{ backgroundImage: TRACK }}
               aria-label={t("How far you have walked")}
               aria-valuetext={t(spot.name)}
               onPointerDown={hold}
@@ -299,30 +364,44 @@ export default function StreetAndRoom() {
               onKeyUp={release}
               onBlur={release}
             />
-            <div className="beale__places">
-              {PLACES.map(({ id, at, name }, i) => (
-                <button key={id} type="button" aria-current={i === here ? "location" : undefined} onClick={() => visit(at)}>{t(name)}</button>
-              ))}
+            <div className="beale__steps">
+              <button type="button" disabled={here === 0} onClick={() => visit(PLACES[here - 1].at)} aria-label={t("The part before")}>←</button>
+              <span>{t(spot.name)}</span>
+              <button type="button" disabled={here === PLACES.length - 1} onClick={() => visit(PLACES[here + 1].at)} aria-label={t("The next part")}>→</button>
             </div>
           </div>
         </div>
 
+        <nav className="beale__places" ref={parts} aria-label={t("The parts of the song")}>
+          {PLACES.map(({ id, at, name, indoors }, i) => (
+            <button key={id} type="button" className={indoors && "is-indoors"} aria-current={i === here ? "location" : undefined} onClick={() => visit(at)}>{t(name)}</button>
+          ))}
+        </nav>
+
         <aside className="beale__things">
           <h4>{t(spot.name)}</h4>
           <ul>
-            {THINGS.filter(({ place }) => place === spot.id).map(({ id, name, at }) => (
-              <li key={id}><button type="button" aria-expanded={open === id} onClick={() => touch(id, at)}>{t(name)}</button></li>
+            {THINGS.filter(({ place }) => place === spot.id).map((thing) => (
+              <li key={thing.id}><button type="button" aria-expanded={about?.id === thing.id} onClick={() => touch(thing)}>{t(thing.name)}</button></li>
             ))}
           </ul>
+          {spot.id === "ghosts" && !failed && (
+            <label className="beale__fill">
+              <span>{t("Empty")}</span>
+              <input ref={full} type="range" min={0} max={100} defaultValue={0} aria-label={t("How many people there are in the street")} onChange={(e) => fill(Number(e.target.value) / 100)} />
+              <span>{t("Full")}</span>
+            </label>
+          )}
           <div className="beale__about" ref={told} aria-live="polite">
             {about ? (
               <>
                 <h5 className={about.place === spot.id ? "is-listed" : undefined}>{t(about.name)}</h5>
                 <p>{t(about.text)}</p>
+                {about.photo && <p className="beale__credit"><a href={about.photo.url} target="_blank" rel="noreferrer">{about.photo.credit}</a></p>}
                 <Listen
                   slug={SONG}
-                  from={STARTS[LINES.indexOf(about.line)] - 0.3}
-                  until={STARTS[LINES.indexOf(about.until) + 1]}
+                  from={STARTS[numberOf(about.line)] - 0.3}
+                  until={STARTS[numberOf(about.until) + 1] ?? 272}
                   label="Hear that line"
                   onStart={() => { walk.current.free = true; }}
                 />
@@ -332,9 +411,11 @@ export default function StreetAndRoom() {
         </aside>
       </div>
 
+      <Boston />
+
       <div className="beale__note">
-        <p>{t("The places are real. Their order is the one of the song, and not that of the real street. The colours, and what is behind each door, are ours.")}</p>
-        <p>{t("We read: the Memphis Press-Scimitar, 1976; Rolling Stone, 1977; Stanley Booth in Playboy, 1970; the Tennessee Encyclopedia; and StoryBoard Memphis.")}</p>
+        <p>{t("The places are real, except the little houses, the music shop and the car park. Their order is the one of the song, and not that of the real street. The colours, and what is behind each door, are ours.")}</p>
+        <p>{t("We read: the Memphis Press-Scimitar, 1976; Rolling Stone, 1977; the Ottawa Citizen, 2006; Stanley Booth in Playboy, 1970; the Tennessee Encyclopedia; and StoryBoard Memphis.")}</p>
       </div>
     </div>
   );

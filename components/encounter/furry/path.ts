@@ -4,12 +4,23 @@
  */
 
 export const LEAVES = 17;
-export const ARRIVES = 116.5;
-/** She is in his room between these seconds */
-export const ENTERS = 54.14;
-export const COMES_OUT = 78.6;
+export const ARRIVES = 303;
+/** From here on, the last scene is seen from his bed */
+export const HIS_SIDE = 285.5;
 /** The first line about the pawnshops */
 export const PAWNSHOPS = 81.56;
+/**
+ * The four times that she sings his name: where the door is, in metres down the street, and the seconds when she is inside.
+ * It is always the same door, in another wall: the song goes back to him, and so the street brings him again.
+ */
+export const DOORS = [
+  { s: 49, in: 54.14, out: 78.6 },
+  { s: 71, in: 116.57, out: 144.2 },
+  { s: 102, in: 183.1, out: 206 },
+  { s: 142, in: 269.6, out: 999 },
+];
+/** When the people come out of the bricks, and when they have gone */
+export const NIGHT = { falls: 226, full: 236.4, ends: 245.6, gone: 250.5 };
 
 export const ramp = (from: number, to: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
@@ -82,9 +93,75 @@ const STEPS: [number, [number, number, number], [number, number, number], number
   [101.4, [3, 61.6, 1.65], [8, 1.8, 63.9], 42],
   [105.6, [3, 61, 1.65], [8, 1.75, 61.3], 42],
   [109.4, [2.8, 60.4, 1.65], [8, 1.85, 59.6], 43],
-  // On, towards the two cinemas
-  [113.6, [1, 61.6, 1.65], [1.4, 3.4, 82], 51],
-  [116.5, [0.4, 63.4, 1.65], [0.6, 3.4, 84], 51],
+  [111.4, [2.9, 62, 1.65], [8, 1.8, 63.4], 44],
+  // The door again, a little further on
+  [114, [3.2, 65, 1.65], [7.4, 1.9, 71.4], 48],
+  [116, [5.5, 69.4, 1.62], [9.2, 1.35, 71], 47],
+  [118.2, [8.25, 71, 1.5], [11.1, 1.12, 70.85], 49],
+  // Smoke and drink, on his quilt
+  [121, [9.1, 71.3, 1.34], [10.95, 0.88, 71], 44],
+  [125.8, [9.3, 71.2, 1.3], [10.95, 0.9, 70.9], 43],
+  // The muttering, and the one song: nearer and nearer to his hands
+  [128.4, [9, 71.1, 1.4], [11.1, 1.1, 70.7], 43],
+  [131.5, [9.3, 70.9, 1.34], [11.1, 1.12, 70.46], 38],
+  [137, [9.7, 70.7, 1.28], [11.1, 1.12, 70.42], 33],
+  [140, [9.1, 70.9, 1.4], [11.1, 1.12, 70.6], 42],
+  [143, [7.3, 71, 1.55], [11.1, 1.2, 71], 50],
+  [145.4, [4.3, 71.4, 1.62], [8.2, 1.8, 72.8], 49],
+  // The New Daisy, with its lights on, and the old one in front of it
+  [148.9, [-0.6, 75.4, 1.65], [8, 3.6, 81.6], 49],
+  [151, [-1.6, 78.4, 1.65], [8, 3.7, 82], 49],
+  [155, [1.8, 80, 1.65], [-8, 4, 82.2], 51],
+  // The wrecker behind her roof, and then her name
+  [158.8, [3.2, 82.4, 1.65], [-12, 7.4, 91.4], 54],
+  [162.4, [2.2, 81.4, 1.65], [-8, 6, 82], 40],
+  [165.4, [1.8, 81.6, 1.65], [-8, 5.8, 82], 36],
+  // Diamond boys and satin dolls, for a moment
+  [168.6, [1.6, 82, 1.65], [-6.4, 2.1, 84], 46],
+  [173.4, [1.8, 84, 1.65], [-6.4, 2, 86], 46],
+  // To parking lots and shopping malls
+  [177, [1.8, 88.4, 1.65], [-12, 2.9, 96], 50],
+  [179.4, [2, 92.6, 1.65], [-9, 2.9, 101], 50],
+  // The third time
+  [181.6, [3.6, 96.4, 1.65], [7.6, 1.8, 102.4], 48],
+  [183.4, [5.8, 100.6, 1.6], [9.4, 1.35, 102], 47],
+  [185.4, [8.25, 102, 1.5], [11.1, 1.12, 101.85], 49],
+  [188, [9.1, 102.3, 1.36], [11.05, 1.12, 101.72], 42],
+  [192.4, [9.25, 102.35, 1.34], [11.05, 1.12, 101.72], 40],
+  // Everybody laughs
+  [194.6, [8.8, 101.5, 1.45], [11.5, 1.2, 103.5], 43],
+  [196.6, [8.8, 101.4, 1.45], [11.5, 1.2, 103.5], 42],
+  // But it's true
+  [198.6, [9, 102.1, 1.4], [11.05, 1.05, 101.9], 44],
+  [201.4, [9.2, 102.4, 1.32], [10.95, 0.85, 102.2], 40],
+  [204, [7.6, 102, 1.52], [11.1, 1.1, 102], 49],
+  [207, [4, 102.6, 1.62], [7.4, 2, 105.4], 49],
+  // W. C. Handy, this time on paper
+  [211.4, [0.4, 107.6, 1.65], [-8, 2.1, 111.4], 46],
+  [215, [-2.6, 110.4, 1.65], [-8, 1.9, 111.8], 41],
+  [221.6, [-2.9, 111, 1.65], [-8, 1.9, 112], 41],
+  // Up and down the street, and then they come
+  [225.4, [-0.8, 112, 1.65], [0, 3.6, 140], 52],
+  [230, [-0.2, 113.4, 1.65], [0, 3.4, 142], 53],
+  [235, [0, 115.6, 1.65], [0.2, 2.9, 142], 52],
+  [238, [-0.3, 119, 1.65], [4.6, 1.7, 126.2], 47],
+  [241.2, [0, 122.6, 1.65], [4.6, 1.6, 129], 47],
+  [244, [0.4, 126, 1.65], [-4, 1.6, 132.4], 48],
+  [246.4, [1.4, 129.6, 1.65], [-0.6, 2, 141], 50],
+  // The door, from the outside
+  [250, [3.2, 136, 1.65], [8.6, 1.5, 142], 46],
+  [252.4, [4.5, 142.4, 1.62], [11, 1.16, 141.4], 36],
+  [255.2, [4.8, 142.8, 1.6], [11, 1.14, 141.35], 32],
+  // The little houses, and what is shining in front of them
+  [258.7, [4.2, 142.4, 1.65], [1, 2.3, 156], 48],
+  [261.2, [3.3, 142, 1.6], [-4.4, 1.25, 145], 48],
+  [263.4, [2.9, 142, 1.5], [-4.4, 1.1, 145], 46],
+  [268.8, [4.5, 141.8, 1.6], [8.6, 1.4, 142.1], 46],
+  // From her chair
+  [272.2, [8.1, 142, 1.5], [11.1, 1.12, 141.95], 50],
+  [276.4, [8.55, 142.3, 1.34], [11.1, 1.05, 141.85], 50],
+  [284, [8.7, 142.4, 1.3], [11.1, 1.05, 141.8], 48],
+  [303, [8.72, 142.4, 1.3], [11.1, 1.05, 141.8], 48],
 ];
 
 const track = (of: (step: (typeof STEPS)[number]) => number) => through(STEPS.map((step) => [step[0], of(step)]));
@@ -105,9 +182,25 @@ export interface View {
   up: number;
   /** Height of the picture, in degrees */
   field: number;
-  /** How open his door is, from 0 to 1 */
+  /** How open his door is, from 0 to 1, and which of the four it is */
   door: number;
+  visit: number;
+  /** How much of the Saturday night is there, from 0 to 1 */
+  night: number;
+  /** The two who are seen for a moment at the door of the old Daisy */
+  glimpse: number;
+  /** While he plays the song that she could feel, the rest of the room is darker */
+  hush: number;
 }
+
+/** The door that is nearest in the song */
+const visitAt = (second: number) => (second < 97 ? 0 : second < 163 ? 1 : second < 228 ? 2 : 3);
+const doorAt = (second: number) => {
+  const visit = visitAt(second);
+  const { in: enters, out } = DOORS[visit];
+  // The last time, it is open before she goes in
+  return ramp(visit === 3 ? 249.4 : enters - 1.4, visit === 3 ? 252 : enters + 1, second) * (1 - ramp(out - 1.8, out + 0.8, second));
+};
 
 export const viewAt = (second: number): View => ({
   x: across(second),
@@ -116,7 +209,11 @@ export const viewAt = (second: number): View => ({
   turn: turned(second),
   up: raised(second),
   field: field(second),
-  door: ramp(52.8, 55.2, second) * (1 - ramp(76.8, 79.4, second)),
+  door: doorAt(second),
+  visit: visitAt(second),
+  night: ramp(NIGHT.falls, NIGHT.full, second) * (1 - ramp(NIGHT.ends, NIGHT.gone, second)),
+  glimpse: ramp(166, 169, second) * (1 - ramp(173, 176.6, second)),
+  hush: ramp(130.4, 134, second) * (1 - ramp(138.6, 142.6, second)),
 });
 
 /** For those who have asked for less movement: she goes through the same places, but her head turns more slowly */

@@ -264,7 +264,7 @@ export const JONI_PHOTOS: JoniPhoto[] = [
   },
 ];
 
-/** The two halves of components/encounter/GhostStreet.tsx, for the credits page */
+/** The two photographs of components/encounter/furry/things.ts, for the credits page */
 export const GHOST_STREET_PHOTOS: EncounterPhoto[] = [
   {
     src: "/photos/furry/beale-empty.webp", width: 1200, height: 800,

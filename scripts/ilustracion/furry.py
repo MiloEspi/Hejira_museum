@@ -400,12 +400,12 @@ def ghost_wall():
     return a
 
 DOOR = (443, 114, 226)   # left, width and height of the hole, in centimetres
-def his_house():
-    """The house of the door. The real one wasn’t on this street: see the note of the page"""
-    a = Sheet(1000, 840, 38); T = RIGHT; bricks(a, T, 0, 0, 1000, 840, '#a56d58'); dentils(a, T, 0, 12, 1000, '#a88470', 50, 28); X, W, H = DOOR
-    for x, k in [(90, 'planks'), (300, 'curtain'), (560, 'ply'), (770, 'planks')]: opening(a, T, x, 180, 140, 200, k, 40)
+def his_house(c='#a56d58', seed=38, up=('planks', 'curtain', 'ply', 'planks'), low=('curtain', 'ply')):
+    """The house of the door. The real one wasn’t on this street: see the note of the page. The song goes back to it three times, and each time the door is in another wall"""
+    a = Sheet(1000, 840, seed); T = RIGHT; bricks(a, T, 0, 0, 1000, 840, c); dentils(a, T, 0, 12, 1000, '#a88470', 50, 28); X, W, H = DOOR
+    for x, k in zip((90, 300, 560, 770), up): opening(a, T, x, 180, 140, 200, k, 40)
     band(a, T, 0, 452, 1000, 30, '#c2a88e')
-    for x, k in [(110, 'curtain'), (720, 'ply')]: opening(a, T, x, 570, 170, 170, k)
+    for x, k in zip((110, 720), low): opening(a, T, x, 570, 170, 170, k)
     # the steps are worn in the middle; over the door, a wire with a bulb
     solid(a, T, X-30, 840-H-34, 30, H+34, '#d8c6a6', 1); solid(a, T, X+W, 840-H-34, 30, H+34, '#d8c6a6', 1); band(a, T, X-40, 840-H-64, W+80, 32, '#dccbab'); a.add(fill(bx(X, 840-H-32, W, 32), '#4a3a42'))
     for i in range(3): solid(a, T, X+4+i*W/3, 840-H-28, W/3-8, 24, '#e6b877', 0, rim=False)
@@ -626,8 +626,8 @@ def guitar_of_his(a):
     a.add(fill(E(18, 0, 14), '#24161c'), fill(B(-44, -14, 8, 28), '#43252a'), fill(B(30, -6.5, 132, 13), '#4a2b2c')); [a.add(fill(B(x, -6, 1.4, 12), '#c9a57c')) for x in range(64, 160, 12)]; [a.add(fill(E(x, 0, 1.7), '#efe0c0')) for x in (82, 106, 130)]
     a.add(fill(poly([(160, -7), (198, -11), (200, 10), (160, 7)]), '#5e3330')); [a.add(fill(E(x, y, 3, 3.4), '#e8dcc4')) for x in (170, 181, 192) for y in (-13, 13)]; [a.add(brush([(-40, y), (60, y), (162, y)], .8, '#f3e3c0', taper=(1, 1))) for y in (-4, -1.4, 1.4, 4)]
 
-def bed():
-    """Furry in his bed, singing. He keeps his eyes closed. 460 units are one metre: 2.56 × 1.91"""
+def bed(point=False):
+    """Furry in his bed, singing. He keeps his eyes closed. With `point` he has stopped, and his finger is on whoever looks. 460 units are one metre: 2.56 × 1.91"""
     a = Sheet(1180, 880, 65); X0, Y0 = 250, 170   # where the drawing of the map card was
     # headboard, of iron
     I, IL = '#3b2c36', '#c98f66'
@@ -648,12 +648,15 @@ def bed():
         # the glasses, and his eyes closed behind them
         st(a, [(549, 135), (557, 131), (566, 135)], 4, '#cdc3b8', (.4, .5)); st(a, [(576, 135), (588, 129), (603, 135)], 4.2, '#cdc3b8', (.5, .3))
         for cx, rx in ((556, 10.5), (588, 14)):
-            a.add(fill(E(cx, 146, rx, 9.6), '#94603f')); st(a, [(cx-rx*.72, 146.5), (cx, 150.4), (cx+rx*.72, 146.8)], 2.6, '#2a1820', (.3, .3)); st(a, [(cx-rx*.6, 142.4), (cx, 141), (cx+rx*.6, 142.6)], 1.4, '#5b3430', (.1, .1))
+            a.add(fill(E(cx, 146, rx, 9.6), '#94603f'))
+            if point: a.add(fill(curve([(cx-rx*.7, 147), (cx, 142.4), (cx+rx*.7, 147), (cx, 150)]), '#efe2cf'), fill(E(cx-rx*.16, 146.4, 3.2, 3.4), '#2a1820')); st(a, [(cx-rx*.75, 146.6), (cx, 142), (cx+rx*.75, 146.6)], 2.4, '#2a1820', (.4, .4))
+            else: st(a, [(cx-rx*.72, 146.5), (cx, 150.4), (cx+rx*.72, 146.8)], 2.6, '#2a1820', (.3, .3)); st(a, [(cx-rx*.6, 142.4), (cx, 141), (cx+rx*.6, 142.6)], 1.4, '#5b3430', (.1, .1))
             a.add(f'<path d="{curve([(cx-rx-1, 138), (cx, 135.4), (cx+rx+1, 137.6), (cx+rx+1.6, 147), (cx+rx*.6, 156), (cx-rx*.6, 156), (cx-rx-1.4, 147)])}" fill="none" stroke="#1f1720" stroke-width="3.2"/>'); st(a, [(cx-rx*.5, 140), (cx-rx*.75, 146)], 1.8, '#ffe9bf', (.4, .1), .8)
         st(a, [(566, 143), (570, 140), (574, 143)], 3.2, '#1f1720', (1, 1)); st(a, [(603, 142), (616, 141), (630, 143)], 3, '#1f1720', (1, .7))
         ns = curve([(567, 146), (561, 157), (557, 165), (562, 170), (572, 170), (578, 166), (575, 158)]); a.add(fill(ns, '#8a573e')); a.shade(ns, KD, (554, 174), (572, 154), .8); st(a, [(558, 166.5), (566, 171), (577, 166.5)], 1.8, '#3a222b', (.3, .3))
         st(a, [(583, 164), (591, 173), (590, 186)], 1.8, '#5a3632', (.2, 0)); a.add(fill(curve([(550, 179), (557, 174), (566, 175), (577, 173.6), (587, 180), (577, 180.4), (566, 179), (557, 180.4)]), '#d5cbc0'))
-        a.add(fill(curve([(558, 184), (567, 182), (577, 184), (578, 191), (567, 195), (558, 191)]), '#2b1520')); st(a, [(558, 192), (567, 196.4), (577, 192.4)], 2.2, '#a8694c', (.2, .2)); st(a, [(597, 178), (602, 184), (600, 192)], 1.5, '#5a3632', (0, 0))
+        if point: st(a, [(556, 186), (567, 184.6), (580, 187)], 2.8, '#2b1520', (.3, .3))
+        else: a.add(fill(curve([(558, 184), (567, 182), (577, 184), (578, 191), (567, 195), (558, 191)]), '#2b1520')); st(a, [(558, 192), (567, 196.4), (577, 192.4)], 2.2, '#a8694c', (.2, .2)); st(a, [(597, 178), (602, 184), (600, 192)], 1.5, '#5a3632', (0, 0))
         # his cap: soft wool, pulled down
         cp = curve([(544, 122), (546, 100), (562, 80), (592, 68), (622, 74), (640, 94), (642, 116), (618, 111), (590, 109), (564, 114)]); ob(a, cp, '#5c4457', '#251a2a', (540, 0), (600, 0), '#d99c80', (648, 80), (606, 104)); rm = curve([(541, 126), (562, 113), (592, 106), (620, 108), (643, 116), (642, 104), (618, 97), (590, 95), (560, 102), (541, 115)]); a.add(fill(rm, '#6d5165')); a.shade(rm, '#2a1d2c', (536, 0), (598, 0), .8); [st(a, [(548+i*8.6, 119-math.sin(i/11*3.1)*11), (549+i*8.6, 109-math.sin(i/11*3.1)*11)], 1.8, '#3a2838', (.8, .8)) for i in range(11)]; [st(a, q, 2, '#3a2838', (.3, .1)) for q in ([(570, 82), (580, 92), (584, 100)], [(604, 72), (606, 84), (604, 96)])]
         a.add('</g>')
@@ -663,6 +666,12 @@ def bed():
         ob(a, curve([(682, 300), (662, 290), (648, 288), (644, 302), (650, 318), (664, 322), (682, 322)]), K, KD, (640, 326), (672, 296), KL, (690, 290), (664, 308))
         for i in range(4): x = 640+i*8; st(a, [(x+3, 284-i*3.4), (x-1, 294-i*3.4), (x+4, 305-i*2)], 7, K, (.8, .7)); st(a, [(x+5, 285-i*3.4), (x+2.4, 294-i*3.4), (x+6, 302-i*2)], 1.6, KD, (0, 0))
         st(a, [(667, 271), (663, 281), (667, 291)], 9.6, '#c9ccd0', (1, 1)); st(a, [(668, 273), (665, 281), (668, 289)], 2.6, '#fffdf4', (.8, .8))   # the little steel tube on his finger
+        if point:  # his right arm goes up, and the finger comes at us
+            ob(a, limb([(548, 250), (494, 300), (440, 262)], [56, 50, 32]), '#efe3cb', '#8d7a88', (520, 340), (486, 262), '#fffaf0', (470, 236), (490, 280)); [st(a, q, 2.2, '#b39f9c', (.2, 0)) for q in ([(520, 272), (504, 290), (506, 312)], [(486, 290), (474, 288), (468, 298)])]; st(a, [(452, 250), (444, 262), (430, 276)], 9, '#d9c7ae', (.8, .8))
+            ob(a, curve([(444, 250), (428, 232), (408, 226), (394, 234), (392, 252), (404, 268), (426, 274)]), K, KD, (430, 280), (408, 234), KL, (400, 218), (412, 244))
+            for k, (x, y) in enumerate(((398, 252), (402, 260), (410, 267))): st(a, [(414+k*4, 246+k*6), (x-4, y-3), (x+7, y+4)], 9, K, (.9, .7)); st(a, [(x-3, y+2), (x+6, y+7)], 1.7, KD, (.2, .2))
+            st(a, [(420, 236), (396, 226), (366, 222), (338, 224)], 11, K, (1, .62)); st(a, [(414, 231), (390, 222), (362, 217.6), (342, 220)], 2, KL, (.2, .2)); [st(a, [(x, 218), (x-1, 226)], 1.6, KD, (.3, .3)) for x in (392, 367)]; a.add(fill(E(341, 222, 4, 2.6), '#d9a888')); st(a, [(424, 230), (410, 216), (396, 212)], 9, K, (1, .6))
+            return
         # his right arm, and the hand over the strings
         ob(a, curve([(548, 232), (562, 252), (552, 288), (536, 320), (506, 334), (484, 322), (482, 298), (504, 266), (524, 240)]), '#efe3cb', '#8d7a88', (478, 330), (530, 262), '#fffaf0', (566, 230), (530, 270)); ob(a, limb([(494, 318), (524, 328), (556, 330)], [38, 34, 26]), '#efe3cb', '#8d7a88', (0, 350), (0, 312)); [st(a, q, 2.2, '#b39f9c', (.2, 0)) for q in ([(520, 270), (508, 290), (512, 304)], [(500, 306), (514, 314), (530, 312)])]
         st(a, [(552, 316), (556, 330), (551, 344)], 8, '#d9c7ae', (.8, .8)); ob(a, curve([(556, 318), (576, 312), (590, 320), (594, 332), (582, 342), (556, 342)]), K, KD, (0, 346), (0, 318), KL, (570, 308), (578, 328))
@@ -797,8 +806,10 @@ def shoot(name, a, out, draft):
     im.save(f) if draft else im.save(f, quality=42 if name == 'sky' else 80, method=5, exact=True)
     print(f'{name} {im.size} {f.stat().st_size//1024} KB', flush=True)
 
-if __name__ == '__main__':
-    out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); draft = '--draft' in sys.argv; names = [n for n in sys.argv[2:] if n in ALL] or list(ALL)
+def main(what):
+    out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); draft = '--draft' in sys.argv; names = [n for n in sys.argv[2:] if n in what] or list(what)
     # They share the dice, so they are drawn one by one. The browser paints three at once: the computer has little memory.
-    drawn = [(n, ALL[n]()) for n in names]
+    drawn = [(n, what[n]()) for n in names]
     with concurrent.futures.ThreadPoolExecutor(3) as pool: list(pool.map(lambda q: shoot(*q, out, draft), drawn))
+
+if __name__ == '__main__': main(ALL)
