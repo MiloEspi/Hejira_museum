@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { Pile } from "./paper";
 import { fitting, type Flat, type Frame, type Kit, type Part } from "./kit";
-import { ramp, skyAt, viewAt } from "./path";
+import { flyerAt, ramp, skyAt } from "./path";
 import { SKY_FRAGMENT, SKY_VERTEX } from "./shaders";
 
 const CLOUDS = 74;
@@ -18,8 +18,8 @@ export function createSky(kit: Kit): Part {
   const whole = new THREE.BufferGeometry();
   whole.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, 1, 0, 1, 1, 0, 1, -1, 0, -1, -1, 0]), 3));
   whole.setIndex([0, 1, 2, 0, 2, 3]);
-  const [wide, dawn] = [new THREE.Vector2(), { value: 0 }];
-  add(whole, shader(SKY_VERTEX, SKY_FRAGMENT, { uRight: { value: right }, uUp: { value: up }, uAhead: { value: ahead }, uEye: { value: eye }, uWide: { value: wide }, uDawn: dawn }), 0);
+  const [wide, hours] = [new THREE.Vector2(), { value: new THREE.Vector3() }];
+  add(whole, shader(SKY_VERTEX, SKY_FRAGMENT, { uRight: { value: right }, uUp: { value: up }, uAhead: { value: ahead }, uEye: { value: eye }, uWide: { value: wide }, uHours: hours }), 0);
   const ring: Flat[] = [];
   for (const [away, high, count, light] of [[1500, 1.3, 6, 1.16], [1150, 0.66, 8, 0.92]])
     for (let i = 0; i < count; i++) {
@@ -39,14 +39,14 @@ export function createSky(kit: Kit): Part {
 
   return {
     stage,
-    draw({ second, lean, time, aspect, calm }: Frame) {
-      const { x, y, high, heading, down, bank, dawn: early } = skyAt(second);
+    draw({ second, lean, time, idle, aspect, calm }: Frame) {
+      const { x, y, high, heading, down, bank, dawn, dusk, night } = skyAt(second);
       const lying = (calm ? 0.35 : 0.8) * bank + lean * 0.16;
       shared.uTall.value = 60;
       shared.uTime.value = time;
       shared.uNight.value = 0;
-      shared.uTint.value.set(1, 1, 1);
-      dawn.value = early;
+      shared.uTint.value.set(1, 1, 1).lerp(back.set(0.60, 0.56, 0.84), dusk).lerp(back.set(0.36, 0.46, 0.76), night);
+      hours.value.set(dawn, dusk, night);
       // The eye is where the crow is, and not in front of what it looks at
       const turn = heading + lean * 0.14;
       kit.look(x, y, high, turn, down, lying, 0.02, aspect);
@@ -67,15 +67,15 @@ export function createSky(kit: Kit): Part {
         .forEach(({ cut, x: dx, y: dy, z, wide: size, away, long }) => pile.stand({ cut, x: x + dx, y: y + dy, z, wide: size, turn: -turn, solid: ramp(24, 90, away) * ramp(ROUND / 2, ROUND * 0.36, long) }));
       pile.done();
 
-      const { across, up: over, size, fold, beat, depth, nose } = viewAt(second).crow;
+      const { across, up: over, size, fold, beat, depth, nose, side } = flyerAt(second, idle, calm);
       const near = 10;
       const half = near * kit.half;
       const wings = size * 2 * half * fitting(aspect);
       const [px, py] = [across * Math.min(1, aspect * 0.7) * half + lean * half * 0.22, over * half];
       point.copy(eye).addScaledVector(ahead, near).addScaledVector(right, px).addScaledVector(up, py);
-      pose({ fold, beat, depth, brake: ramp(0.15, 0.45, nose), look: lean * 0.35 });
+      pose({ fold, beat, depth, brake: ramp(0.15, 0.45, nose), look: lean * 0.35 + side * 0.25, steer: side * 0.6 + bank * 0.3 });
       // Held as the picture is: to its right, towards its top and a little into it
-      body.matrix.makeBasis(right, up, back.copy(ahead).negate()).multiply(tilt.makeRotationX(nose * 0.5 - LAID)).multiply(tilt.makeRotationZ(-bank * 0.5 - lean * 0.18)).multiply(tilt.makeRotationY(bank * (calm ? 0.5 : 1) + lean * 0.5));
+      body.matrix.makeBasis(right, up, back.copy(ahead).negate()).multiply(tilt.makeRotationX(nose * 0.5 - LAID)).multiply(tilt.makeRotationZ(-bank * 0.5 - side * 0.24 - lean * 0.18)).multiply(tilt.makeRotationY(bank * (calm ? 0.5 : 1) + side * 0.42 + lean * 0.5));
       body.matrix.scale(back.setScalar(wings)).setPosition(point);
       body.matrixWorldNeedsUpdate = true;
       solid.value = 1;

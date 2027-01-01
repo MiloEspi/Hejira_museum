@@ -10,7 +10,7 @@ import Listen from "../song/Listen";
 import SungLine from "../song/SungLine";
 import LiveCrow from "./LiveCrow";
 import { NOTES, PARTS, noteAt, noteOf, partAt, stopsOf } from "./notes";
-import { FROM, LAST } from "./path";
+import { FROM, LAST, PULSE } from "./path";
 import type { Spots, Thing, World } from "./world";
 import "@/styles/black-crow.css";
 
@@ -49,7 +49,7 @@ export default function Flight() {
   const [failed, setFailed] = useState(false);
 
   /** Where it is, in seconds of the song, and where it goes. It lives outside React: it changes at every frame. */
-  const flight = useRef({ now: 6, goal: 6, speed: 0, limit: RUN, lean: 0, pull: 0, time: 0, held: false, free: true, leaping: false, awake: () => {} });
+  const flight = useRef({ now: 6, goal: 6, speed: 0, limit: RUN, lean: 0, pull: 0, time: 0, idle: 0, begun: false, held: false, free: true, leaping: false, awake: () => {} });
   const playing = useRadio((r) => r.slug === SONG && r.status === "playing");
   const sounding = useRef(playing);
   useEffect(() => { sounding.current = playing; flight.current.awake(); }, [playing]);
@@ -57,6 +57,7 @@ export default function Flight() {
   const go = useCallback((second: number, limit = RUN) => {
     const f = flight.current;
     f.goal = Math.min(LAST, Math.max(FROM, second));
+    f.begun = true;
     f.limit = f.held ? PULL : limit;
     if (!f.held && !f.leaping && Math.abs(f.goal - f.now) > LEAP) {
       f.leaping = true;
@@ -161,10 +162,14 @@ export default function Flight() {
       if (resting) { f.now = f.goal; f.speed = 0; }
       f.lean += (f.pull - f.lean) * (1 - Math.exp(-3.4 * passed));
       const leaning = Math.abs(f.pull - f.lean) > 0.002;
-      const lively = sounding.current || !still;
+      // Whoever has asked for less movement gets a picture that waits; once they have begun, he keeps himself in the air, slowly
+      const lively = sounding.current || !still || f.begun;
       if (lively || !resting) f.time += passed * (still ? 0.6 : 1);
+      // In one place he goes on beating his wings. When he flies on, he takes up the time of the song again.
+      const onward = Math.min(1, Math.abs(f.speed));
+      if (lively) f.idle += passed * (1 - onward) * (still ? 0.6 : 1) + onward * (Math.round(f.idle * PULSE) / PULSE - f.idle) * (1 - Math.exp(-2 * passed));
 
-      mark(world.draw(f.now, f.lean * (still ? 0.6 : 1), f.time));
+      mark(world.draw(f.now, f.lean * (still ? 0.6 : 1), f.time, f.idle));
       box.classList.toggle("flight__view--leap", f.leaping || world.waits(f.now));
 
       if (slider.current && !(f.held && document.activeElement === slider.current)) slider.current.value = String(f.now);

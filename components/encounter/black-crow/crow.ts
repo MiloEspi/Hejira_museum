@@ -25,13 +25,15 @@ export interface Pose {
   brake: number;
   /** Which way it looks, in radians */
   look: number;
+  /** To which side he goes: the tail turns, and the wing of that side shuts a little */
+  steer?: number;
 }
 
-export function crowPieces({ fold, beat, depth, brake, look }: Pose): Piece[] {
+export function crowPieces({ fold, beat, depth, brake, look, steer = 0 }: Pose): Piece[] {
   const pieces: Piece[] = [];
   const turn = beat * Math.PI * 2;
   // On the way up the wing shuts a little, and its end comes later than its beginning
-  const shut = fold + Math.max(0, Math.cos(turn)) * depth * 0.2 * Math.max(0, 1 - fold);
+  const beating = fold + Math.max(0, Math.cos(turn)) * depth * 0.2 * Math.max(0, 1 - fold);
   const open = Math.max(0, 1 - fold);
   const lift = (0.1 + Math.sin(turn) * depth * 0.62) * open + 0.05;
   const late = (Math.sin(turn - 1) * depth * 0.55 - 0.02) * open;
@@ -41,13 +43,14 @@ export function crowPieces({ fold, beat, depth, brake, look }: Pose): Piece[] {
     // From the sides to the middle, that is on top
     const i = k % 2 ? tail - 1 - (k >> 1) : k >> 1;
     const u = (i / (tail - 1)) * 2 - 1;
-    const angle = u * mix(mix(13, 4, fold), 36, brake) * RAD;
+    const angle = u * mix(mix(13 + Math.abs(steer) * 7, 4, fold), 36, brake) * RAD - steer * 0.3;
     const long = 0.215 * (1 - Math.abs(u) * 0.12) * (i === 3 ? 0.86 : 1);
     const from: Vec = [u * 0.022, -0.115, 0];
     pieces.push({ cut: "feather2", from, to: [from[0] + Math.sin(angle) * long, from[1] - Math.cos(angle) * long, -0.012], across: [Math.cos(angle) * 0.05, Math.sin(angle) * 0.05, 0] });
   }
 
   for (const side of [-1, 1]) {
+    const shut = beating + Math.max(0, steer * side) * 0.16 * open;
     /** From the plane of the wing (out, ahead) to the air */
     const inner = (u: number, v: number): Vec => [side * u * Math.cos(lift), v, u * Math.sin(lift)];
     const outer = (u: number, v: number): Vec => [side * u * Math.cos(lift + late), v, u * Math.sin(lift + late)];
