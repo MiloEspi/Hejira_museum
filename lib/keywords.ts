@@ -89,7 +89,7 @@ export const KEYWORDS: Record<string, KeywordEntry> = {
   bipolar: { text: "An illness of very high moods and very low ones. It can be treated, and it’s nobody’s fault." },
 
   // Song for Sharon
-  maidstone: { photo: PHOTOS.maidstone },
+  maidstone: { drawing: "maidstone", text: "About four hundred people, one church, and a train that came round the bend." },
   "staten-ferry": { photo: PHOTOS.statenFerry },
   "mandolin-brothers": { photo: PHOTOS.mandolin, text: "A famous shop for old guitars and mandolins, open from 1971 to 2017." },
   fortune: { drawing: "fortune-teller", text: "Somebody who says that she can see your future, for money." },

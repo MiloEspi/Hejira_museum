@@ -79,6 +79,7 @@ const PICTURES = {
   "bank-mirror": "a modern bank covered in mirrors, and in the mirrors the old chimneys, their white smoke and the moon",
   "dress-window": "a shop window with one white lace wedding dress on a mannequin, and the reflection of a woman passing by",
   "fortune-teller": "a fortune teller’s window at night: a neon hand, a curtain and one lit candle",
+  maidstone: "two little girls, from behind, wave at the steam train that comes into their prairie town at sunset",
   "prairie-tracks": "a girl on a swing beside the railroad tracks of a small prairie town, with grain elevators far away",
   "snake-bracelet": "a woman’s arm with a diamond snake wound around it, reaching for a red apple",
   "crow-dive": "a black crow with torn feathers dives toward something shiny on the shore",

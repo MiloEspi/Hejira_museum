@@ -208,7 +208,7 @@ export const PLACES: Place[] = [
     ],
     facts: [
       { name: "The snake", line: 75, text: "It’s a bracelet made of diamonds. The snake and the apple come from the same old story, the one about the woman who wanted to know." },
-      { name: "Sharon’s voice", line: 76, text: "She used it. After this song came out, she went to a studio in Saskatoon and made a record, only for her family and friends." },
+      { name: "Sharon’s voice", line: 76, text: "She used it. In 1979 she made a record, for her family and friends. On it she sings “Both Sides Now”, a song by Joni." },
       { name: "The green pastures", line: 79, text: "They come from a psalm of the Bible, where a tired person is allowed to lie down. “By and by” means one day, without hurry." },
     ],
     box: [634, 204, 114, 84], number: [806, 270], sewn: [690, 278],

@@ -35,7 +35,7 @@ export function RadioState() {
 export function useSong() {
   const slug = useRadio((r) => r.slug);
   const night = slug && NIGHTS[slug];
-  if (night) return { slug: night.song, title: `${getSongBySlug(night.song)?.title}, ${night.place} ${night.year}` };
+  if (night) return { slug: night.song, title: `${night.title ?? getSongBySlug(night.song)?.title}, ${night.place} ${night.year}` };
   return slug ? getSongBySlug(slug) : undefined;
 }
 

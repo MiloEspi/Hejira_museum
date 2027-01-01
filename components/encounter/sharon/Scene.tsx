@@ -10,7 +10,6 @@ import Listen from "../song/Listen";
 import Strip, { type Moment } from "../song/Strip";
 import { BEGINS, ENDS, PLACES, SONG, STARTS, STOPS, WHOLE, type Fact } from "./places";
 import Rink from "./Rink";
-import TwoLives from "./TwoLives";
 
 const LINES = lyrics["song-for-sharon"].flat();
 
@@ -85,7 +84,6 @@ export default function Scene({ place, sung }: { place: number; sung: number }) 
       <Strip moments={moments} lines={LINES.slice(strip, last)} slug={SONG} starts={STARTS.slice(strip, last)}
         until={until} sung={here ? sung - strip : -1} sheet={sheet} />
       <Facts facts={facts} />
-      {place === PLACES.length - 1 && <TwoLives />}
     </article>
   );
 }

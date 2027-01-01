@@ -1,19 +1,28 @@
 /** The words of what there is to do on "sharon". How they work: lib/es/ui.ts */
 export const SHARON = {
+  // Sharon Bell
+  "Two little girls, from behind and holding hands, wave at the steam train that comes into their town at sunset. The grain elevators are pink":
+    "Dos niñas de espaldas, tomadas de la mano, saludan al tren de vapor que llega a su pueblo al atardecer. Los silos de granos se ven rosados",
+  "A record goes round on a player in the kitchen of a farm, at sunset. Beside it there is a letter that came by plane":
+    "Un disco gira en un tocadiscos en la cocina de una granja, al atardecer. Al lado hay una carta que llegó por avión",
+  "Hear Sharon sing": "Escuchar cantar a Sharon",
+  "On the record her name is Sharon Veer. It was shared on YouTube by Prairie to Pine, a project that looks after the old records of Saskatchewan.":
+    "En el disco firma como Sharon Veer. Lo compartió en YouTube Prairie to Pine, un proyecto que cuida los discos viejos de Saskatchewan.",
+
   // Two girls, two plans
   "Two girls, two plans": "Dos niñas, dos planes",
   "They grew up in the same small town, and each of them got what the other one had asked for.":
     "Crecieron en el mismo pueblo, y a cada una le tocó lo que había pedido la otra.",
   "Moments in their lives": "Momentos de sus vidas",
   "What they wanted": "Lo que querían",
-  "To be a singer. She had the voice for it.": "Ser cantante. Tenía voz para eso.",
+  "To be a famous singer. She had lessons, and a voice.": "Ser una cantante famosa. Tenía clases, y tenía voz.",
   "To marry a farmer. She went to every wedding in town, to practise.": "Casarse con un granjero. Iba a todas las bodas del pueblo, para practicar.",
   "What happened": "Lo que pasó",
   "A husband, a family and a farm.": "Un marido, una familia y una granja.",
   "Gold records, a snake made of diamonds, and a hotel window in New York.": "Discos de oro, una serpiente de diamantes y la ventana de un hotel en Nueva York.",
   "What they kept": "Lo que conservaron",
-  "She sings, for her friends and her family.": "Canta, para sus amigos y su familia.",
-  "She looks at the land and the sky, and drives straight into them.": "Mira la tierra y el cielo, y se mete en ellos con el auto.",
+  "Her voice. She sings for her friends and her family.": "La voz. Canta para sus amigos y su familia.",
+  "The land. She looks at it, and drives straight into it.": "La tierra. La mira, y se mete en ella con el auto.",
   "Drawing: a red barn at sunset, and a wedding veil caught on the wire fence": "Dibujo: un granero rojo al atardecer, y un velo de novia enganchado en el alambrado",
   "Drawing: an empty stage with a microphone in the light, and an audience waiting": "Dibujo: un escenario vacío con un micrófono iluminado, y un público que espera",
   "Drawing: the same barn at night, under strings of lights, with somebody singing in the doorway for the neighbours":
@@ -244,8 +253,8 @@ export const SHARON = {
   "It’s a bracelet made of diamonds. The snake and the apple come from the same old story, the one about the woman who wanted to know.":
     "Es una pulsera de diamantes. La serpiente y la manzana vienen de la misma historia antigua, la de la mujer que quiso saber.",
   "Sharon’s voice": "La voz de Sharon",
-  "She used it. After this song came out, she went to a studio in Saskatoon and made a record, only for her family and friends.":
-    "La usó. Después de que salió esta canción, fue a un estudio en Saskatoon y grabó un disco, solo para su familia y sus amigos.",
+  "She used it. In 1979 she made a record, for her family and friends. On it she sings “Both Sides Now”, a song by Joni.":
+    "La usó. En 1979 grabó un disco, para su familia y sus amigos. Ahí canta “Both Sides Now”, una canción de Joni.",
   "The green pastures": "Los campos verdes",
   "They come from a psalm of the Bible, where a tired person is allowed to lie down. “By and by” means one day, without hurry.":
     "Vienen de un salmo de la Biblia, donde a alguien cansado se le permite acostarse. “By and by” quiere decir algún día, sin apuro.",

@@ -3,39 +3,33 @@ import type { SpanishEncounter } from "../types";
 export const SHARON_ENCOUNTER: SpanishEncounter = {
   navLabel: "La amiga",
   role: "Una amiga de la infancia",
-  lead: "La canción es una carta, y esta es la persona a la que va dirigida. Una de las dos niñas quería ser cantante. La otra quería una granja.",
+  lead: "La canción es una carta, y esta es la persona a la que va dirigida. Una niña iba a ser una cantante famosa. La otra se iba a casar con un granjero. La vida les cambió los papeles.",
   chapters: {
     maidstone: {
       date: "Años cuarenta",
-      title: "Un pueblo con un tren",
+      title: "La que cantaba era Sharon",
       paragraphs: [
-        "Maidstone es un pueblo de {la pradera|prairie}, las tierras planas de cultivo del centro de Canadá. Joni vivió ahí de pequeña, cuando se llamaba {Joan Anderson}. Todavía se acuerda del tren que aparecía por la curva, y del sol que pintaba de rosa {los silos de granos|elevators} del otro lado del camino.",
-        "En un lugar así, una boda es el mejor espectáculo que hay. En la canción dice que iba a todas. En casa había un juego, con una niña que se llamaba Marilyn McGee: la novia y el novio. Joni ha dicho que a ella {siempre le tocaba ser el novio}.",
-      ],
-    },
-    ferry: {
-      date: "1976",
-      title: "Un día largo en Nueva York",
-      paragraphs: [
-        "Alguien le había robado una guitarra, así que tomó {el ferry|staten-ferry} a Staten Island, hasta una tienda llamada Mandolin Brothers. Salió con {una mandocello|mandocello} de 1915 y una guitarra Martin antigua. “Mandolina” se canta mejor. En el camino pasó frente a {un vestido de novia|dress} en una vitrina.",
-        "Stan Jay, que le vendió los instrumentos, siempre dijo que ella empezó la canción {en el barco de vuelta}. Lo que ella recuerda es el hotel, tarde en la noche, al final de un día demasiado lleno: el ferry, la tienda, una adivina y {la cocaína|cocaine}. Le salió como una carta, de más de ocho minutos y sin estribillo, a alguien a quien no veía desde la adolescencia.",
+        "Maidstone era un pueblo de {la pradera|prairie} con unas cuatrocientas personas, una iglesia y un tren que aparecía por la curva. Ahí vivía Sharon Bell. Tomaba {clases de canto} y se presentaba a concursos de música clásica, delante de un jurado. “La cantante era ella”, ha dicho Joni.",
+        "Joni todavía se llamaba Joan Anderson. Le gustaba el campo, y su plan era {casarse con un granjero}. Iba a todas las bodas del pueblo. Y en casa jugaba a la novia y el novio con otra niña, Marilyn McGee. A Joni {siempre le tocaba ser el novio}.",
       ],
     },
     record: {
-      date: "Después de 1976",
-      title: "Un disco para la familia",
+      date: "1979",
+      title: "El disco de Sharon",
       paragraphs: [
-        "Después salió la canción, y Sharon hizo algo con eso. Fue a {un estudio de Saskatoon|saskatoon} y grabó canciones suyas. Siempre había tenido una voz hermosa, dice Joni. No era para vender. Quería un disco {para regalárselo a su familia y a sus amigos}.",
-        "No sabemos mucho más de ella, y hay una buena razón. Es una persona reservada que un día abrió una puerta y se encontró dentro de una canción famosa. No pidió estar ahí.",
+        "Dejaron de verse en la adolescencia. En 1976 salió “Song for Sharon”, y Sharon se encontró con {su nombre en un disco famoso}.",
+        "Un tiempo después fue a {un estudio de Saskatoon|saskatoon} y grabó un disco entero, “Yesterday’s Dreams”, “Los sueños de ayer”. Joni ha contado que era para {regalárselo a su familia y a sus amigos}. Una de las canciones es “Both Sides Now”. La escribió Joni.",
+        "No sabemos si Sharon quiso contestar la carta. Pero se puede escuchar así.",
       ],
     },
   },
   closing: {
     title: "¿A quién le tocó la mejor vida?",
     paragraphs: [
-      "Años después, Joni lo dijo sin vueltas. Creía que Sharon {resentía su fama}, y sabía que ella {envidiaba la familia de Sharon}. Eso es solo un lado del asunto. Y es también algo muy normal de sentir por una vieja amiga.",
-      "Sería fácil decir que una fue valiente y la otra buscó lo seguro. La canción nunca lo dice. Joni es la que no puede pasar de largo frente a un vestido blanco, y la que le paga a una desconocida para que le diga que el amor está en camino. Y al final nadie ha perdido. Sharon tiene la granja, y {todavía canta}. Joni tiene las canciones, y {todavía mira la tierra}.",
+      "Joni ha dicho que Sharon {resentía su fama}, y que ella {envidiaba la familia de Sharon}. Lo que pensaba Sharon no lo sabemos: nunca encontramos que lo contara. Pero se entiende. Cada una veía en la otra la vida que había pedido primero.",
+      "“Both Sides Now” habla justamente de eso: de mirar algo de un lado, después del otro, y aun así no terminar de conocerlo. Aquí nadie ganó y nadie perdió. Sharon tuvo la granja, y {no dejó de cantar}. Joni tuvo las canciones, y {no dejó de mirar la tierra}.",
+      "Quizás un sueño que no se cumple no desaparece. Se queda en la casa, y {de vez en cuando canta}. ¿Cuál era el tuyo?",
     ],
   },
-  translationNote: "Lo que dijeron Joni y Stan Jay fue dicho en inglés. La traducción es nuestra.",
+  translationNote: "Lo que dijo Joni fue dicho en inglés. La traducción es nuestra.",
 };

@@ -39,8 +39,13 @@ export const DUKE = "hejira-duke";
 export const BOSTON = "furry-boston";
 /** "Black Crow" at Fort Worth, on the same stage as FORT_WORTH and from the same publication. */
 export const CROW_LIVE = "black-crow-fort-worth";
-/** Other nights of a song. Whoever asks for one does not want any other song instead. */
-export const NIGHTS: Record<string, { song: string; place: string; year: number }> = {
+/**
+ * Sharon Bell herself, the Sharon of the song: "Both Sides Now", on the record that she made in 1979 as Sharon Veer.
+ * Shared by Prairie to Pine, not by her, and like Augusta it could be taken down. jonimitchell.com lists the recording.
+ */
+export const SHARON_RECORD = "sharon-record";
+/** Other nights of a song, or with a title, another song that belongs to its story. Whoever asks for one does not want any other song instead. */
+export const NIGHTS: Record<string, { song: string; title?: string; place: string; year: number }> = {
   [AUGUSTA]: { song: "coyote", place: "Augusta", year: 1975 },
   [TORONTO]: { song: "coyote", place: "Toronto", year: 1975 },
   [MONTREAL]: { song: "coyote", place: "Montreal", year: 1975 },
@@ -48,6 +53,7 @@ export const NIGHTS: Record<string, { song: string; place: string; year: number 
   [DUKE]: { song: "hejira", place: "Durham", year: 1976 },
   [BOSTON]: { song: "furry", place: "Boston", year: 1976 },
   [CROW_LIVE]: { song: "black-crow", place: "Fort Worth", year: 1976 },
+  [SHARON_RECORD]: { song: "sharon", title: "Both Sides Now", place: "Sharon Veer", year: 1979 },
 };
 
 const VIDEOS: Record<string, string> = {
@@ -67,6 +73,7 @@ const VIDEOS: Record<string, string> = {
   [DUKE]: "tm4wFvl1-2Y",
   [BOSTON]: "PW2kb_QGO7o",
   [CROW_LIVE]: "4A01jxiPzls",
+  [SHARON_RECORD]: "Ld3hyRfgXiQ",
 };
 
 export interface Radio {

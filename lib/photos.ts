@@ -434,15 +434,6 @@ export const PHOTOS = {
     creditUrl: `${COMMONS}Central_Park_Wollman_Rink.jpg`,
     position: "center 85%",
   },
-  maidstone: {
-    src: "/photos/notes/maidstone.webp",
-    width: 1200,
-    height: 748,
-    alt: "A wide, quiet street with low shops under a big sky",
-    caption: "Main Street in Maidstone, Saskatchewan, in 2016.",
-    credit: "Canadian2006. CC BY-SA 4.0",
-    creditUrl: `${COMMONS}Maidstone_Saskatchewan_2016.jpg`,
-  },
   crow: {
     src: "/photos/notes/crow.webp",
     width: 1200,

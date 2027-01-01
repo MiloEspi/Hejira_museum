@@ -403,8 +403,6 @@ export const TEXTS: Record<string, string> = {
     "Una enfermedad con momentos de mucha euforia y otros de mucha tristeza. Se puede tratar, y no es culpa de nadie.",
 
   // Keywords: Song for Sharon
-  "A wide, quiet street with low shops under a big sky": "Una calle ancha y tranquila, con tiendas bajas, bajo un cielo enorme",
-  "Main Street in Maidstone, Saskatchewan, in 2016.": "La calle principal de Maidstone, Saskatchewan, en 2016.",
   "An orange ferry on the water, with the Statue of Liberty behind it": "Un ferry naranja en el agua, con la Estatua de la Libertad detrás",
   "The Staten Island Ferry. From the deck you pass the Statue of Liberty.":
     "El ferry de Staten Island. Desde la cubierta se ve pasar la Estatua de la Libertad.",
@@ -418,6 +416,7 @@ export const TEXTS: Record<string, string> = {
   "A lone wooden grain elevator on flat brown prairie under a pale, foggy sky":
     "Un silo de madera solo en la pradera plana y marrón, bajo un cielo pálido con niebla",
   "Not Baljennie, but the same province: an elevator in the ice fog.": "No es Baljennie, pero sí la misma provincia: un silo en la niebla helada.",
+  "About four hundred people, one church, and a train that came round the bend.": "Unas cuatrocientas personas, una iglesia y un tren que aparecía por la curva.",
   "Tall wooden buildings beside the railway, where farmers kept the grain until the train came.":
     "Construcciones altas de madera al lado de las vías, donde los granjeros guardaban el grano hasta que venía el tren.",
   "A large pear-shaped instrument with a long neck, leaning on a park bench":
@@ -758,6 +757,8 @@ export const TEXTS: Record<string, string> = {
     "una vitrina con un vestido de novia de encaje blanco en un maniquí, y el reflejo de una mujer que pasa",
   "a fortune teller’s window at night: a neon hand, a curtain and one lit candle":
     "la ventana de una adivina de noche: una mano de neón, una cortina y una vela encendida",
+  "two little girls, from behind, wave at the steam train that comes into their prairie town at sunset":
+    "dos niñas de espaldas saludan al tren de vapor que llega a su pueblo de la pradera al atardecer",
   "a girl on a swing beside the railroad tracks of a small prairie town, with grain elevators far away":
     "una niña en un columpio junto a las vías del tren de un pueblo de la pradera, con silos de granos a lo lejos",
   "a woman’s arm with a diamond snake wound around it, reaching for a red apple":

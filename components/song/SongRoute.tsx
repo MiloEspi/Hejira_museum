@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SongPageLayout from "./SongPageLayout";
 import Encounter from "@/components/encounter/Encounter";
+import Friend from "@/components/encounter/sharon/Friend";
 import Flight from "@/components/encounter/black-crow/Flight";
 import BlueMotelRoom from "@/components/encounter/blue-motel/BlueMotelRoom";
 import CapeWings from "@/components/encounter/CapeWings";
@@ -73,6 +74,7 @@ export default function SongRoute({ locale, slug }: Props) {
     id: i ? `activity-${i + 1}` : "activity", label: t(label), node,
   }));
   const person = getEncounterIn(locale, slug);
+  const Person = slug === "sharon" ? Friend : Encounter;
   const encounter = person && {
     navLabel: person.navLabel,
     name: person.name,
@@ -80,9 +82,9 @@ export default function SongRoute({ locale, slug }: Props) {
     portrait: person.portrait,
     activities: activities.map(({ id, label }) => ({ id, label, activity: true })),
     node: (
-      <Encounter data={person} locale={locale}>
+      <Person data={person} locale={locale}>
         {activities.map(({ id, node }) => <div key={id} id={id}>{node}</div>)}
-      </Encounter>
+      </Person>
     ),
   };
 
