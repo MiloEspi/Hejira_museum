@@ -48,58 +48,31 @@ export function output(): AudioNode {
   return (out = limit);
 }
 
-/** The two guitars of the record: one on the left and one on the right */
-type Pair = [AudioNode, AudioNode];
-const pairs = new Map<GuitarSound, Pair>();
+const colours = new Map<GuitarSound, AudioNode>();
 const EQ = [["lowshelf", 200, 1], ["peaking", 450, 0.9], ["peaking", 1000, 0.9], ["peaking", 2300, 0.9], ["highshelf", 5000, 1]] as const;
+/** How much of the difference with the record is put on: all of it sounds strange */
+const AS_MEASURED = 0.4;
 
-/** Her colour in one song, and the phase shifter that makes it swirl. Each side turns at its own speed. */
-function pair(sound: GuitarSound): Pair {
-  const known = pairs.get(sound);
+/** Her colour in one song. One guitar and nothing that swirls: two of them, and the effect, sounded like a machine. */
+function colour(sound: GuitarSound): AudioNode {
+  const known = colours.get(sound);
   if (known) return known;
   const audio = audioContext();
-  const guitar = (side: number, turns: number) => {
-    const start = audio.createGain();
-    start.gain.value = 10 ** (sound.level / 20);
-    let last: AudioNode = start;
-    const then = (node: AudioNode) => { last.connect(node); last = node; };
-    EQ.forEach(([type, frequency, width], i) => {
-      const band = audio.createBiquadFilter();
-      band.type = type;
-      band.frequency.value = frequency;
-      band.Q.value = width;
-      band.gain.value = sound.eq[i];
-      then(band);
-    });
-    const pan = audio.createStereoPanner();
-    pan.pan.value = side;
-    const dry = audio.createGain();
-    dry.gain.value = 0.62;
-    last.connect(dry).connect(pan);
-
-    const turn = audio.createOscillator();
-    const depth = audio.createGain();
-    turn.frequency.value = turns;
-    depth.gain.value = 1300;
-    turn.connect(depth);
-    turn.start();
-    for (const frequency of [500, 800, 1300, 2100]) {
-      const shift = audio.createBiquadFilter();
-      shift.type = "allpass";
-      shift.frequency.value = frequency;
-      shift.Q.value = 0.6;
-      depth.connect(shift.detune);
-      then(shift);
-    }
-    const wet = audio.createGain();
-    wet.gain.value = 0.5;
-    last.connect(wet).connect(pan);
-    pan.connect(output());
-    return start;
-  };
-  const made: Pair = [guitar(-0.6, 0.31), guitar(0.6, 0.43)];
-  pairs.set(sound, made);
-  return made;
+  const start = audio.createGain();
+  start.gain.value = 10 ** (sound.level / 20);
+  let last: AudioNode = start;
+  EQ.forEach(([type, frequency, width], i) => {
+    const band = audio.createBiquadFilter();
+    band.type = type;
+    band.frequency.value = frequency;
+    band.Q.value = width;
+    band.gain.value = sound.eq[i] * AS_MEASURED;
+    last.connect(band);
+    last = band;
+  });
+  last.connect(output());
+  colours.set(sound, start);
+  return start;
 }
 
 /** Load an instrument before it is needed. It can be called many times. */
@@ -128,17 +101,19 @@ function quiet(voice: Voice, at: number) {
 
 interface Options {
   instrument?: Instrument;
-  /** Play it as on the record: her colour in that song, twice, and never quite together */
+  /** Play it with her colour and her tuning in that song */
   sound?: GuitarSound;
   /** From 0 to 1 */
   strength?: number;
   /** Seconds from now */
   delay?: number;
+  /** Seconds until the finger stops it. Left out: it rings until it dies away. */
+  lasts?: number;
   /** "neck/3": a real string can't play two notes at once, so a new one stops the last */
   string?: string;
 }
 
-export async function pluck(hz: number, { instrument = "guitar", sound, strength = 1, delay = 0, string = "" }: Options = {}) {
+export async function pluck(hz: number, { instrument = "guitar", sound, strength = 1, delay = 0, lasts, string = "" }: Options = {}) {
   const audio = audioContext();
   const group = string.split("/")[0];
   const stopped = stops.get(group);
@@ -152,37 +127,27 @@ export async function pluck(hz: number, { instrument = "guitar", sound, strength
   const gain = audio.createGain();
   // No two touches of a finger are the same
   gain.gain.value = VOLUME[instrument] * strength * (0.88 + Math.random() * 0.12);
-  // The second time she played it, it was a little later and a little off, from another recording
-  const takes = sound
-    ? [{ recording: byDistance[0], off: -0.03, late: 0 }, { recording: byDistance[1], off: 0.04, late: 0.012 + Math.random() * 0.01 }]
-    : [{ recording: byDistance[0], off: 0, late: 0 }];
-  const split = sound ? audio.createChannelMerger(2) : null;
-  const sources = takes.map(({ recording, off, late }, take) => {
-    const source = audio.createBufferSource();
-    source.buffer = recordings.get(recording)!;
-    source.playbackRate.value = 2 ** ((note + off - recording) / 12);
-    if (split) source.connect(split, 0, take);
-    else source.connect(gain);
-    source.start(at + late);
-    return source;
-  });
-  if (sound && split) {
-    const sides = audio.createChannelSplitter(2);
+  const recording = byDistance[0];
+  const source = audio.createBufferSource();
+  source.buffer = recordings.get(recording)!;
+  source.playbackRate.value = 2 ** ((note - recording) / 12);
+  if (sound) {
     // A soft touch also sounds darker
     const tone = audio.createBiquadFilter();
     tone.type = "lowpass";
     tone.Q.value = 0.5;
     tone.frequency.value = 1200 + 8000 * strength ** 2;
-    split.connect(gain).connect(tone).connect(sides);
-    pair(sound).forEach((side, take) => sides.connect(side, take));
+    source.connect(tone).connect(gain).connect(colour(sound));
   } else {
-    gain.connect(output());
+    source.connect(gain).connect(output());
   }
+  source.start(at);
 
   if (string) for (const voice of voices) if (voice.string === string && voice.at <= at) quiet(voice, at);
-  const voice: Voice = { string, at, gain, sources };
+  const voice: Voice = { string, at, gain, sources: [source] };
   voices.add(voice);
-  sources[0].onended = () => voices.delete(voice);
+  if (lasts !== undefined) quiet(voice, at + lasts);
+  source.onended = () => voices.delete(voice);
 }
 
 /** A hand flat on the strings: stops "neck/0", "neck/1"... and the notes that were still to come */

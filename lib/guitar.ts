@@ -3,11 +3,24 @@ const LIBRARY = "https://jonimitchell.com/library/view.cfm?id=";
 
 interface Source { name: string; url: string }
 
+/** A stretch of a YouTube video, in seconds */
+export interface Clip {
+  video: string;
+  from: number;
+  until: number;
+  who: string;
+  what: string;
+  /** Where each chord of the move sounds, in the order of its shapes. null: it isn’t in the video without a voice. */
+  chords?: ([from: number, until: number] | null)[];
+}
+
 export interface Move {
   title: string;
   text: string;
   /** The fret of each string, from the thickest: "557755". With spaces when a fret has two digits. x is a string she doesn't play. */
   shapes: { frets: string; says: string; /** How long it lasts, in sixteenths: 16 when it isn’t said */ steps?: number }[];
+  /** Someone playing it, to hear it on a real guitar */
+  clip?: Clip;
 }
 
 export interface SongGuitar {
@@ -91,11 +104,13 @@ export const GUITARS: Record<string, SongGuitar> = {
     moves: [
       {
         title: "Yes, maybe, yes, maybe",
+        clip: { video: "QJN5yw-e1Ao", from: 0.7, until: 13.6, who: "JustinGuitar", what: "These chords", chords: [[0.7, 2.3], [2.3, 6.9], [6.9, 8.6], [8.6, 13.6]] },
         text: "The song starts like this, and keeps coming back to it.",
         shapes: [{ frets: "002220", says: "answers", steps: 10 }, { frets: "000000", says: "asks", steps: 6 }, { frets: "002220", says: "answers", steps: 10 }, { frets: "000000", says: "asks", steps: 6 }],
       },
       {
         title: "One finger asks, two more answer",
+        clip: { video: "VoMa_HZOiGE", from: 45, until: 53.5, who: "Am Ramone", what: "These chords", chords: [[45, 46.3], [46.3, 47.7], [47.7, 48.6], [48.6, 53.5]] },
         text: "One finger flat across the six strings, and then two fingertips. She does it here, moves down two frets, and does it again. You can find this little gesture in six of the nine songs.",
         shapes: [{ frets: "777777", says: "asks" }, { frets: "779977", says: "answers" }, { frets: "555555", says: "asks" }, { frets: "557755", says: "answers" }],
       },
@@ -121,11 +136,13 @@ export const GUITARS: Record<string, SongGuitar> = {
     moves: [
       {
         title: "Taking off",
+        clip: { video: "03IfnAry5hE", from: 45.1, until: 56.5, who: "Shutup & Play", what: "These chords", chords: [[45.1, 47.5], [47.5, 49.6], [49.6, 56.5]] },
         text: "The start of the song. Her hand climbs the neck while the two thin strings stay open, until the last chord. The ground gets further away.",
         shapes: [{ frets: "222100", says: "on the ground" }, { frets: "444300", says: "higher" }, { frets: "555555", says: "in the air" }],
       },
       {
         title: "False alarm",
+        clip: { video: "03IfnAry5hE", from: 50.5, until: 59.6, who: "Shutup & Play", what: "These chords", chords: [[50.5, 57.4], [57.4, 59.6]] },
         text: "One finger flat, and then nothing. The hand comes off, and the guitar goes on by itself.",
         shapes: [{ frets: "555555", says: "holds" }, { frets: "000000", says: "lets go" }],
       },
@@ -149,11 +166,13 @@ export const GUITARS: Record<string, SongGuitar> = {
     moves: [
       {
         title: "Walking in",
+        clip: { video: "9ENStxQiF5s", from: 29.9, until: 41.3, who: "Jerry’s Guitar Bar", what: "These chords", chords: [[29.9, 32.2], [32.2, 34.4], [34.4, 41.3]] },
         text: "The start of the song. Two thick strings alone, one step, another step, and then the bright ones join in.",
         shapes: [{ frets: "33xxxx", says: "a step", steps: 8 }, { frets: "55xxxx", says: "a step", steps: 8 }, { frets: "777000", says: "everything" }],
       },
       {
         title: "The finger that won’t stay",
+        clip: { video: "9ENStxQiF5s", from: 13.7, until: 29.5, who: "Jerry’s Guitar Bar", what: "These chords", chords: [[13.7, 18.9], [18.9, 24.9], [24.9, 29.5]] },
         text: "She lets one string go, and two notes rub against each other. She presses it again, and they stop. She does this under the verses.",
         shapes: [{ frets: "002220", says: "sweet" }, { frets: "002020", says: "sour" }, { frets: "002220", says: "sweet" }],
       },
@@ -179,11 +198,13 @@ export const GUITARS: Record<string, SongGuitar> = {
     moves: [
       {
         title: "Four moods",
+        clip: { video: "IheCd8POSS8", from: 10, until: 19, who: "JK Jones", what: "These chords", chords: [[10, 12], [12, 13.6], [13.6, 16.5], [16.5, 19]] },
         text: "Two fingers walk up the neck, and then the whole hand. The two strings on the outside never change.",
         shapes: [{ frets: "002200", says: "empty" }, { frets: "005500", says: "sad" }, { frets: "007700", says: "asks" }, { frets: "099990", says: "happy" }],
       },
       {
         title: "One finger asks, and nobody answers",
+        clip: { video: "IheCd8POSS8", from: 2.5, until: 10, who: "JK Jones", what: "These chords", chords: [[2.5, 5.3], [5.3, 10]] },
         text: "In {Hejira|hejira} the same two fingertips bring an answer. Here they bring an empty chord, not happy and not sad. It’s under the line about what a strange boy he is.",
         shapes: [{ frets: "555555", says: "asks" }, { frets: "557755", says: "won’t say" }],
       },
@@ -209,11 +230,13 @@ export const GUITARS: Record<string, SongGuitar> = {
     moves: [
       {
         title: "The road",
+        clip: { video: "2bem4OBjrDs", from: 6.3, until: 30.1, who: "Jerry’s Guitar Bar", what: "These chords", chords: [[6.3, 13.2], [13.2, 18.9], [18.9, 24.4], [24.4, 30.1]] },
         text: "The start of the song. Three strings go one fret up and one fret back. The other three never stop.",
         shapes: [{ frets: "222000", says: "back" }, { frets: "333000", says: "up" }, { frets: "222000", says: "back" }, { frets: "333000", says: "up" }],
       },
       {
         title: "One finger asks, two more answer",
+        clip: { video: "2bem4OBjrDs", from: 35.8, until: 46.8, who: "Jerry’s Guitar Bar", what: "These chords", chords: [[35.8, 38.6], [38.6, 41.2], [41.2, 44.1], [44.1, 46.8]] },
         text: "One finger flat across the six strings, and then two fingertips. The answer lasts a moment, and she asks again. You can find this little gesture in six of the nine songs.",
         shapes: [{ frets: "555555", says: "asks" }, { frets: "557755", says: "answers" }, { frets: "555555", says: "asks" }, { frets: "557755", says: "answers" }],
       },
@@ -239,11 +262,13 @@ export const GUITARS: Record<string, SongGuitar> = {
     moves: [
       {
         title: "Home, and not home",
+        clip: { video: "Tx9omIXBPt8", from: 22.2, until: 33.8, who: "Jerry’s Guitar Bar", what: "These chords", chords: [[22.2, 24], [24, 29.7], [29.7, 31], [31, 33.8]] },
         text: "This is what you hear between one line and the next.",
         shapes: [{ frets: "002220", says: "home", steps: 10 }, { frets: "000000", says: "asks", steps: 6 }, { frets: "002220", says: "home", steps: 10 }, { frets: "000000", says: "asks", steps: 6 }],
       },
       {
         title: "One finger asks, two more almost answer",
+        clip: { video: "Tx9omIXBPt8", from: 33.4, until: 47.9, who: "Jerry’s Guitar Bar", what: "These chords", chords: [[33.4, 36.5], [36.5, 39], [42.9, 45.6], [45.6, 47.9]] },
         text: "The same gesture as in {Hejira|hejira}. But here one string still rubs against the answer. Then she says it again, lower.",
         shapes: [{ frets: "777777", says: "asks" }, { frets: "779977", says: "almost" }, { frets: "555555", says: "asks" }, { frets: "557755", says: "almost" }],
       },
@@ -267,11 +292,13 @@ export const GUITARS: Record<string, SongGuitar> = {
     moves: [
       {
         title: "The dive",
+        clip: { video: "-D_gAJaTe8o", from: 20.3, until: 31.6, who: "Ezra Barnett Gildesgame", what: "These chords", chords: [[20.3, 22.5], [22.5, 25.4], [25.4, 31.6]] },
         text: "When the crow dives, her hand does too: fret eight, fret one, and then nothing at all.",
         shapes: [{ frets: "888888", says: "high", steps: 8 }, { frets: "111111", says: "low", steps: 8 }, { frets: "000000", says: "the ground" }],
       },
       {
         title: "The growl",
+        clip: { video: "-D_gAJaTe8o", from: 37.3, until: 59.8, who: "Ezra Barnett Gildesgame", what: "These chords", chords: [[37.3, 41.6], [41.6, 48.6], [48.6, 55.4], [55.4, 59.8]] },
         text: "One finger flat, and she lets go. The song starts from this drop, and lives on it.",
         shapes: [{ frets: "555555", says: "holds", steps: 8 }, { frets: "000000", says: "growls", steps: 8 }, { frets: "555555", says: "holds", steps: 8 }, { frets: "000000", says: "growls", steps: 8 }],
       },
@@ -295,11 +322,13 @@ export const GUITARS: Record<string, SongGuitar> = {
     moves: [
       {
         title: "When she asks if he will still love her",
+        clip: { video: "WaPg2cNVZrw", from: 37.7, until: 51.3, who: "Antelodic", what: "These chords", chords: [[37.7, 41], [41, 44.6], [44.6, 48], [48, 51.3]] },
         text: "The guitar asks with her, and ends up on the open strings. Then two fingertips, and it lands.",
         shapes: [{ frets: "333333", says: "asks", steps: 8 }, { frets: "335533", says: "almost", steps: 8 }, { frets: "000000", says: "asks", steps: 8 }, { frets: "002200", says: "answers", steps: 8 }],
       },
       {
         title: "One finger asks, two more answer",
+        clip: { video: "WaPg2cNVZrw", from: 13.5, until: 21.7, who: "Antelodic", what: "These chords", chords: [[13.5, 16.5], [16.5, 21.7]] },
         text: "One finger flat across the six strings, and then two fingertips. You can find this little gesture in six of the nine songs.",
         shapes: [{ frets: "555555", says: "asks", steps: 8 }, { frets: "557755", says: "answers", steps: 8 }],
       },
@@ -326,11 +355,13 @@ export const GUITARS: Record<string, SongGuitar> = {
     moves: [
       {
         title: "Up the neck and back",
+        clip: { video: "iZrh5TG9eoM", from: 22.1, until: 32.2, who: "Sue Tierney", what: "These chords", chords: [[22.1, 25.9], [25.9, 29.8], [29.8, 32.2]] },
         text: "This is most of the verse. Her hand goes up with the two thin strings ringing, and comes down to one flat finger: a simple, clear chord.",
         shapes: [{ frets: "777600", says: "hazy" }, { frets: "10 10 10 9 0 0", says: "higher" }, { frets: "777777", says: "clear" }],
       },
       {
         title: "The same trick, turned around",
+        clip: { video: "iZrh5TG9eoM", from: 11.7, until: 21.2, who: "Sue Tierney", what: "These chords", chords: [[11.7, 14.3], [14.3, 21.2]] },
         text: "In {Hejira|hejira} two fingertips bring the answer. Here they are on thinner strings, and they take it away.",
         shapes: [{ frets: "555555", says: "clear" }, { frets: "555775", says: "hazy" }],
       },

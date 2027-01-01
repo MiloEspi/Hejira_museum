@@ -101,12 +101,12 @@ export default function Guitar({ slug }: { slug: string }) {
           <summary>How we know</summary>
           <p>
             Joni writes this tuning as <b className="guitar__notation">{notation}</b>: the lowest note, and then the fret where each string gives you the
-            next one. The tunings and the chords come from people who worked them out by ear and shared them on her site. The numbers under each chord are
-            frets, from the thickest string to the thinnest, and a zero is a string left open.
+            next one. The tunings and the chords come from people who worked them out by ear and shared them on her site. The drawings under each gesture show where her
+            fingers go.
           </p>
           <p>
-            When you touch the neck, a chord or what her hand does, you hear another guitar: a real one, recorded note by note, but it isn’t hers. We measured the record to bring it closer: the pitch, the speed,
-            the colour, the two guitars that never quite match and the swirl. What her hand does is played stroke by stroke as we measured it: the moment, the strings and how hard.
+            When you touch the neck, you hear another guitar: a real one, recorded note by note, but it isn’t hers. We measured the record to bring it closer: the pitch, the speed and
+            the colour. We left out the second guitar and the swirl of the record, so that you hear each stroke. Under what her hand does, each chord plays its moment in a video by somebody who plays the song, on YouTube. It isn’t Joni. We found those moments by comparing the notes, so some may be a little early or late.
           </p>
           <p>
             The chords that go with the record were found by measuring those thirty seconds and comparing them with the written ones. Where she changes fast, or where

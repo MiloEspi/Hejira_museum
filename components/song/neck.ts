@@ -14,3 +14,18 @@ export const letter = (note: string) => note.slice(0, -1).replace("b", "♭");
 /** "557755", or "10 10 10 9 0 0" when a fret has two digits */
 export const toFrets = (shape: string): Fret[] =>
   (shape.includes(" ") ? shape.split(" ") : [...shape]).map((fret) => (fret === "x" ? null : Number(fret)));
+
+/** Where her fingers are. Row 0 is the thinnest string. A flat finger goes on under the ones that press further up. */
+export function fingers(frets: Fret[]) {
+  const rows = [...frets].reverse();
+  const found: { fret: number; row: number; size: number }[] = [];
+  rows.forEach((fret, row) => {
+    if (!fret || found.some((one) => one.fret === fret && row < one.row + one.size)) return;
+    let size = 1;
+    for (let next = row + 1; next < rows.length && (rows[next] ?? 0) >= fret; next++) {
+      if (rows[next] === fret) size = next - row + 1;
+    }
+    found.push({ fret, row, size });
+  });
+  return found;
+}
