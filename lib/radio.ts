@@ -27,12 +27,15 @@ export const TORONTO = "coyote-toronto";
  * Published by her label in "Joni Mitchell Archives, Vol. 4" (2024).
  */
 export const FORT_WORTH = "sharon-fort-worth";
+/** "Black Crow" on that same stage, and from the same publication. */
+export const CROW_LIVE = "black-crow-fort-worth";
 /** Other nights of a song. Whoever asks for one does not want any other song instead. */
 export const NIGHTS: Record<string, { song: string; place: string; year: number }> = {
   [AUGUSTA]: { song: "coyote", place: "Augusta", year: 1975 },
   [TORONTO]: { song: "coyote", place: "Toronto", year: 1975 },
   [MONTREAL]: { song: "coyote", place: "Montreal", year: 1975 },
   [FORT_WORTH]: { song: "sharon", place: "Fort Worth", year: 1976 },
+  [CROW_LIVE]: { song: "black-crow", place: "Fort Worth", year: 1976 },
 };
 
 const VIDEOS: Record<string, string> = {
@@ -49,6 +52,7 @@ const VIDEOS: Record<string, string> = {
   [TORONTO]: "tdg31R8Tf_c",
   [MONTREAL]: "EhlKHPpFvS0",
   [FORT_WORTH]: "vYQtbG5drBs",
+  [CROW_LIVE]: "4A01jxiPzls",
 };
 
 export interface Radio {

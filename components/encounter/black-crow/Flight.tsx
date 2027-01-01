@@ -8,7 +8,8 @@ import { clock, useRadio } from "@/lib/radio";
 import { BELOW, COVERED, isStill, startsOf, useMoveSong, useSongClock } from "../song/clock";
 import Listen from "../song/Listen";
 import SungLine from "../song/SungLine";
-import { NOTES, RIDES, noteAt, noteOf } from "./notes";
+import LiveCrow from "./LiveCrow";
+import { NOTES, PARTS, noteAt, noteOf, partAt, stopsOf } from "./notes";
 import { FROM, LAST } from "./path";
 import type { Spots, Thing, World } from "./world";
 import "@/styles/black-crow.css";
@@ -16,16 +17,21 @@ import "@/styles/black-crow.css";
 const SONG = "black-crow";
 const LINES = lyrics[SONG].flat();
 const STARTS = startsOf(SONG);
-/** Between these two lines the guitar is alone, and there is nothing to read */
-const ALONE = [46.2, STARTS[8] - 0.2];
-const THINGS: Thing[] = ["ferry", "train", "plane", "car", "taxi", "shiny", "her", "crow"];
+/** In between, nobody sings, and there is nothing to read */
+const ALONE = [[46.2, STARTS[8] - 0.2], [161.5, STARTS[32] - 0.2], [203, LAST + 1]];
+const THINGS: Thing[] = ["ferry", "train", "plane", "car", "taxi", "shiny", "her", "song", "man", "prize", "drug", "mirror", "window", "skater", "crow"];
+const SHINES: Thing[] = ["song", "man", "prize", "drug"];
 /** The fastest that it flies by itself, in seconds of the song for each second */
 const RUN = 14;
 const STROLL = 7;
+/** With the line in the hand it goes as fast as this */
+const PULL = 50;
+/** Further than this, in seconds, it doesn’t fly there: the picture goes dark for a moment */
+const LEAP = 22;
 
-const lineAt = (second: number) => (second > ALONE[0] && second < ALONE[1] ? -1 : STARTS.findLastIndex((start) => second >= start - 0.05));
+const lineAt = (second: number) => (ALONE.some(([from, to]) => second > from && second < to) ? -1 : STARTS.findLastIndex((start) => second >= start - 0.05));
 
-/** The journey of the song from the height of the crow: he flies with it, and she goes below, from a ferry to a train. */
+/** The whole song from the height of the crow: the ways out of her house, the night and what shines in it, the bathroom, and the sky. */
 export default function Flight() {
   const t = useT();
   const view = useRef<HTMLDivElement>(null);
@@ -43,7 +49,7 @@ export default function Flight() {
   const [failed, setFailed] = useState(false);
 
   /** Where it is, in seconds of the song, and where it goes. It lives outside React: it changes at every frame. */
-  const flight = useRef({ now: 6, goal: 6, speed: 0, limit: RUN, lean: 0, pull: 0, time: 0, held: false, free: true, awake: () => {} });
+  const flight = useRef({ now: 6, goal: 6, speed: 0, limit: RUN, lean: 0, pull: 0, time: 0, held: false, free: true, leaping: false, awake: () => {} });
   const playing = useRadio((r) => r.slug === SONG && r.status === "playing");
   const sounding = useRef(playing);
   useEffect(() => { sounding.current = playing; flight.current.awake(); }, [playing]);
@@ -51,7 +57,16 @@ export default function Flight() {
   const go = useCallback((second: number, limit = RUN) => {
     const f = flight.current;
     f.goal = Math.min(LAST, Math.max(FROM, second));
-    f.limit = limit;
+    f.limit = f.held ? PULL : limit;
+    if (!f.held && !f.leaping && Math.abs(f.goal - f.now) > LEAP) {
+      f.leaping = true;
+      window.setTimeout(() => {
+        f.leaping = false;
+        f.now = f.goal;
+        f.speed = 0;
+        f.awake();
+      }, isStill() ? 0 : 260);
+    }
     f.awake();
   }, []);
 
@@ -76,6 +91,7 @@ export default function Flight() {
     if (!f.held) return;
     f.held = false;
     f.free = !moveSong(f.goal);
+    go(f.goal);
   };
   /** Goes to look at one thing, slowly, and tells about it */
   const visit = (i: number, fly = true) => {
@@ -89,7 +105,16 @@ export default function Flight() {
   /** On the drawing, what is touched is already there: it only stops to be looked at */
   const touch = (thing: Thing) => {
     const i = noteOf(thing);
-    visit(i, thing !== "crow" && !sounding.current);
+    // The four stars of the night are seen from far away: he goes down to them, and the song with him
+    visit(i, thing !== "crow" && (!sounding.current || (SHINES.includes(thing) && Math.abs(flight.current.now - NOTES[i].look) > 2.5)));
+  };
+
+  const openPart = (i: number) => {
+    const f = flight.current;
+    setOpen(-1);
+    f.free = !moveSong(PARTS[i].go);
+    go(PARTS[i].go);
+    bring();
   };
 
   useEffect(() => {
@@ -118,15 +143,21 @@ export default function Flight() {
     const step = (now: number) => {
       request = 0;
       if (!world || !seen) return;
-      const passed = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
+      const whole = Math.min(2, last ? (now - last) / 1000 : 1 / 60);
+      const passed = Math.min(0.05, whole);
 
       // With the song it keeps its time exactly; if it is behind, or ahead, it gets there without any jump
       const withSong = sounding.current && !f.free && !f.held && f.goal < LAST;
-      const gap = f.goal - f.now;
-      const wish = Math.max(-f.limit, Math.min(f.limit, gap * (f.held ? 9 : 3.2))) + (withSong ? 1 : 0);
-      f.speed += (wish - f.speed) * (1 - Math.exp(-(f.held ? 18 : 9) * passed));
-      f.now = Math.min(LAST, Math.max(FROM, f.now + f.speed * passed));
-      const resting = !withSong && Math.abs(gap) < 0.004 && Math.abs(f.speed) < 0.02;
+      // In small steps, so that a computer that stops for a moment doesn’t leave him behind
+      let gap = f.goal - f.now;
+      for (let left = whole; left > 1e-4 && !f.leaping; left -= 0.03) {
+        const bit = Math.min(0.03, left);
+        gap = f.goal - (withSong ? left - bit : 0) - f.now;
+        const wish = Math.max(-f.limit, Math.min(f.limit, gap * (f.held ? 9 : 3.2))) + (withSong ? 1 : 0);
+        f.speed += (wish - f.speed) * (1 - Math.exp(-(f.held ? 18 : 9) * bit));
+        f.now = Math.min(LAST, Math.max(FROM, f.now + f.speed * bit));
+      }
+      const resting = !withSong && !f.leaping && Math.abs(gap) < 0.004 && Math.abs(f.speed) < 0.02;
       if (resting) { f.now = f.goal; f.speed = 0; }
       f.lean += (f.pull - f.lean) * (1 - Math.exp(-3.4 * passed));
       const leaning = Math.abs(f.pull - f.lean) > 0.002;
@@ -134,6 +165,7 @@ export default function Flight() {
       if (lively || !resting) f.time += passed * (still ? 0.6 : 1);
 
       mark(world.draw(f.now, f.lean * (still ? 0.6 : 1), f.time));
+      box.classList.toggle("flight__view--leap", f.leaping || world.waits(f.now));
 
       if (slider.current && !(f.held && document.activeElement === slider.current)) slider.current.value = String(f.now);
       const time = clock(f.now);
@@ -147,7 +179,8 @@ export default function Flight() {
 
       // A slow computer gets a drawing with fewer dots
       if (last && !resting) {
-        slow = now - last > 27 ? slow + 1 : Math.max(0, slow - 0.5);
+        // (a page out of sight is slow too, but fewer dots don’t help it)
+        slow = now - last > 27 && now - last < 250 ? slow + 1 : Math.max(0, slow - 0.5);
         if (slow > 24 && density > 0.8) { slow = 0; density = Math.max(0.75, density * 0.8); world.resize(box.clientWidth, box.clientHeight, density); }
       }
       const more = !resting || leaning || lively;
@@ -163,13 +196,14 @@ export default function Flight() {
         if (gone) return;
         const small = window.matchMedia("(max-width: 860px)").matches;
         density = Math.min(window.devicePixelRatio, small ? 1.75 : 2);
-        const round = createWorld(canvas.current!, small);
+        const round = createWorld(canvas.current!, small, still);
         world = round;
         canvas.current!.addEventListener("webglcontextlost", () => { if (!gone) setFailed(true); }, { once: true });
         await round.ready;
         if (gone) return;
         fit();
         setLoaded(true);
+        round.whole.then(() => f.awake(), (error) => { f.awake(); console.warn("The second half of the flight can’t be drawn:", error); });
       } catch (error) {
         console.warn("The flight can’t be drawn:", error);
         if (!gone) setFailed(true);
@@ -234,7 +268,9 @@ export default function Flight() {
     go(to[e.key]);
   };
 
-  const told = NOTES[open < 0 ? note : open];
+  const shown = open < 0 ? note : open;
+  const told = NOTES[shown];
+  const part = partAt(told.from);
   return (
     <div className="flight">
       <div className="flight__intro">
@@ -254,7 +290,7 @@ export default function Flight() {
         >
           {failed
             ? <Image src="/illustrations/black-crow.webp" alt={t("A crow dives over the water. Behind it there are a ferry and a seaplane.")} fill sizes="100vw" className="flight__still" />
-            : <canvas ref={canvas} role="img" aria-label={t("A drawing seen from above, that moves with the song: a crow flies over a wooded coast, a ferry, a highway, a seaplane, a city and a train.")} />}
+            : <canvas ref={canvas} role="img" aria-label={t("A drawing seen from above, that moves with the song: a crow flies over a wooded coast, a ferry, a highway, a seaplane, a city and a train. Then come the night, a bathroom at dawn, the open sky and a frozen lake.")} />}
           {!failed && THINGS.map((thing) => (
             <button
               key={thing} type="button" ref={(el) => { spots.current[thing] = el; }} className={`flight__spot flight__spot--${thing}`} style={{ visibility: "hidden" }}
@@ -266,10 +302,10 @@ export default function Flight() {
         <div className="flight__desk">
           <SungLine line={line < 0 ? undefined : LINES[line]} />
           <ol className="flight__rides">
-            {RIDES.map((i, n) => (
+            {stopsOf(part).map((i, n) => (
               <li key={i}>
-                <button type="button" aria-pressed={open === i} className={(open < 0 ? note : open) === i ? "is-on" : undefined} onClick={() => visit(i)}>
-                  <span aria-hidden="true">{n + 1}</span> {t(NOTES[i].ride!)}
+                <button type="button" aria-pressed={open === i} className={shown === i ? "is-on" : undefined} onClick={() => visit(i)}>
+                  {!part && <span aria-hidden="true">{n + 1} </span>}{t(NOTES[i].stop!)}
                 </button>
               </li>
             ))}
@@ -288,9 +324,16 @@ export default function Flight() {
           <div className="flight__note" aria-live={playing ? "off" : "polite"}>
             <h4>{t(told.title)}</h4>
             <p>{t(told.text)}</p>
+            {told.thing === "skater" && <p><a href="#activity-2" className="flight__next">{t("Open her cape yourself")} ↓</a></p>}
           </div>
+          <nav className="flight__parts" aria-label={t("Parts of the flight")}>
+            {PARTS.map(({ name }, i) => (
+              <button key={name} type="button" aria-current={part === i ? "true" : undefined} className={part === i ? "is-on" : undefined} onClick={() => openPart(i)}>{t(name)}</button>
+            ))}
+          </nav>
         </aside>
       </div>
+      <LiveCrow />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 """The flight of "Black Crow": everything is seen from above, and cut out in layers that stand at different heights.
 It writes the sheets of cut-outs (cuts-N.webp) with the place of each one (cuts.json), and the painted ground (ground-N.webp, coast.webp).
 
-    python scripts/ilustracion/black-crow.py public/illustrations/black-crow [cuts|ground|scene] [--draft]
+    python scripts/ilustracion/black-crow.py public/illustrations/black-crow [cuts|late|ground|ice|scene] [--draft]
 
 It needs Chrome, Pillow and numpy. Up is where the crow flies, and the light comes from the upper left.
 The coast is imagined: it is not a map of where her house is."""
@@ -353,15 +353,15 @@ def crow_arm(a):
         for i in range(4): x = 52 + i * 32 + (row % 2) * 14; y = 40 + row * 30; a.add(brush([(x - 12, y), (x, y + 15), (x + 13, y - 2)], 3.2, C(['#6f6986', '#575068', '#837c9a']), 'opacity=".8"'))
 
 # ───────── The sheets ─────────
-def sheets():
-    """Puts the cut-outs one beside the other, and Chrome draws them with their grain"""
-    W = 2048; pad = 6; order = sorted(CELLS, key=lambda c: -c[2]); pages = []; places = {}
+def sheets(cells, first=0, data=DATA, small=False):
+    """Puts the cut-outs one beside the other, and Chrome draws them with their grain. `first` is the number of the first sheet."""
+    W = 2048; pad = 6; order = sorted(cells, key=lambda c: -c[2]); pages = []; places = {}
     for name, w, h, seed, f in order:
         for n, page in enumerate(pages + [None]):
-            if page is None: page = {'x': 0, 'y': 0, 'row': 0, 'items': []}; pages.append(page)
-            if page['x'] + w + pad > W: x, y, row = 0, page['y'] + page['row'], 0
-            else: x, y, row = page['x'], page['y'], page['row']
-            if y + h + pad <= W: page.update(x=x + w + pad, y=y, row=max(row, h + pad)); page['items'].append((x + 3, y + 3, name, w, h, seed, f)); places[name] = [n, x + 3, y + 3, w, h]; break
+            if page is None: page = {'rows': [], 'items': []}; pages.append(page)
+            row = next((q for q in page['rows'] if q[2] >= h + pad and q[1] + w + pad <= W), None); y = sum(q[2] for q in page['rows'])
+            if not row and y + h + pad <= W: row = [y, 0, h + pad]; page['rows'].append(row)      # where it is, how far it is full, and how high
+            if row: x, y = row[1], row[0]; row[1] += w + pad; page['items'].append((x + 3, y + 3, name, w, h, seed, f)); places[name] = [first + n, x + 3, y + 3, w, h]; break
     k = .5 if DRAFT else 1
     def shoot(n):
         out = []
@@ -379,15 +379,19 @@ def sheets():
         for r in (2, 7, 20):
             b = np.asarray(small.filter(ImageFilter.BoxBlur(r)), np.float32); g = b[..., 3:] / 255; ok = (~have) & (g[..., 0] > .02); f[ok] = (b[..., :3] / np.maximum(g, .001))[ok]; have |= ok
         im = Image.merge('RGBA', [*Image.fromarray(np.uint8(np.clip(f, 0, 255))).split(), im.getchannel('A')])
-        im.save(OUT / f'cuts-{n}.webp', quality=84, method=4, exact=True); print(f'cuts-{n}', im.size, (OUT / f'cuts-{n}.webp').stat().st_size // 1024, 'KB', flush=True)
+        q = first + n; im.save(OUT / f'cuts-{q}.webp', quality=84, method=4, exact=True); print(f'cuts-{q}', im.size, (OUT / f'cuts-{q}.webp').stat().st_size // 1024, 'KB', flush=True)
+        if small: im.resize((im.width // 2, im.height // 2), Image.LANCZOS).save(OUT / f'cuts-{q}-small.webp', quality=82, method=4, exact=True)
     DRAWN = {}
-    for name, w, h, seed, f in CELLS: a = Art(w, h, seed); f(a); DRAWN[name] = a
+    for name, w, h, seed, f in cells: a = Art(w, h, seed); f(a); DRAWN[name] = a
     with ThreadPoolExecutor(2) as pool: list(pool.map(shoot, range(len(pages))))
-    DATA.write_text(json.dumps(places, separators=(',', ':')) + '\n', encoding='utf8'); print(len(places), 'cuts in', len(pages), 'sheets')
+    data.write_text(json.dumps(places, separators=(',', ':')) + '\n', encoding='utf8'); print(len(places), 'cuts in', len(pages), 'sheets')
 
 if __name__ == '__main__':
-    OUT.mkdir(parents=True, exist_ok=True); what = [w for w in sys.argv[2:] if w[0] != '-'] or ['cuts', 'ground', 'scene']
-    if 'cuts' in what: sheets()
+    OUT.mkdir(parents=True, exist_ok=True); what = [w for w in sys.argv[2:] if w[0] != '-'] or ['cuts', 'late', 'ground', 'ice', 'scene']
+    if 'cuts' in what: sheets(CELLS)
     import black_crow_ground as g
+    import black_crow_late as late
+    if 'late' in what: sheets(late.CELLS, 3, DATA.with_name('cuts-late.json'), True)
+    if 'ice' in what: late.ice(OUT)
     if 'ground' in what: g.main(OUT)
     if 'scene' in what: g.write_scene()

@@ -16,7 +16,7 @@ const LONG = [0.2, 0.206, 0.213, 0.22, 0.226, 0.23, 0.231, 0.224, 0.204, 0.168];
 const BROKEN: Record<string, number> = { "1:4": 0.72, "1:7": 0.9, "-1:2": 0.8, "-1:6": 0.78, "1:s3": 0.74, "-1:s6": 0.7 };
 
 export interface Pose {
-  /** 0 is open, 1 is shut to fall */
+  /** 0 is open, 1 is shut to fall, and 1.5 is at rest */
   fold: number;
   /** Where the wings are in their beat, in turns, and how deep they go */
   beat: number;
@@ -31,8 +31,8 @@ export function crowPieces({ fold, beat, depth, brake, look }: Pose): Piece[] {
   const pieces: Piece[] = [];
   const turn = beat * Math.PI * 2;
   // On the way up the wing shuts a little, and its end comes later than its beginning
-  const shut = Math.min(1, fold + Math.max(0, Math.cos(turn)) * depth * 0.2 * (1 - fold));
-  const open = 1 - fold;
+  const shut = fold + Math.max(0, Math.cos(turn)) * depth * 0.2 * Math.max(0, 1 - fold);
+  const open = Math.max(0, 1 - fold);
   const lift = (0.1 + Math.sin(turn) * depth * 0.62) * open + 0.05;
   const late = (Math.sin(turn - 1) * depth * 0.55 - 0.02) * open;
 

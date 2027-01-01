@@ -10,8 +10,12 @@ export const BLACK_CROW = {
     "Para salir de su propia casa necesitaba un ferry, un auto, un hidroavión, un taxi y un tren. Toca play y sobrevuela todo eso con el cuervo. Sin la canción, arrastra el dibujo o la línea de abajo.",
   "Fly with the song": "Volar con la canción",
   "Where the flight is, in the song": "Por dónde va el vuelo, en la canción",
-  "A drawing seen from above, that moves with the song: a crow flies over a wooded coast, a ferry, a highway, a seaplane, a city and a train.":
-    "Un dibujo visto desde arriba, que se mueve con la canción: un cuervo vuela sobre una costa con bosque, un ferry, una carretera, un hidroavión, una ciudad y un tren.",
+  "A drawing seen from above, that moves with the song: a crow flies over a wooded coast, a ferry, a highway, a seaplane, a city and a train. Then come the night, a bathroom at dawn, the open sky and a frozen lake.":
+    "Un dibujo visto desde arriba, que se mueve con la canción: un cuervo vuela sobre una costa con bosque, un ferry, una carretera, un hidroavión, una ciudad y un tren. Después vienen la noche, un baño al amanecer, el cielo abierto y un lago helado.",
+  "Parts of the flight": "Partes del vuelo",
+  "Every shiny thing": "Cada cosa brillante",
+  "The bathroom": "El baño",
+  "The open sky": "El cielo abierto",
   "A crow dives over the water. Behind it there are a ferry and a seaplane.":
     "Un cuervo se lanza sobre el agua. Detrás hay un ferry y un hidroavión.",
   "“Ragged” is old and torn. Look at the gaps in his wings. Move the mouse or your finger, and he leans that way.":
@@ -51,6 +55,67 @@ export const BLACK_CROW = {
   "Which one is home?": "¿Cuál es su casa?",
   "From up here all the roofs look the same. One could be hers. She has been away so long that she’s afraid she won’t know it.":
     "Desde aquí arriba todos los techos son iguales. Uno podría ser el suyo. Lleva tanto tiempo fuera que tiene miedo de no reconocerlo.",
+  "Blue, blue": "Azul, azul",
+  "Now she says it twice: a blue blue sky. In English, “blue” is also sad. The day ends, and the first lamps come on.":
+    "Ahora lo dice dos veces: un cielo azul, azul. En inglés, “blue” también es triste. Termina el día, y se encienden las primeras luces.",
+  "Love and music": "Amor y música",
+  "That is what she has looked for all her life. From up here, a city at night seems to promise both. Four lights shine more than the others. Touch one, and he goes down to it.":
+    "Es lo que ha buscado toda su vida. Desde aquí arriba, una ciudad de noche parece prometer las dos cosas. Cuatro luces brillan más que las otras. Toca una, y el cuervo baja hasta ella.",
+  "Light, and then": "La luz, y después",
+  "“Illumination” is light, and also the moment when you understand something. “Corruption” is when something good goes bad. She found the two of them in the same search.":
+    "“Illumination” es luz, y también el momento en que entiendes algo. “Corruption” es cuando algo bueno se echa a perder. Encontró las dos en la misma búsqueda.",
+  "Diving, diving": "En picada",
+  "To dive is to throw yourself down, head first. She sings the word again and again, and each time the ground is nearer.":
+    "“Diving” es lanzarse de cabeza hacia abajo. Canta la palabra una y otra vez, y cada vez el suelo está más cerca.",
+  "A song": "Una canción",
+  "It was a song": "Era una canción",
+  "“Every shiny thing”, she sings, but she doesn’t say which ones. These four are our idea. Here it’s a guitar that somebody has left out in a yard.":
+    "“Cada cosa brillante”, canta, pero no dice cuáles. Estas cuatro son idea nuestra. Aquí es una guitarra que alguien dejó afuera, en un patio.",
+  "A man": "Un hombre",
+  "It was a man": "Era un hombre",
+  "His watch was what shone. The other half of the blanket is free. We can’t see his face, because he could be anybody.":
+    "Lo que brillaba era su reloj. La otra mitad de la manta está libre. No le vemos la cara, porque podría ser cualquiera.",
+  "A prize": "Un premio",
+  "It was a prize": "Era un premio",
+  "A gold cup, beside a pool with its lights on. By 1976 she had gold records and a house with a pool. She isn’t complaining. She says that she sees it, and down she goes.":
+    "Una copa dorada, junto a una piscina con las luces encendidas. En 1976 ya tenía discos de oro y una casa con piscina. No se queja. Dice que la ve, y allá va.",
+  "A drug": "Una droga",
+  "It was a drug": "Era una droga",
+  "White powder on a small mirror: cocaine. Look at what shines in the glass. It’s him, looking at himself.":
+    "Polvo blanco sobre un espejito: cocaína. Mira lo que se ve en el vidrio. Es él, mirándose.",
+  "Is it true?": "¿Es verdad?",
+  "Do crows steal shiny things?": "¿Los cuervos roban cosas brillantes?",
+  "Probably not. In 2014, scientists in England left screws, rings and foil beside some food, and waited for magpies, cousins of the crow. In 64 tests they touched them twice. It was a small study, and they weren’t crows.":
+    "Probablemente no. En 2014, unos científicos dejaron en Inglaterra tornillos, anillos y papel de aluminio junto a un poco de comida, y esperaron a las urracas, primas del cuervo. En 64 pruebas los tocaron dos veces. Fue un estudio chico, y no eran cuervos.",
+  "One light on": "Una luz encendida",
+  "It’s almost morning, and everybody is asleep. Everybody except one. He shuts his wings on the roof, and for the first time he stops.":
+    "Casi es de mañana, y todos duermen. Todos menos alguien. El cuervo cierra las alas en el techo, y por primera vez se detiene.",
+  "The mirror": "El espejo",
+  "The bathroom light": "La luz del baño",
+  "For the first time we are as high as a person. She has been up all night. A “haggard” face is tired and worried. There’s steam on the glass, so only she can see it.":
+    "Por primera vez estamos a la altura de una persona. Ella no ha dormido en toda la noche. Una cara “haggard” es una cara cansada y preocupada. El vidrio está empañado, así que solo ella puede verla.",
+  "The window": "La ventana",
+  "A ragged soul": "Un alma harapienta",
+  "She looks out of the window, and a “ragged soul” takes flight. It can be the crow. It can also be hers, that goes out without her. We have drawn it coming out of the mirror.":
+    "Mira por la ventana, y un alma harapienta levanta vuelo. Puede ser el cuervo. También puede ser la de ella, que sale sin ella. Nosotros la dibujamos saliendo del espejo.",
+  "No words": "Sin palabras",
+  "Nobody sings now": "Ahora nadie canta",
+  "For more than twenty seconds there’s only music. There are no drums in this song. You can hear Joni’s guitar, Jaco Pastorius’s bass, and Larry Carlton’s electric guitar. Nothing shines down there, and he flies for himself.":
+    "Durante más de veinte segundos solo hay música. En esta canción no hay batería. Se oyen la guitarra de Joni, el bajo de Jaco Pastorius y la guitarra eléctrica de Larry Carlton. Allá abajo no brilla nada, y vuela para él mismo.",
+  "One black dot": "Un punto negro",
+  "“In a blue sky”, for the last time. It’s a beautiful day, and there’s one black thing in it. She says it’s her.":
+    "“In a blue sky”, en un cielo azul, por última vez. Es un día precioso, y hay una sola cosa negra en él. Dice que es ella.",
+  "The ice": "El hielo",
+  "Another crow": "Otro cuervo",
+  "In the winter of 1976 Joni went out on a frozen lake in a black fur cape, and opened her arms. From up here, which one is the bird?":
+    "En el invierno de 1976 Joni salió a un lago helado con una capa negra de piel, y abrió los brazos. Desde aquí arriba, ¿cuál de los dos es el pájaro?",
+  "Open her cape yourself": "Abre tú la capa",
+
+  // Live
+  "The same crow, on a stage": "El mismo cuervo, en un escenario",
+  "She sang it in Fort Worth, Texas, on May 16, 1976, six months before the record came out. The drawing doesn’t move with this one: we couldn’t confirm when she sings each line that night.":
+    "La cantó en Fort Worth, Texas, el 16 de mayo de 1976, seis meses antes de que saliera el disco. El dibujo no se mueve con esta grabación: no pudimos confirmar en qué momento canta cada línea esa noche.",
+  "Where this comes from:": "De dónde salen estos datos:",
 
   // Open the cape
   "Open the cape": "Abre la capa",
