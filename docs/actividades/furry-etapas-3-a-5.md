@@ -1,0 +1,43 @@
+# “Furry Sings the Blues”: etapas 3 a 5
+
+Sigue a [furry-etapa-1-y-2.md](furry-etapa-1-y-2.md). La actividad va ahora desde la primera estrofa hasta el final de la canción.
+
+## Lo que se ve
+
+La canción nombra a Furry cuatro veces, y cada vez aparece la misma puerta verde, con el número 3, en otra pared. Entre una y otra está la calle.
+
+1. **La calle** y **La pieza de Furry**: igual que en la muestra.
+2. **Las casas de empeño**.
+3. **Trago y tabaco**: la botella y los cigarrillos sobre la colcha. En “one song he played” la pieza se oscurece alrededor de él.
+4. **Los dos Daisy**: el New Daisy con luces, el viejo enfrente, la grúa, el estacionamiento y el cartel del centro comercial.
+5. **“No me caes bien”**: el dedo de Furry, y después las dos visitas que se ríen.
+6. **Los fantasmas**: la tienda con la música de Handy. Después cae la noche, se encienden las vidrieras y la gente sale de las paredes. La línea “Vacía / Llena” deja hacerlo con la mano. Desde la lista se abren las dos fotos reales, sin filtros; un toque las cierra.
+7. **La limusina**: Furry visto desde afuera por la puerta abierta, las casitas de madera y la limusina, con las casitas reflejadas.
+8. **Dos versiones**: la pieza desde la silla de ella y, hacia 4:45, desde la cama de él, por sus anteojos, con las visitas borrosas. Cada vista tiene su texto. La página no dice quién tiene razón.
+
+Debajo están la noche de Boston (19 de febrero de 1976) y las fuentes.
+
+## Decisiones
+
+- `GhostStreet.tsx` se borró con sus estilos y textos. Sus dos fotos están en la parte de los fantasmas.
+- La segunda mitad de los dibujos se pide después de que la primera ya se ve.
+- Sin 3D, cada parte muestra una imagen fija (`still-*.webp`, sacadas de la misma escena). No hay línea de fantasmas en ese caso.
+- Con menos de 1360 px de ancho los nueve nombres no entran en una línea: se pasa de a una parte con ← y →.
+- Con las animaciones apagadas el recorrido es el mismo, pero la mirada gira más despacio y no hay balanceo al caminar.
+
+## Lo que la página dice que no se sabe
+
+- Cuál fue la canción que la conmovió.
+- Quién más estaba en la pieza. Las dos visitas son inventadas, y el texto lo dice.
+- Qué películas daban en el New Daisy.
+- Cómo era la calle de Furry, y si la limusina existió fuera de la canción.
+
+## Fuentes nuevas
+
+- “I don’t like you”: lo confirma su representante, Elliot Roberts, en Rolling Stone (24 de febrero de 1977). La risa solo está en la canción.
+- La botella y los cigarrillos a cambio de canciones: Ottawa Citizen, 2006.
+- Partituras de Handy: “The Memphis Blues” (1912), “St. Louis Blues” (1914), “Beale Street Blues” (1917).
+
+## Cómo se hacen los dibujos
+
+`python scripts/ilustracion/furry.py public/illustrations/furry` y `python scripts/ilustracion/furry_b.py public/illustrations/furry [nombres] [--draft]`. Las `still-*.webp` son capturas de la escena a 1440 × 900.
