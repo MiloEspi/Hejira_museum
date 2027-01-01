@@ -2,9 +2,12 @@
 python scripts/ilustracion/sharon_mapa.py public/illustrations/sharon/letter-view.webp [--draft]
 It is a view, not a chart: everything is on its own side of the water, but nothing is to scale, and the page says so.
 What can be tapped on it is in components/encounter/sharon/places.ts: if something moves here, it moves there.
-The quiet things (houses, trees, fields) are close in tone, so that the eleven places stand out."""
+The quiet things (houses, trees, fields) are close in tone, so that the eleven places stand out.
+What moves on the page (boats, the ferry, the skaters, the children) is not painted into the map: each one is a
+cut-out of its own in public/illustrations/sharon/map/, and where it goes is written in components/encounter/sharon/loose.json.
+Gulls and the train aren't painted at all: the page draws them, as they cross the map (LetterLife.tsx)."""
 from sharon import *
-import pathlib, subprocess, tempfile
+import json, pathlib, subprocess, tempfile
 from PIL import Image
 W,H=1120,1280; SHEET=B(-9,-9,W+18,H+18)
 INK_='#33293a'; WIN='#ffdf9a'
@@ -33,6 +36,20 @@ def far(p,x,y): return min(math.hypot(x-u,y-v) for u,v in p)
 def near(y): return .56+.62*max(0,min(1,(y-400)/850))
 C_=random.choice
 def rects(L): return ''.join(f'M{x:.1f} {y:.1f}h{w:.1f}v{h:.1f}h{-w:.1f}z' for x,y,w,h in L)
+
+# ── what moves ──
+LOOSE={}
+def loose(a,name,f,*x):
+    """Paints it as always, so that nothing else changes, and keeps it off the map"""
+    n=len(a.body); f(a,*x); LOOSE.setdefault(name,[]).extend(a.body[n:]); del a.body[n:]
+# The corner and size of each cut-out, with room to spare: it is trimmed after painting
+ROOM={'ferry':(425,890,325,145),
+ **{f'ship-{i}':(x-80*k,y-80*k,160*k,95*k) for i,(x,y,k) in enumerate(((408,948,.62),(600,1102,.86),(588,742,.4)),1)},
+ **{f'tug-{i}':(x-55*k,y-32*k,110*k,46*k) for i,(x,y,k) in enumerate(((606,842,.8),(520,1062,1.0),(664,556,.55)),1)},
+ **{f'sail-{i}':(x-24*k,y-42*k,48*k,52*k) for i,(x,y,k) in enumerate(((742,922,.85),(772,948,.7),(606,640,.5),(560,1150,1),(640,1158,.86)),1)},
+ **{f'kid-{i}':(p-26,q-48,52,56) for i,(p,q) in enumerate(((884,161),(925,151),(1024,149)),1)},
+ **{f'skaters-{i}':(766,436,120,60) for i in (1,2,3)},
+ 'skater-gold':(340,140,60,60),'skater-blue':(304,144,66,62)}
 
 # ── small things ──
 TREES=[('#4f6a4c','#7d9460','#b4bd7c'),('#5b6d45','#8f9a5a','#c6c37e'),('#46614f','#6d8a66','#a5b884'),('#7c5a35','#b98544','#e8bd6d'),('#6d4433','#a9603e','#dd9a5c')]
@@ -239,10 +256,11 @@ def letter_map():
     put(880,isle,800,886,34,14)
     for x,y in ((778,884),(822,882),(812,892),(788,893)): put(y,tree,x,y,.85)
     put(888,lambda a:(block(a,794,888,14,8,('#c07a5e','#6d3b42','#e6b58c'),.5)))
-    put(1017,ferry,582,1016,.37)
-    put(1018,lambda a:(a.add(fill(curve([(446,1015),(520,1011),(712,1013),(716,1018),(600,1024),(500,1022)]),'#fffaf0')),a.add(*[brush([(440+i*12,1018+i%3*3),(456+i*12,1015+i%2*2),(476+i*12,1019+i%3*2)],3.4,C_(['#ffffff','#dcebe2'])) for i in range(21)]),a.add('')))
-    put(925,ship,408,948,.62,'#7a3a36',1); put(1100,ship,600,1102,.86,'#3f5a6b',-1); put(842,tug,606,842,.8,-1); put(1056,tug,520,1062,1.0); put(912,sail,742,922,.85); put(935,sail,772,948,.7); put(690,sail,606,640,.5); put(560,tug,664,556,.55); put(700,ship,588,742,.4,'#33506d',-1); put(1160,sail,560,1150,1); put(1142,sail,640,1158,.86)
-    for x,y,k in ((452,905,.4),(706,930,.42),(560,1060,.5),(660,1064,.42),(480,680,.32),(612,600,.26)): put(1300,gull,x,y,k)
+    put(1017,lambda a:loose(a,'ferry',ferry,582,1016,.37))
+    put(1018,lambda a:loose(a,'ferry',lambda a:(a.add(fill(curve([(446,1015),(520,1011),(712,1013),(716,1018),(600,1024),(500,1022)]),'#fffaf0')),a.add(*[brush([(440+i*12,1018+i%3*3),(456+i*12,1015+i%2*2),(476+i*12,1019+i%3*2)],3.4,C_(['#ffffff','#dcebe2'])) for i in range(21)]),a.add(''))))
+    def adrift(y,name,f,*x): put(y,lambda a:loose(a,name,f,*x))
+    adrift(925,'ship-1',ship,408,948,.62,'#7a3a36',1); adrift(1100,'ship-2',ship,600,1102,.86,'#3f5a6b',-1); adrift(842,'tug-1',tug,606,842,.8,-1); adrift(1056,'tug-2',tug,520,1062,1.0); adrift(912,'sail-1',sail,742,922,.85); adrift(935,'sail-2',sail,772,948,.7); adrift(690,'sail-3',sail,606,640,.5); adrift(560,'tug-3',tug,664,556,.55); adrift(700,'ship-3',ship,588,742,.4,'#33506d',-1); adrift(1160,'sail-4',sail,560,1150,1); adrift(1142,'sail-5',sail,640,1158,.86)
+    for x,y,k in ((452,905,.4),(706,930,.42),(560,1060,.5),(660,1064,.42),(480,680,.32),(612,600,.26)): adrift(1300,'gulls',gull,x,y,k)
     # ── Manhattan ──
     for x,y,w,h in ((822,412,12,16),(842,410,13,20),(862,413,12,15),(790,430,11,16),(778,446,11,15)): put(y,block,x,y,w,h)
     for y in range(596,800,17): x=min(q[0] for q in bez(*MANHATTAN[2:9]) if abs(q[1]-y)<12); put(y,pier,x+4,y,-24*near(y),3,8*near(y)+1,True,C_(['#c08a68','#a8776a','#8fa39a']))
@@ -356,7 +374,7 @@ def letter_map():
         while len(P)<22:
             u,v=R(-44,44),R(-13,14)
             if (u/48)**2+(v/16)**2<1 and all(abs(u-p)>6 or abs(v-q)>7 for p,q in P): P.append((u,v))
-        for u,v in sorted(P,key=lambda p:p[1]): c=C_(['#a83f48','#33405a','#3f5f64','#c0793e','#5b3a5a','#d9a03c']); f=C_((-1,1)); a.add(brush([(x+u-3*f,y+v+1),(x+u,y+v-3),(x+u,y+v-6)],2,INK_,taper=(.7,1)),brush([(x+u,y+v-4),(x+u+.6*f,y+v-7),(x+u+1*f,y+v-10)],4.6,c,taper=(.9,.9)),fill(E(x+u+1.4*f,y+v-12.4,2.1,2.3,8),'#e3ae84'))
+        for i,(u,v) in enumerate(sorted(P,key=lambda p:p[1])): n=len(a.body); c=C_(['#a83f48','#33405a','#3f5f64','#c0793e','#5b3a5a','#d9a03c']); f=C_((-1,1)); a.add(brush([(x+u-3*f,y+v+1),(x+u,y+v-3),(x+u,y+v-6)],2,INK_,taper=(.7,1)),brush([(x+u,y+v-4),(x+u+.6*f,y+v-7),(x+u+1*f,y+v-10)],4.6,c,taper=(.9,.9)),fill(E(x+u+1.4*f,y+v-12.4,2.1,2.3,8),'#e3ae84')); loose(a,f'skaters-{i%3+1}',lambda a,it=a.body[n:]:a.add(*it)); del a.body[n:]
         for u,v in ((-58,2),(58,-2),(-22,-20),(26,-19)): a.add(brush([(x+u,y+v),(x+u,y+v-10),(x+u,y+v-20)],1.6,INK_,taper=(1,1)),fill(E(x+u,y+v-21,2.6),'#fff0c0')); a.glow((x+u,y+v-21),11,'#ffe6a4',.9)
     put(502,wollman)
     # the railway: along the Hudson, over the hills, to the prairie
@@ -372,7 +390,7 @@ def letter_map():
             (x0,y0),(x1,y1)=q[21-i-2],q[21-i]; x0,x1=x0+1,x1-1; X0,X1,Y0,Y1=x0,x1,y0,y1
             if X0>X1: X0,X1,Y0,Y1=X1,X0,Y1,Y0
             a.add(fill(poly([(X0,Y0),(X1,Y1),(X1,Y1-12),(X0,Y0-12)]),c),fill(poly([(X0,Y0),(X1,Y1),(X1,Y1-3),(X0,Y0-3)]),d),fill(poly([(X0,Y0-12),(X1,Y1-12),(X1+2,Y1-16),(X0+2,Y0-16)]),'#f0dcb4'),*[fill(B(X0+2+j*(X1-X0-3)/4,(Y0+Y1)/2-9.6,2.6,3.4),WIN) for j in range(4)])
-    put(396.6,train)
+    put(396.6,lambda a:loose(a,'train',train))
     def signal(a):
         x,y=484,258; a.add(fill(E(x+3,y,9,3),'#4b3440','opacity=".5"'),brush([(x,y),(x,y-42),(x,y-84)],5.4,INK_,taper=(1,.8)),*[brush([(x-4,y-8-j*9),(x+4,y-8-j*9)],1.4,INK_,taper=(1,1)) for j in range(7)],fill(poly([(x+1,y-79),(x+38,y-91),(x+40,y-81),(x+3,y-69)]),'#d2442f'),fill(poly([(x+27,y-87.4),(x+31,y-88.7),(x+33,y-78.6),(x+29,y-77.4)]),'#fff3da'),fill(poly([(x-1,y-55),(x-36,y-55),(x-36,y-45),(x-1,y-45)]),'#fbeccb'),fill(poly([(x-29,y-55),(x-25,y-55),(x-25,y-45),(x-29,y-45)]),INK_),fill(E(x,y-88,5),'#ffce62')); a.glow((x,y-88),22,'#ffe08c',1)
         a.add(fill(B(x+17,y-15,20,14),'#a5553f'),fill(poly([(x+14,y-14),(x+27,y-24),(x+40,y-14)]),'#54383e'),fill(B(x+21,y-11,5,5),WIN),fill(B(x+30,y-11,5,10),'#54383e'))
@@ -387,7 +405,7 @@ def letter_map():
     def rink(a):
         x,y=350,180; K=1.0; P=lambda *p:[(x+u*K,y+v*K) for u,v in p]; rk=curve(P((-62,0),(-46,-19),(0,-25),(48,-19),(64,0),(46,19),(0,25),(-48,18))); a.add(f'<path d="{rk}" fill="#6d4a30" transform="translate(3 7)"/>',f'<path d="{rk}" fill="#c79a62" stroke="#c79a62" stroke-width="8"/>'); ob(a,rk,'#fbfbf2','#9fc0d0',(x+70,0),(x-20,0),'#ffe6b0',(x-70,0),(x-14,0)); a.add(*[brush(P((R(-46,-20),R(-9,12)),(R(-10,10),R(-14,14)),(R(20,48),R(-9,12))),1.3,'#8fb0c0','opacity=".8"') for _ in range(8)])
         a.add(*[brush(P((p,2),(p+1,-28),(p,-58)),4,'#5b4030',taper=(1,1)) for p in (-66,68)],brush(P((-66,-56),(0,-40),(68,-56)),1.7,'#5b4030',taper=(1,1))); L=[P((-55+i*18.6,-54+13.4*math.sin((i+.6)/7*math.pi)))[0] for i in range(7)]; [a.glow(q,11,'#ffe6a4',.8) for q in L[::2]]; a.add(*[fill(E(*q,3.4),'#ffdf8c') for q in L])
-        for u,v,c,c2,hr in [(16,8,'#d99a3c','#8a5a2a','#c98a4a'),(-18,11,'#3f5f7c','#24384e','#4a3028')]: a.add(brush(P((u-1,v-8),(u-9,v-1),(u-17,v+1)),3.8,c2,taper=(1,.7)),brush(P((u,v-8),(u+4,v-3),(u+3,v+5)),4,c2,taper=(1,.7)),brush(P((u-1,v-6),(u+2,v-15),(u+6,v-23)),9.6,c,taper=(.8,.9)),brush(P((u+5,v-20),(u+13,v-16),(u+20,v-18)),3.4,c,taper=(1,.7)),brush(P((u+3,v-19),(u-6,v-15),(u-13,v-18)),3.4,c,taper=(1,.7)),fill(E(*P((u+8,v-28))[0],4.6),'#e8bd96'),brush(P((u+12,v-31),(u+6,v-34),(u+1,v-29)),4.4,hr,taper=(.7,.8)))
+        for u,v,c,c2,hr in [(16,8,'#d99a3c','#8a5a2a','#c98a4a'),(-18,11,'#3f5f7c','#24384e','#4a3028')]: n=len(a.body); a.add(brush(P((u-1,v-8),(u-9,v-1),(u-17,v+1)),3.8,c2,taper=(1,.7)),brush(P((u,v-8),(u+4,v-3),(u+3,v+5)),4,c2,taper=(1,.7)),brush(P((u-1,v-6),(u+2,v-15),(u+6,v-23)),9.6,c,taper=(.8,.9)),brush(P((u+5,v-20),(u+13,v-16),(u+20,v-18)),3.4,c,taper=(1,.7)),brush(P((u+3,v-19),(u-6,v-15),(u-13,v-18)),3.4,c,taper=(1,.7)),fill(E(*P((u+8,v-28))[0],4.6),'#e8bd96'),brush(P((u+12,v-31),(u+6,v-34),(u+1,v-29)),4.4,hr,taper=(.7,.8))); loose(a,'skater-gold' if u>0 else 'skater-blue',lambda a,it=a.body[n:]:a.add(*it)); del a.body[n:]
     put(206,rink)
     # farms of the plain
     def farm(a,x,y,s):
@@ -408,24 +426,46 @@ def letter_map():
                 for i in range(9): b0=s0+(s1-s0)*(i+.5)/9; a.add(brush([(q[i][0]+o,q[i][1]-o*.7),(b0+o,y-o*.7)],2.5,c3,taper=(1,1)),brush([(b0+o,y-o*.7),(q[i+1][0]+o,q[i+1][1]-o*.7)],2.5,c3,taper=(1,1)))
             a.add(brush([(u,v-2.4) for u,v in tp],1.7,'#ffc58c',taper=(.6,.6)))
         a.add(brush([(x0-30,y+1),(961,y),(x1+40,y+1)],10,'#4b2a34',taper=(1,1)),brush([(x0-30,y-4),(961,y-5),(x1+40,y-4)],2,'#f0b07c',taper=(1,1)))
-        for p,q,c,t in [(884,161,'#d2442f',1),(925,151,'#33506d',-1),(1024,149,'#e6ac3e',1)]: a.add(brush([(p-5,q),(p-3,q-8),(p,q-15)],4.6,'#3a2f38',taper=(1,1)),brush([(p+6,q+1),(p+3,q-8),(p,q-15)],4.6,'#3a2f38',taper=(1,1)),brush([(p,q-13),(p,q-20),(p,q-28)],10,c,taper=(1,1)),brush([(p-16,q-26-3*t),(p,q-26),(p+16,q-26+3*t)],4,c,taper=(.7,.7)),fill(E(p,q-34,5.2),'#a86f52'),brush([(p-5,q-35),(p,q-40),(p+5,q-36)],4.8,'#241c22',taper=(.9,.9)))
+        for i,(p,q,c,t) in enumerate([(884,161,'#d2442f',1),(925,151,'#33506d',-1),(1024,149,'#e6ac3e',1)],1): loose(a,f'kid-{i}',lambda a:a.add(brush([(p-5,q),(p-3,q-8),(p,q-15)],4.6,'#3a2f38',taper=(1,1)),brush([(p+6,q+1),(p+3,q-8),(p,q-15)],4.6,'#3a2f38',taper=(1,1)),brush([(p,q-13),(p,q-20),(p,q-28)],10,c,taper=(1,1)),brush([(p-16,q-26-3*t),(p,q-26),(p+16,q-26+3*t)],4,c,taper=(.7,.7)),fill(E(p,q-34,5.2),'#a86f52'),brush([(p-5,q-35),(p,q-40),(p+5,q-36)],4.8,'#241c22',taper=(.9,.9))))
     put(268,bridge)
     # everything that stands, from the farthest to the nearest
     for _,x in sorted(S,key=lambda t:t[0]): a.add(*x)
     # the letter itself, on its way
     x,y=690,244; a.add(f'<g transform="rotate(-8 {x} {y})">',fill(B(x-46,y-24,104,66),'#262033','opacity=".34"')); ob(a,B(x-53,y-34,106,68),'#fffaf0','#dcc4a4',(x+58,y+44),(x-10,y-16)); a.add(*[fill(poly([(x-53+i*11.8,y+e),(x-46+i*11.8,y+e),(x-47.5+i*11.8,y+e+6),(x-53+i*11.8,y+e+6)]),['#c0432f','#4d6f8a'][i%2]) for i in range(9) for e in (-34,28)],fill(B(x+24,y-23,20,24),'#fff'),fill(B(x+26,y-21,16,20),'#8c3436'),fill(curve([(x+29,y-4),(x+34,y-17),(x+39,y-4)]),'#f3dcae'),*[f'<path d="{E(x+16,y-10,r_)}" fill="none" stroke="#4d5a78" stroke-width="1.5" opacity=".7"/>' for r_ in (9,12)],*[brush([(x+22,y-15+j*4),(x+32,y-17+j*4),(x+42,y-14+j*4)],1.3,'#4d5a78','opacity=".7"') for j in range(3)],*[brush([(x-40+j*2,y+j*8-2),(x-30+j*2,y+j*8-6),(x-22,y+j*8-1),(x-10,y+j*8-5),(x+6-j*6,y+j*8-2)],2.2,'#33395a') for j in range(3)],'</g>')
-    # one light over it all: warm from where the sun goes down, blue from the sea
-    a.shade(SHEET,'#ffc873',(120,60),(620,700),.2); a.shade(SHEET,'#1f3050',(1180,1330),(640,700),.3)
+    n=len(a.body); light(a); LOOSE['light']=a.body[n:]; del a.body[n:]; light(a)
     a.add('</g>')
     # the folds of a sheet that has been in an envelope
-    for y in (430,852): a.shade(poly([(0,y-18),(W,y-18),(W,y),(0,y)]),'#33293a',(0,y),(0,y-18),.24); a.shade(poly([(0,y),(W,y),(W,y+15),(0,y+15)]),'#fff3d6',(0,y),(0,y+15),.4)
-    a.shade(poly([(544,0),(560,0),(560,H),(544,H)]),'#33293a',(560,0),(544,0),.18); a.shade(poly([(560,0),(574,0),(574,H),(560,H)]),'#fff3d6',(560,0),(574,0),.32)
+    n=len(a.body); folds(a); LOOSE['light']+=a.body[n:]
     return a
 
+def light(a):
+    """One light over it all: warm from where the sun goes down, blue from the sea"""
+    a.shade(SHEET,'#ffc873',(120,60),(620,700),.2); a.shade(SHEET,'#1f3050',(1180,1330),(640,700),.3)
+def folds(a):
+    for y in (430,852): a.shade(poly([(0,y-18),(W,y-18),(W,y),(0,y)]),'#33293a',(0,y),(0,y-18),.24); a.shade(poly([(0,y),(W,y),(W,y+15),(0,y+15)]),'#fff3d6',(0,y),(0,y+15),.4)
+    a.shade(poly([(544,0),(560,0),(560,H),(544,H)]),'#33293a',(560,0),(544,0),.18); a.shade(poly([(560,0),(574,0),(574,H),(560,H)]),'#fff3d6',(560,0),(574,0),.32)
+
+def shoot(chrome,t,svg,k,size,name):
+    (t/f'{name}.svg').write_text(svg,encoding='utf8'); w,h=size
+    subprocess.run([chrome,'--headless=new','--disable-gpu','--hide-scrollbars','--default-background-color=00000000',f'--force-device-scale-factor={k}',f'--user-data-dir={t/"p"}',f'--window-size={max(w,600)},{max(h,600)}',f'--screenshot={t/(name+".png")}',(t/f'{name}.svg').as_uri()],check=True,capture_output=True,timeout=420)
+    return Image.open(t/f'{name}.png')
+
 if __name__=='__main__':
-    out=sys.argv[1]; k=1 if '--draft' in sys.argv else 2; chrome=os.environ.get('CHROME',r'C:\Program Files\Google\Chrome\Application\chrome.exe')
+    out=pathlib.Path(sys.argv[1]); k=1 if '--draft' in sys.argv else 2; chrome=os.environ.get('CHROME',r'C:\Program Files\Google\Chrome\Application\chrome.exe')
+    cuts=out.parent/'map'; cuts.mkdir(exist_ok=True); where={}
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
-        t=pathlib.Path(t); (t/'a.svg').write_text(letter_map().svg(),encoding='utf8'); print((t/'a.svg').stat().st_size//1024,'KB svg')
-        subprocess.run([chrome,'--headless=new','--disable-gpu','--hide-scrollbars',f'--force-device-scale-factor={k}',f'--user-data-dir={t/"p"}',f'--window-size={W},{H}',f'--screenshot={t/"a.png"}',(t/'a.svg').as_uri()],check=True,capture_output=True,timeout=420)
-        with Image.open(t/'a.png') as im: print(im.size); im.convert('RGB').save(out,quality=80,method=6)
-    print(os.path.getsize(out)//1024,'KB')
+        t=pathlib.Path(t); art=letter_map(); whole=art.svg(); print(len(whole)//1024,'KB svg')
+        with shoot(chrome,t,whole,k,(W,H),'a') as im: im.crop((0,0,W*k,H*k)).convert('RGB').save(out,quality=80,method=6)
+        head=whole[:whole.index('<g filter="url(#cut)">')]
+        def only(name): return head+'<g filter="url(#cut)">'+''.join(LOOSE[name])+'</g></svg>'
+        light_=shoot(chrome,t,only('light'),k,(W,H),'light').convert('RGBA')
+        for name,(x,y,w,h) in ROOM.items():
+            x,y,w,h=int(x),int(y),int(w)+1,int(h)+1
+            part=only(name).replace(f'viewBox="0 0 {W} {H}"',f'viewBox="{x} {y} {w} {h}" width="{w}" height="{h}"')
+            im=shoot(chrome,t,part,k,(w,h),name).convert('RGBA').crop((0,0,w*k,h*k))
+            left,top,right,bottom=im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox(); im=im.crop((left,top,right,bottom))
+            tint=light_.crop((x*k+left,y*k+top,x*k+right,y*k+bottom)); lit=Image.alpha_composite(im,tint); lit.putalpha(im.getchannel('A'))
+            lit.save(cuts/f'{name}.webp',quality=86,method=6)
+            where[name]=[round(x+left/k,1),round(y+top/k,1),round((right-left)/k,1),round((bottom-top)/k,1)]
+    (pathlib.Path(__file__).resolve().parents[2]/'components/encounter/sharon/loose.json').write_text(json.dumps(where)+'\n',encoding='utf8')
+    print(os.path.getsize(out)//1024,'KB,',len(where),'cut-outs')

@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from "react";
 import { useT } from "@/components/i18n/hooks";
 import { playSong, useRadio } from "@/lib/radio";
-import { COVERED, isStill, useSungLine } from "../song/clock";
+import { coveredTop, isStill, useSungLine } from "../song/clock";
 import FortWorth from "./FortWorth";
 import LaceThread from "./LaceThread";
 import { placeAt } from "./journey";
@@ -26,8 +26,12 @@ export default function SongLetter() {
   const sheet = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDialogElement>(null);
   const [large, setLarge] = useState(false);
-  // Until somebody chooses, all of the map is seen while there is no music, and the open place from close by when there is
-  const [chosen, setChosen] = useState<boolean | null>(null);
+  // Until somebody chooses how close to look, the camera goes by itself: all of the map while there is no music,
+  // and with it, from the open place to the whole map and back
+  const [look, setLook] = useState<"whole" | "close" | null>(null);
+  // Somebody has opened a place: without music, it is seen from close by
+  const [picked, setPicked] = useState(false);
+  const [moving, setMoving] = useState(true);
   // On a phone the big map doesn't fit: it begins at the place that is open
   const begin = useEffectEvent(() => {
     const view = frame.current?.querySelector(".letter__view");
@@ -56,13 +60,13 @@ export default function SongLetter() {
     if (!el) return;
     const { top } = el.getBoundingClientRect();
     if (always || top < 0 || top > window.innerHeight * 0.55) {
-      window.scrollBy({ top: top - COVERED, behavior: isStill() || top < 0 ? "instant" : "smooth" });
+      window.scrollBy({ top: top - coveredTop(), behavior: isStill() || top < 0 ? "instant" : "smooth" });
     }
   };
 
   const show = (place: number | null, move = true) => {
     setOpen(place);
-    if (place !== null) setChosen(false);
+    if (place !== null) setPicked(true);
     if (place !== null && status === "playing") playSong(SONG, BEGINS[place], whole ? WHOLE : STOPS[place]);
     if (move) goTo(sheet.current);
   };
@@ -82,8 +86,10 @@ export default function SongLetter() {
   const leaving = useRadio((r) => r.slug === SONG && placeAt(r.position) % 1 > 0);
   const travels = whole && !arriving;
   const going = led && travels && leaving && open !== null ? open + 1 : undefined;
-  const all = open === null || (chosen ?? status === "off");
-  const thread = { open, led, travels, going, lit: LACE.some(({ line }, i) => i > 0 && line === sung) };
+  const all = open === null || (look ? look === "whole" : status === "off" && !picked);
+  // Lines 33 to 36 tell of a death: nothing plays on the map while she sings them
+  const grave = sung >= 33 && sung < 37;
+  const thread = { open, led, travels, going, moving: moving && !grave, lit: LACE.some(({ line }, i) => i > 0 && line === sung) };
   const next = ((open ?? -1) + 1) % PLACES.length;
 
   return (
@@ -94,14 +100,17 @@ export default function SongLetter() {
       </div>
 
       <div className="letter__table">
-        <div ref={board} className="letter__board">
+        {/* While the song is in the player, a phone keeps the map small at the top, over the words and drawings */}
+        <div ref={board} className={status === "off" ? "letter__board" : "letter__board letter__board--pinned"} data-pinned={status === "off" ? undefined : ""}>
           <p className="letter__route">
             {open === null ? t("The lace thread") : <><span>{open + 1}</span> {t(PLACES[open].title)}</>}
             {going !== undefined && <><span className="letter__arrow">→</span><span>{going + 1}</span> {t(PLACES[going].title)}</>}
           </p>
-          <LetterMap {...thread} whole={all} onChoose={show} onReach={() => setChosen(true)} />
+          <LetterMap {...thread} whole={all} follows={look === null && open !== null} onChoose={show} onReach={() => setLook("whole")} />
           <div className="letter__glasses">
-            {open !== null && <button type="button" onClick={() => setChosen(!all)}>{all ? t("Come closer") : t("See the whole map")}</button>}
+            {open !== null && <button type="button" onClick={() => setLook(all ? "close" : "whole")}>{all ? t("Come closer") : t("See the whole map")}</button>}
+            {open !== null && look !== null && <button type="button" onClick={() => setLook(null)}>{t("Let the camera follow")}</button>}
+            <button type="button" onClick={() => setMoving(!moving)}>{moving ? t("Stop the movement") : t("Let it move")}</button>
             <button type="button" onClick={() => setLarge(true)}>{t("See the map bigger")}</button>
           </div>
         </div>

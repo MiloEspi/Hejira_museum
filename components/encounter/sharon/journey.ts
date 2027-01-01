@@ -1,4 +1,4 @@
-import { BEGINS, ENDS, LETTER_THREAD, MAP, PLACES } from "./places";
+import { BEGINS, ENDS, LETTER_THREAD, MAP, PLACES, WHOLE } from "./places";
 
 /** What the window on the map shows, in units of the picture: its centre, and what has to fit in it */
 export type View = [x: number, y: number, width: number, height: number];
@@ -36,7 +36,7 @@ export function both(a: number, b: number): View {
 
 const mix = (a: number, b: number, part: number) => a + (b - a) * part;
 const smooth = (value: number) => { const t = Math.min(1, Math.max(0, value)); return t * t * (3 - 2 * t); };
-const between = (a: View, b: View, part: number): View =>
+export const between = (a: View, b: View, part: number): View =>
   [mix(a[0], b[0], part), mix(a[1], b[1], part), a[2] * (b[2] / a[2]) ** part, a[3] * (b[3] / a[3]) ** part];
 
 /** From one place to another, `part` of the way: it steps back until both are seen, the thread is sewn, and it comes closer again */
@@ -58,12 +58,47 @@ export const nearer = (from: Pose, to: Pose, part: number): Pose => ({
 const SHORTEST = 3.6;
 const LONGEST = 6;
 
+/** When the map leaves a place for the next one: it arrives as she begins to sing there */
+export function leaveAt(place: number) {
+  const next = BEGINS[place + 1];
+  if (next === undefined) return WHOLE;
+  const silence = next - ENDS[PLACES[place].lines[1] - 1];
+  return next - Math.min(LONGEST, Math.max(SHORTEST, silence));
+}
+
+/** In a long part the camera steps back every so often, to show where the place is, and comes closer again. In seconds.
+ * More than half of the time it is away: the story is in how the places are joined. */
+const EVERY = 20;
+const FIRST = 8;
+const PULL = 3;
+const AWAY = 12;
+
+/** How much of the whole map is in the picture, from 0, close, to 1: `since` the part began, and `left` before the map leaves it */
+function away(place: number, since: number, left: number) {
+  // The song begins with all of the map, and the camera comes down to the shop
+  const opening = place === 0 ? 1 - smooth((since - 3) / (PULL + 1)) : 0;
+  const first = place === 0 ? 12 : FIRST;
+  if (since < first) return opening;
+  const into = (since - first) % EVERY;
+  // Not if the map has to leave before it has come back
+  if (left + into < AWAY + 1) return 0;
+  return smooth(into / PULL) * smooth((AWAY - into) / PULL);
+}
+
+/** What the camera sees at that second while the song is in a place. It is never quite still. */
+export function shot(place: number, seconds: number): View {
+  const began = place === 0 ? 0 : BEGINS[place];
+  const since = Math.max(0, seconds - began);
+  const [x, y, width, height] = CLOSE[place];
+  const nearest = 1 - 0.14 * (1 - Math.cos((since * Math.PI * 2) / 13));
+  const close: View = [x + 34 * Math.sin((since * Math.PI * 2) / 17), y + 26 * Math.sin((since * Math.PI * 2) / 11), width * nearest, height * nearest];
+  return between(close, ALL_OF_IT, away(place, since, leaveAt(place) - seconds));
+}
+
 /** Where the song is on the map: 2 in the third place, 2.5 halfway to the fourth. It arrives as she begins to sing there. */
 export function placeAt(seconds: number) {
   const place = Math.max(0, BEGINS.findLastIndex((start) => seconds >= start));
   const next = BEGINS[place + 1];
   if (next === undefined) return place;
-  const silence = next - ENDS[PLACES[place].lines[1] - 1];
-  const trip = Math.min(LONGEST, Math.max(SHORTEST, silence));
-  return place + Math.max(0, 1 - (next - seconds) / trip);
+  return place + Math.max(0, 1 - (next - seconds) / (next - leaveAt(place)));
 }

@@ -5,8 +5,9 @@ import Image from "next/image";
 import { useT } from "@/components/i18n/hooks";
 import { useSongClock } from "../song/clock";
 import Spot from "../song/Spot";
-import { ALL_OF_IT, both, CLOSE, nearer, onTheWay, placeAt, type Pose, type View } from "./journey";
-import { LACE_ENDS, LACE_THREAD, LETTER_THREAD, MAP, PLACES, SONG } from "./places";
+import { ALL_OF_IT, both, CLOSE, leaveAt, nearer, onTheWay, placeAt, shot, type Pose, type View } from "./journey";
+import LetterLife from "./LetterLife";
+import { BEGINS, LACE_ENDS, LACE_THREAD, LETTER_THREAD, MAP, PLACES, SONG } from "./places";
 
 interface Props {
   /** The place that is open; null while the lace is */
@@ -19,6 +20,10 @@ interface Props {
   lit: boolean;
   /** All of the map, and not the open place from close by */
   whole: boolean;
+  /** Nobody has chosen how close to look: while the song is there, the camera comes and goes */
+  follows?: boolean;
+  /** What is drawn on the map is moving */
+  moving: boolean;
   /** The place where the song is going now */
   going?: number;
   onChoose: (place: number) => void;
@@ -55,7 +60,7 @@ const STEP = 1300;
  * lace on the last stretch, and only a fine thread before it, so that the map can still be seen.
  * From one place to the next, the window steps back until both are seen, the lace is sewn, and it comes closer again.
  */
-export default function LetterMap({ open, led, travels, lit, whole, going, onChoose, onReach, large }: Props) {
+export default function LetterMap({ open, led, travels, lit, whole, follows, moving, going, onChoose, onReach, large }: Props) {
   const t = useT();
   const mask = useId();
   const lace = open === null;
@@ -65,6 +70,9 @@ export default function LetterMap({ open, led, travels, lit, whole, going, onCho
   const fine = useRef<SVGPathElement>(null);
   const shown = useRef<SVGPathElement>(null);
   const needle = useRef<SVGGElement>(null);
+  const locator = useRef<HTMLDivElement>(null);
+  const frameSeen = useRef<SVGRectElement>(null);
+  const here = useRef<SVGCircleElement>(null);
   const pose = useRef<Pose>({ view: ALL_OF_IT, sewn: [0, 0] });
   const at = useRef(0);
   /** The frame that is coming, while it moves by itself; 0 when it doesn't */
@@ -80,13 +88,23 @@ export default function LetterMap({ open, led, travels, lit, whole, going, onCho
     const place = (centre: number, size: number, room: number) =>
       size * zoom <= room ? (room - size * zoom) / 2 : Math.min(0, Math.max(room - size * zoom, room / 2 - centre * zoom));
     const scale = (zoom * MAP.width) / LAID;
-    ground.current.style.transform = `translate(${place(x, MAP.width, w).toFixed(2)}px, ${place(y, MAP.height, h).toFixed(2)}px) scale(${scale.toFixed(5)})`;
+    const [tx, ty] = [place(x, MAP.width, w), place(y, MAP.height, h)];
+    ground.current.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${scale.toFixed(5)})`;
+    // The small map in the corner, while the big one doesn't show everything
+    const [seenW, seenH] = [Math.min(MAP.width, w / zoom), Math.min(MAP.height, h / zoom)];
+    locator.current?.classList.toggle("letter-map__where--on", seenW * seenH < MAP.width * MAP.height * 0.7);
+    frameSeen.current?.setAttribute("x", Math.max(0, -tx / zoom).toFixed(1));
+    frameSeen.current?.setAttribute("y", Math.max(0, -ty / zoom).toFixed(1));
+    frameSeen.current?.setAttribute("width", seenW.toFixed(1));
+    frameSeen.current?.setAttribute("height", seenH.toFixed(1));
     // The numbers stay the same size
     ground.current.style.setProperty("--back", (1 / scale).toFixed(4));
     const { x: left, y: top } = pointAt(to);
     if (fine.current) fine.current.style.strokeDasharray = `${to} 99999`;
     if (shown.current) shown.current.style.strokeDasharray = `0 ${from} ${Math.max(0, to - from)} 99999`;
     needle.current?.setAttribute("transform", `translate(${left.toFixed(1)} ${top.toFixed(1)})`);
+    here.current?.setAttribute("cx", left.toFixed(1));
+    here.current?.setAttribute("cy", top.toFixed(1));
   }, [pointAt]);
 
   const poseAt = useCallback((place: number): Pose => ({
@@ -123,7 +141,9 @@ export default function LetterMap({ open, led, travels, lit, whole, going, onCho
     // Only as far as the next place: the page opens it when she begins to sing there
     const song = !travels ? open : Math.min(open + 1, Math.max(open, placeAt(seconds)));
     const next = Math.min(open + 1, PLACES.length - 1);
-    const goal = song === open ? poseAt(open) : onTheWay(poseAt(open), whole ? ALL_OF_IT : both(open, next), poseAt(next), song - open);
+    const close = (place: number, at: number): Pose => (follows ? { ...poseAt(place), view: shot(place, at) } : poseAt(place));
+    const goal = song === open ? close(open, seconds)
+      : onTheWay(close(open, leaveAt(open)), whole && !follows ? ALL_OF_IT : both(open, next), close(next, BEGINS[next]), song - open);
     // It goes after the song softly: if somebody has just moved the song to the middle of a trip, it doesn't jump there
     pose.current = nearer(pose.current, goal, 1 - Math.exp(-passed / 160));
     at.current = song === open + 1 ? next : open;
@@ -146,6 +166,7 @@ export default function LetterMap({ open, led, travels, lit, whole, going, onCho
       <div ref={ground} className="letter-map__ground" style={{ width: LAID }}>
       <Image src="/illustrations/sharon/letter-view.webp" {...MAP} sizes={`${LAID}px`} loading={large ? "eager" : "lazy"}
         alt={t("A letter unfolded as a map: New York harbour below, and above it a railway that goes to the prairie")} />
+      <LetterLife moving={moving} />
       <svg viewBox={`0 0 ${MAP.width} ${MAP.height}`} aria-hidden="true" className={lit || lace ? "letter-map__lace letter-map__lace--lit" : "letter-map__lace"}>
         <path ref={fine} d={drawing} className="letter-map__fine" strokeDasharray="0 99999" />
         <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" {...MAP}>
@@ -158,6 +179,15 @@ export default function LetterMap({ open, led, travels, lit, whole, going, onCho
           <path d={drawing} className="letter-map__eyelets" />
         </g>
         <g ref={needle} transform={`translate(${x} ${y})`} className="letter-map__needle">
+          {/* In a group of its own: the styles of the needle count its circles */}
+          <g>
+          {moving && (
+            <circle className="letter-map__pulse" r="17">
+              <animate attributeName="r" values="17;46" dur="1.8s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.9;0" dur="1.8s" repeatCount="indefinite" />
+            </circle>
+          )}
+          </g>
           <circle r="17" /><circle r="8" />
         </g>
       </svg>
@@ -168,6 +198,13 @@ export default function LetterMap({ open, led, travels, lit, whole, going, onCho
             style={{ left: `${part(number[0], MAP.width)}%`, top: `${part(number[1], MAP.height)}%` }}>{i + 1}</span>
         </div>
       ))}
+      </div>
+      <div ref={locator} className="letter-map__where" aria-hidden="true">
+        <Image src="/illustrations/sharon/letter-view.webp" {...MAP} sizes="120px" alt="" />
+        <svg viewBox={`0 0 ${MAP.width} ${MAP.height}`}>
+          <rect ref={frameSeen} {...MAP} />
+          <circle ref={here} cx={x} cy={y} r="46" />
+        </svg>
       </div>
     </div>
   );

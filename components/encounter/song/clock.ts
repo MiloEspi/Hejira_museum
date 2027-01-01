@@ -81,6 +81,12 @@ export const playFrom = (slug: string, seconds: number) => playSong(slug, second
 export const COVERED = 150;
 export const BELOW = 90;
 
+/** That, and whatever a page has pinned under the bars, over what is read: data-pinned, and --over-the-words in its styles */
+export function coveredTop() {
+  const pinned = document.querySelector<HTMLElement>("[data-pinned]");
+  return COVERED + (pinned && getComputedStyle(pinned).getPropertyValue("--over-the-words") ? pinned.offsetHeight : 0);
+}
+
 export const isStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
@@ -103,8 +109,9 @@ export function useFollow<T extends HTMLElement>(now: number, sheet: RefObject<H
     const watched = last?.getBoundingClientRect();
     if (!watched || watched.bottom < -margin || watched.top > window.innerHeight + margin) return;
     const bottom = window.innerHeight - BELOW;
-    if (next.top >= COVERED && next.bottom <= bottom) return;
-    const gap = COVERED + Math.max(12, (bottom - COVERED - next.height) / 2);
+    const covered = coveredTop();
+    if (next.top >= covered && next.bottom <= bottom) return;
+    const gap = covered + Math.max(12, (bottom - covered - next.height) / 2);
     window.scrollBy({ top: next.top - gap, behavior: isStill() ? "auto" : "smooth" });
   }, [now, playing, sheet]);
   // When the verse stops, the next time begins anew
