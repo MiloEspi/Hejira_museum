@@ -28,7 +28,8 @@
 
 /* On the right, room for the card of the song that is playing */
 .ride__desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 0 36px; padding: 14px clamp(0px, calc(945px - 50vw), 226px) 0 0; }
-.ride__words .sung-line { min-height: 1.35em; }
+/* Always room for two lines, so that the drawing keeps its height while somebody plays */
+.ride__words .sung-line { display: flex; align-items: flex-end; min-height: 2.5em; font-size: 25px; line-height: 1.25; }
 .ride__line { display: flex; align-items: center; gap: 20px; margin-top: 8px; }
 .ride__play.hear { flex: none; width: auto; min-width: 13.5em; min-height: 54px; font-size: 19px; }
 .ride__line input { flex: 1 1 auto; min-width: 80px; height: 48px; accent-color: #b8443c; cursor: pointer; }
@@ -39,6 +40,10 @@
 .ride__told { height: 212px; overflow-y: auto; }
 .ride__told h3 { font-family: var(--font-italiana), serif; font-size: 27px; font-weight: 400; line-height: 1.15; margin-bottom: 4px; }
 .ride__told p { font-size: 19px; line-height: 1.36; }
+.ride__yours { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; }
+.ride__yours button { min-height: 40px; margin-left: auto; padding: 4px 16px; font: inherit; font-size: 19px; line-height: 1.2; color: #fbf3df; background: #37596a; border: 0; cursor: pointer; }
+.ride__yours button:hover { background: #2b4757; }
+.ride__tie strong { font-weight: 400; color: #a93c2c; }
 .ride__keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin: 6px 0 10px; padding: 0; list-style: none; font-size: 19px; line-height: 1.3; }
 .ride__keys kbd { display: inline-block; min-width: 30px; margin-right: 5px; padding: 2px 8px; font-family: var(--font-courier-prime), monospace; font-size: 17px; line-height: 1.3; text-align: center; background: #f5ecd8; box-shadow: inset 0 0 0 2px #a08a6c; }
 .ride__with-finger { display: none; }

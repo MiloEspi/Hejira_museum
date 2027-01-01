@@ -465,6 +465,22 @@ def hoop(a, t):
     F = 556; a.add(brush(Q(0, F, 0, F-250, 4), 10, '#6d6a70', taper=(1, 1)), brush([(0, F-210), (24, F-226), (44, F-226)], 7, '#6d6a70', taper=(1, 1))); q = poly([(38, F-286), (52, F-292), (52, F-196), (38, F-202)]); a.add(fill(q, '#efe4cd')); a.shade(q, '#a99a86', (54, 0), (38, 0), .7); a.add(brush([(52, F-216), (76, F-214), (100, F-217)], 5, '#d0603c', taper=(1, 1))); [a.add(brush([(x, F-214), (x*.6+30, F-192), (x*.4+44, F-172)], 1.8, '#f3e6cc', taper=(1, 1))) for x in range(56, 100, 8)]
     kid(a, 150, F+16, .95, '#5e7a6c', '#3f4a5a', '#2f2329', 1, -1); a.add(fill(E(96, F-104, 12), '#d0713f')); a.shade(E(96, F-104, 12), '#7a3430', (106, F-94), (90, F-110), .9)
 
+def school_bag(a, t):
+    """What somebody dropped on the pavement. He jumps over it: the places are also in components/encounter/strange-boy/game.ts"""
+    a.shade(E(12, 690, 62, 9), '#3b2f3e', (-40, 0), (74, 0), .85, .1)
+    a.add(brush([(-14, 634), (-10, 614), (8, 612), (14, 632)], 6, '#5e2830', taper=(1, 1)))
+    d = curve([(-36, 688), (-42, 662), (-37, 638), (-18, 628), (12, 627), (34, 636), (42, 662), (37, 688), (0, 691)]); a.add(fill(d, '#b0503f')); a.shade(d, '#5e2830', (-44, 0), (22, 0), .95)
+    q = curve([(-38, 646), (-20, 627), (12, 626), (36, 642), (34, 660), (0, 667), (-34, 661)]); a.add(fill(q, '#c9745a')); a.shade(q, '#6f3438', (-40, 668), (10, 634), .8)
+    for x in (-15, 15): a.add(brush([(x, 650), (x+1, 664), (x, 677)], 6, '#e6d6bb', taper=(1, .9)), fill(B(x-5, 667, 10, 8), '#d9b36a'))
+    a.add(brush([(14, 627), (30, 634), (39, 650)], 3.4, '#ffe2b0'), brush([(38, 680), (58, 686), (66, 680), (56, 674)], 5, '#5e2830', taper=(1, .6)))
+def ball(a, t):
+    a.shade(E(12, 690, 34, 7), '#3b2f3e', (-20, 0), (44, 0), .85, .1); q = E(0, 666, 24); a.add(fill(q, '#d0713f')); a.shade(q, '#7a3430', (-20, 686), (10, 654), .95)
+    a.add(brush([(-22, 660), (0, 668), (23, 662)], 2.6, '#5e2830', taper=(.8, .8)), brush([(3, 642), (-4, 664), (4, 689)], 2.6, '#5e2830', taper=(.8, .8)), brush([(4, 645), (15, 650), (20, 660)], 3.4, '#ffd9a0'))
+def lunch_box(a, t):
+    a.shade(E(10, 690, 52, 8), '#3b2f3e', (-36, 0), (62, 0), .85, .1); a.add(brush([(-12, 650), (-10, 638), (10, 638), (12, 650)], 5, '#4b4550', taper=(1, 1)))
+    q = poly([(-36, 650), (36, 648), (37, 689), (-37, 690)]); a.add(fill(q, '#5e7f86')); a.shade(q, '#314a58', (-40, 0), (26, 0), .95); a.add(brush([(-36, 662), (0, 661), (36, 661)], 3, '#efe4cd', taper=(1, 1)), fill(B(-5, 657, 10, 9), '#d9b36a'), brush([(-20, 650), (10, 649), (35, 649)], 3, '#d5dccf'))
+    a.add(fill(curve([(-20, 684), (-16, 670), (-2, 676), (10, 668), (24, 684)]), '#e6cf96'))
+
 def panorama():
     ks = [69, 90, 103, 112, 120, 128.5]
     field(0, -70, 420, ks, ['#c9cfc4', '#dcc9a6', '#e6c594', '#eec78f', '#e9b08a', '#b98a94'], [
@@ -575,6 +591,8 @@ def panorama():
       (119, {**surf, 'hip': (-7, -68), 'lean': -8, 'head': 8, 'hl': (-48, 10), 'hr': (50, -6)}), (121.6, {**surf, 'hip': (2, -72), 'lean': -4, 'spray': .8}), (124.4, {**surf, 'hip': (-2, -76), 'lean': 5, 'spray': .5, 'hl': (-50, -14), 'hr': (52, -18)}), (128.5, {**surf, 'hip': (0, -80), 'lean': -3, 'spray': .35, 'hl': (-46, 6), 'hr': (48, 2)})]
     poses = {**dict(LIFE), **{200+i: m for i, m in enumerate(MOVES)}, **{300+i: m for i, m in enumerate(WATER_MOVES)}}; thing(1, 0, lambda a, t: boy(poses[t])(a, t), list(poses), follow=1, ease=1, rigid=1, me=1, step=9)
     for dx, up, s, l in ((168, 632, 60, .4), (236, 650, 52, 1), (110, 662, 46, 1.5)): thing(1.02, HERE*1.02, puff(dx, up, s, l), SMOKE)
+    # On the pavement where he rides. They go at the end so that nothing else changes, and stage.ts puts them in front of him or behind.
+    for x, what in ((620, school_bag), (1240, ball), (1700, lunch_box), (2210, ball), (2560, school_bag)): thing(1, x, what, step=8, drop=1)
 
 if __name__ == '__main__':
     out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); panorama()
