@@ -1,18 +1,24 @@
 import * as THREE from "three";
 import { crowPieces, type Pose } from "./crow";
 import { Pile, type Cut, type Flat } from "./paper";
-import { CUT_FRAGMENT, CUT_VERTEX } from "./shaders";
+import { CUT_FRAGMENT, CUT_VERTEX, SHADE_FRAGMENT, SHADE_VERTEX } from "./shaders";
 
 /** What can be touched in the drawing */
 export type Thing = "crow" | "shiny" | "her" | "ferry" | "car" | "plane" | "taxi" | "train" | "song" | "man" | "prize" | "drug" | "mirror" | "window" | "skater";
 /** Where it is in the picture, in percent, and how big. What is not here is out of sight. */
 export type Spots = Partial<Record<Thing, [number, number, number] | null>>;
-/** What a scene has to know to be drawn: the second of the song, where the visitor pulls (-1 to 1), a clock that moves water and trees, and how wide the picture is for its height */
-export interface Frame { second: number; lean: number; time: number; aspect: number; calm: boolean }
-export interface Part { stage: THREE.Scene; draw(frame: Frame): Spots }
+/** What a scene has to know to be drawn: the second of the song, where the visitor pulls (-1 to 1), a clock that moves water and trees, how long the crow has been flying in one place, and how wide the picture is for its height */
+export interface Frame { second: number; lean: number; time: number; idle: number; aspect: number; calm: boolean }
+export interface Part { stage: THREE.Scene; draw(frame: Frame): Spots; /** What has to be drawn apart before it: the shape of his shadow */ before?(renderer: THREE.WebGLRenderer): void }
+/** Where the shadow falls, its size, how soft and how dark it is, how high that place is, and how high the tops are on which it can fall too */
+export interface Fall { x: number; y: number; wide: number; turn: number; soft: number; solid: number; z?: number; top?: number }
+/** The mark that leaves what stands up, so that his shadow climbs on it */
+export const TOPS = 4;
 
 export const FIELD = (38 * Math.PI) / 180;
 const HALF = Math.tan(FIELD / 2);
+/** The light comes from the upper left: for each unit of height, a shadow goes this far */
+export const LIGHT = [0.62, -0.5];
 export const upwards = (a: Flat, b: Flat) => (a.z ?? 0) - (b.z ?? 0);
 /** How much of the picture the wings take, whatever its shape is */
 export const fitting = (aspect: number) => Math.min(1.12, 0.36 + aspect * 0.42);
@@ -25,6 +31,7 @@ export function createKit(grain: THREE.Texture, early: THREE.Texture[], late: TH
   camera.matrixAutoUpdate = false;
   const materials = new Set<THREE.Material>();
   const shapes = new Set<THREE.BufferGeometry>();
+  const targets = new Set<THREE.WebGLRenderTarget>();
 
   const shader = (vertexShader: string, fragmentShader: string, uniforms: Values, more: THREE.ShaderMaterialParameters = {}) =>
     new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms: { ...shared, ...uniforms }, depthTest: false, depthWrite: false, side: THREE.DoubleSide, ...more });
@@ -95,24 +102,53 @@ export function createKit(grain: THREE.Texture, early: THREE.Texture[], late: TH
   };
   const faded = (material = paper, value = 1) => { const solid = { value }; return { solid, material: material({ uSolid: solid }) }; };
 
-  /** The crow of a scene, and its shadow if it has where to fall */
-  const bird = (stage: THREE.Scene, order: number, shadeOrder?: number) => {
+  /** The crow of a scene, and its shadow if it has where to fall: on the ground and, a little moved, on what stands on it */
+  const bird = (stage: THREE.Scene, order: number, shadeOrder?: number, topOrder?: number) => {
     const { add } = on(stage);
     const pile = new Pile(150, true);
-    const [solid, shade] = [{ value: 1 }, { value: 0.4 }];
-    const shadow = shadeOrder === undefined ? null : add(pile.shape, paper({ uFlat: { value: 1 }, uSolid: shade }, {
-      // Its feathers lie one over another, but a shadow is all of one tone
-      stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp,
-    }), shadeOrder);
+    const solid = { value: 1 };
     const body = add(pile.shape, paper({ uAir: { value: 0 }, uSolid: solid, uHour: { value: 0.55 } }), order);
+
+    const target = shadeOrder === undefined ? null : new THREE.WebGLRenderTarget(320, 320, { depthBuffer: false });
+    if (target) targets.add(target);
+    const [apart, above] = [new THREE.Scene(), new THREE.OrthographicCamera(-0.65, 0.65, 0.65, -0.65, 0, 10)];
+    above.position.z = 5;
+    if (target) on(apart).add(pile.shape, paper({ uFlat: { value: 2 } }), 0);
+    // What stands up is darker than the ground already, and a shadow has to be seen on it too
+    const [soft, dark, darker] = [{ value: 0.05 }, { value: 0.4 }, { value: 0.5 }];
+    const square = new THREE.BufferGeometry();
+    square.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-0.65, 0.65, 0, 0.65, 0.65, 0, 0.65, -0.65, 0, -0.65, -0.65, 0]), 3));
+    square.setIndex([0, 1, 2, 0, 2, 3]);
+    const cast = (at: number, onTop: boolean) => add(square, shader(SHADE_VERTEX, SHADE_FRAGMENT, { uShape: { value: target!.texture }, uSoft: soft, uSolid: onTop ? darker : dark }, {
+      transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+      stencilWrite: true, stencilRef: TOPS, stencilFunc: onTop ? THREE.EqualStencilFunc : THREE.NotEqualStencilFunc,
+    }), at);
+    const shadow = target ? cast(shadeOrder!, false) : null;
+    const climbing = target && topOrder !== undefined ? cast(topOrder, true) : null;
+    const fall = ({ x, y, wide, turn, soft: edge, solid: tone, z: here = 0, top = 0 }: Fall) => {
+      soft.value = edge;
+      dark.value = tone;
+      darker.value = Math.min(0.8, tone * 1.15);
+      for (const [one, z] of [[shadow, 0.02], [climbing, top]] as const) {
+        if (!one) continue;
+        one.visible = tone > 0.01;
+        put(one, { x: x - (z - here) * LIGHT[0], y: y - (z - here) * LIGHT[1], z, turn }, wide);
+      }
+    };
+    /** Draws the shape of the shadow, with the wings as they are now */
+    const before = (renderer: THREE.WebGLRenderer) => {
+      if (!target || !shadow!.visible) return;
+      renderer.setRenderTarget(target);
+      renderer.render(apart, above);
+    };
     const pose = (how: Pose) => {
       pile.empty();
       for (const piece of crowPieces(how)) pile.piece(piece);
       pile.done();
     };
-    return { body, shadow, solid, shade, pose };
+    return { body, solid, pose, fall, before };
   };
-  const dispose = () => { materials.forEach((one) => one.dispose()); shapes.forEach((one) => one.dispose()); };
+  const dispose = () => { materials.forEach((one) => one.dispose()); shapes.forEach((one) => one.dispose()); targets.forEach((one) => one.dispose()); };
   return { shared, camera, shader, paper, latePaper, lamps, on, look, seen, put, faded, bird, dispose, ahead, right, up, eye, half: HALF };
 }
 export type Kit = ReturnType<typeof createKit>;

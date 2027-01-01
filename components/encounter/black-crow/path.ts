@@ -4,6 +4,8 @@
  * x goes to the right and y goes forward, in the units of scripts/ilustracion/black_crow_ground.py.
  */
 
+import { LYRIC_TIMINGS } from "@/lib/lyric-timings";
+
 export const ramp = (from: number, to: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
   return t * t * (3 - 2 * t);
@@ -38,14 +40,20 @@ const CAMERA = curves([
   // second, x, y, height of the picture, degrees
   [0, 4, 8, 58, 58],
   [6, 9, 52, 50, 58],
-  [12, 3, 100, 46, 57],
-  [17.4, -3, 148, 45, 58],
+  [11.6, 3, 97, 46, 57],
+  // Tree to tree
+  [13.9, 0, 113, 33, 60],
+  [14.7, 1, 117, 32, 60],
+  [16, 7, 136, 32, 60],
+  [16.6, 6, 139, 33, 60],
+  [18, -3, 153, 45, 58],
   [21.2, -2, 184, 58, 60],
   [22.6, 1, 204, 62, 62],
   [23.7, 6, 238, 34, 70],
-  [25, 9, 260, 13, 76],
-  [27.5, 9.4, 264.4, 9, 76],
-  [31, 10, 266, 11, 74],
+  [25, 9, 261, 13, 76],
+  [27.5, 9, 264, 9.4, 76],
+  [30.4, 9, 264.7, 8.6, 76],
+  [31.4, 10, 267, 11, 74],
   [33.4, 22, 307, 23, 68],
   [35, 25, 312, 14.5, 70],
   [36.8, 26, 316, 16, 69],
@@ -61,8 +69,13 @@ const CAMERA = curves([
   [60, 2, 869, 40, 62],
   [61.2, 7, 902, 45, 62],
   [62.6, 9, 940, 60, 61],
-  [66, 4, 1006, 92, 60],
-  [72, 0, 1080, 116, 60],
+  [64.4, 6, 976, 84, 60],
+  // Is it this one? He goes down to look, and then to another
+  [66.2, -2, 1006, 72, 60],
+  [67.9, -11, 1030, 42, 62],
+  [69.4, 0, 1052, 76, 60],
+  [71.1, 12, 1070, 44, 62],
+  [73, 4, 1090, 98, 60],
   [78.5, -8, 1118, 150, 58],
   [86, -16, 1138, 172, 57],
   [93, -24, 1156, 184, 58],
@@ -96,111 +109,245 @@ const CAMERA = curves([
 /** The height goes by its logarithm, so that going down feels the same from high and from low */
 const TALL = through(Array.from({ length: 265 }, (_, i) => [i / 2, Math.log(CAMERA[2](i / 2))]), 1);
 
-/** Where the crow is in the picture (0 is the middle, 1 the edge), how big, how folded, how fast it beats its wings and how deep, and its nose up or down */
+/**
+ * Where the crow is in the picture (0 is the middle, 1 the edge), how big, how folded, how many times it beats its wings in a second and how deep,
+ * its nose up or down, and how high it is over what is below: 0 is standing on it.
+ */
 const CROW = curves([
-  // second, across, up, size, folded, beats per second, depth, nose
-  [0, 0, -0.34, 0.6, 0, 1.1, 0.5, 0],
-  [4, -0.04, -0.34, 0.6, 0, 2.2, 0.9, 4],
-  [8, 0.05, -0.36, 0.6, 0.06, 0.8, 0.3, 0],
-  [12, -0.05, -0.34, 0.6, 0, 2.3, 0.9, 4],
-  [17, 0.03, -0.36, 0.6, 0.05, 0.7, 0.25, 0],
-  [21, 0, -0.3, 0.62, 0, 2.4, 0.9, 6],
-  [22.4, 0, -0.22, 0.6, 0.14, 1.6, 0.3, -4],
-  [23.3, 0, -0.1, 0.5, 0.92, 0.2, 0.02, -34],
-  [24.3, -0.02, -0.12, 0.42, 1, 0.2, 0.02, -36],
-  [25.3, -0.2, -0.36, 0.52, 0.12, 3.6, 0.6, 26],
-  [27.5, -0.3, -0.46, 0.6, 0, 3, 0.8, 16],
-  [31, -0.3, -0.46, 0.6, 0, 2.6, 0.9, 10],
-  [33.6, -0.4, -0.42, 0.52, 0.04, 1.2, 0.5, 2],
-  [36.8, -0.4, -0.42, 0.5, 0, 1.4, 0.5, 4],
-  [39, -0.12, -0.36, 0.56, 0, 3, 1, 16],
-  [44, 0, -0.34, 0.6, 0, 1, 0.4, 2],
-  [48, 0.03, -0.36, 0.58, 0.05, 0.6, 0.2, -4],
-  [50.6, 0, -0.5, 0.44, 0.16, 1, 0.3, -6],
-  [55, 0, -0.56, 0.4, 0.04, 2.2, 0.7, 0],
-  [61, 0, -0.56, 0.4, 0.04, 2.2, 0.7, 0],
-  [64, 0, -0.42, 0.52, 0, 1.2, 0.5, 4],
-  [72, 0, -0.36, 0.58, 0, 0.8, 0.3, 0],
-  [78, 0.05, -0.36, 0.58, 0, 1, 0.4, 2],
-  [86, -0.05, -0.38, 0.56, 0.05, 0.6, 0.2, 0],
-  [95, 0, -0.38, 0.54, 0, 1, 0.4, 0],
-  [98.7, 0, -0.32, 0.54, 0, 2.4, 0.9, 10],
-  [99.5, 0, -0.16, 0.48, 0.9, 0.2, 0.02, -34],
-  [100.1, 0.03, -0.2, 0.5, 0.5, 2, 0.3, -8],
-  [100.6, 0, -0.12, 0.45, 1, 0.2, 0.02, -36],
-  [101.6, -0.05, -0.16, 0.42, 1, 0.2, 0.02, -36],
-  [102.4, -0.72, -0.5, 0.46, 0.08, 3.6, 0.6, 26],
-  [103.3, -0.72, -0.5, 0.46, 0, 3.2, 0.8, 16],
-  [104.4, -0.1, -0.24, 0.46, 0.5, 0.8, 0.2, -18],
-  [105.4, 0.8, -0.5, 0.46, 0.08, 3.6, 0.6, 26],
-  [106.2, 0.8, -0.5, 0.46, 0, 3.2, 0.8, 16],
-  [107.2, 0.1, -0.24, 0.46, 0.5, 0.8, 0.2, -18],
-  [108.1, -0.8, -0.44, 0.46, 0.08, 3.6, 0.6, 26],
-  [108.9, -0.8, -0.44, 0.46, 0, 3.2, 0.8, 16],
-  [109.9, -0.1, -0.24, 0.46, 0.5, 0.8, 0.2, -18],
-  [110.8, 0.84, -0.56, 0.44, 0.08, 3.6, 0.6, 26],
-  [111.9, 0.84, -0.56, 0.44, 0, 3.2, 0.9, 16],
-  [113.6, 0.2, -0.34, 0.52, 0, 3.2, 1, 20],
-  [118, 0, -0.36, 0.58, 0, 1.1, 0.45, 4],
-  [124, 0.04, -0.34, 0.54, 0.05, 0.6, 0.2, -2],
-  [127.6, 0.24, -0.3, 0.42, 0.2, 3, 0.6, 16],
+  // second, across, up, size, folded, beats per second, depth, nose, high
+  [0, -0.3, -0.3, 0.56, 0, 1.4, 0.6, 2, 1],
+  [3, 0.22, -0.16, 0.56, 0, 2.8, 0.9, 5, 1],
+  [6, -0.14, -0.26, 0.58, 0.04, 0.7, 0.4, 0, 1],
+  [8.5, 0.34, -0.1, 0.54, 0, 1.4, 0.7, 3, 1],
+  [11, -0.16, -0.26, 0.58, 0, 2.8, 0.95, 6, 1],
+  // From tree to tree
+  [12.6, -0.05, -0.1, 0.5, 0.1, 1.4, 0.7, 0, 0.9],
+  [13.5, 0, -0.05, 0.46, 0.15, 2.8, 0.6, 26, 0.35],
+  [13.95, 0, 0, 0.44, 1.3, 0.5, 0.03, 0, 0],
+  [14.6, 0, 0, 0.44, 1.3, 0.5, 0.03, 0, 0],
+  [14.95, 0, 0, 0.47, 0, 2.8, 1, 16, 0.25],
+  [15.45, 0, 0, 0.44, 0.08, 2.8, 0.8, 4, 0.45],
+  [15.8, 0, 0, 0.46, 0.2, 2.8, 0.6, 28, 0.2],
+  [16.05, 0, 0, 0.44, 1.3, 0.5, 0.03, 0, 0],
+  [16.6, 0, 0, 0.44, 1.3, 0.5, 0.03, 0, 0],
+  [17, 0, -0.05, 0.48, 0, 2.8, 1, 18, 0.3],
+  // Along the road
+  [18.2, -0.3, -0.28, 0.56, 0, 2.8, 0.9, 8, 1],
+  [20, -0.14, -0.1, 0.58, 0.03, 0.7, 0.4, 0, 1],
+  [21.2, -0.24, -0.1, 0.56, 0, 2.8, 0.9, 8, 1],
+  [22.4, -0.05, -0.06, 0.56, 0.1, 1.4, 0.4, -4, 1],
+  [23.3, 0, 0, 0.48, 0.92, 0.2, 0.02, -34, 0.7],
+  [24.3, -0.02, -0.08, 0.42, 1, 0.2, 0.02, -36, 0.3],
+  [25.2, -0.15, -0.2, 0.46, 0.1, 2.8, 0.7, 28, 0.15],
+  // On his feet
+  [25.7, -0.2, -0.2, 0.44, 1.3, 0.5, 0.03, 0, 0],
+  [30.9, -0.2, -0.2, 0.44, 1.3, 0.5, 0.03, 0, 0],
+  [31.4, -0.1, -0.2, 0.46, 0, 2.8, 1, 22, 0.2],
+  [32.6, -0.55, -0.06, 0.5, 0, 2.8, 0.9, 12, 0.5],
+  [34, -0.72, -0.3, 0.5, 0.04, 0.7, 0.4, 0, 0.5],
+  [35.4, -0.42, -0.02, 0.48, 0.03, 1.4, 0.6, 2, 0.6],
+  [36.8, -0.5, -0.26, 0.5, 0, 2.8, 0.9, 10, 0.8],
+  // In a blue sky
+  [38.5, -0.1, -0.2, 0.5, 0, 2.8, 0.95, 14, 1],
+  [40.5, 0.45, -0.04, 0.46, 0.03, 0.7, 0.4, 0, 1],
+  [42.5, -0.4, -0.26, 0.54, 0, 1.4, 0.8, 4, 1],
+  [44.5, 0.24, -0.08, 0.5, 0, 2.8, 0.9, 8, 1],
+  [46.6, -0.1, -0.26, 0.54, 0.08, 1.4, 0.4, -10, 1],
+  [49, 0.36, -0.14, 0.48, 0.08, 1.4, 0.5, -8, 1],
+  // From one side to the other of what she takes
+  [50.8, -0.5, -0.3, 0.42, 0.08, 1.4, 0.5, -8, 0.8],
+  [52, 0.72, -0.1, 0.36, 0, 2.8, 0.8, 4, 0.7],
+  [53.3, 0.1, -0.5, 0.38, 0.05, 1.4, 0.6, -4, 0.7],
+  [54.5, -0.7, 0, 0.36, 0, 2.8, 0.8, 4, 0.7],
+  [55.7, -0.3, -0.46, 0.38, 0, 1.4, 0.6, 0, 0.7],
+  // He flies beside the plane, and crosses behind it
+  [57, -0.96, -0.02, 0.35, 0, 1.4, 0.6, 2, 0.6],
+  [58.3, 0.62, -0.5, 0.37, 0, 2.8, 0.9, 4, 0.7],
+  [59.7, -0.6, -0.04, 0.36, 0, 1.4, 0.7, 2, 0.7],
+  [61, -0.66, -0.4, 0.38, 0, 2.8, 0.8, 4, 0.7],
+  [62.2, -0.3, -0.1, 0.44, 0, 1.4, 0.7, 4, 0.8],
+  [64.5, 0.3, -0.26, 0.54, 0, 1.4, 0.6, 4, 1],
+  [66.5, -0.45, 0, 0.48, 0.3, 0.7, 0.3, -14, 0.7],
+  [67.9, -0.26, -0.22, 0.46, 0, 2.8, 0.8, 14, 0.35],
+  [69.4, 0.5, 0, 0.5, 0.05, 1.4, 0.6, 0, 0.8],
+  [71.2, 0.3, -0.22, 0.46, 0, 2.8, 0.8, 14, 0.35],
+  [73, -0.2, -0.16, 0.54, 0, 2.8, 0.95, 12, 1],
+  [76, -0.42, -0.06, 0.5, 0, 1.4, 0.6, 4, 1],
+  // In a blue blue sky
+  [79, 0.1, -0.24, 0.52, 0, 2.8, 0.9, 10, 1],
+  [81.5, 0.5, -0.04, 0.5, 0.03, 0.7, 0.4, 0, 1],
+  [84, -0.45, -0.2, 0.54, 0, 1.4, 0.7, 3, 1],
+  [86.5, 0.15, -0.06, 0.52, 0, 2.8, 0.9, 8, 1],
+  [89.5, 0.4, -0.24, 0.5, 0, 1.4, 0.5, 0, 1],
+  [92.3, -0.4, -0.12, 0.52, 0, 1.4, 0.7, 2, 1],
+  [95, 0.3, -0.28, 0.5, 0.03, 1.4, 0.5, 0, 1],
+  [97, -0.05, -0.16, 0.52, 0, 2.8, 0.9, 8, 1],
+  [98.7, 0, -0.16, 0.54, 0, 2.8, 0.95, 12, 1],
+  [99.5, 0, -0.1, 0.48, 0.9, 0.2, 0.02, -34, 0.85],
+  [100.1, 0.12, -0.16, 0.5, 0.5, 1.4, 0.3, -8, 0.7],
+  [100.6, 0, -0.08, 0.45, 1, 0.2, 0.02, -36, 0.5],
+  [101.6, -0.05, -0.12, 0.42, 1, 0.2, 0.02, -36, 0.35],
+  [102.3, -0.82, -0.26, 0.46, 0.08, 2.8, 0.7, 26, 0.16],
+  [103.3, -0.68, -0.5, 0.46, 0, 2.8, 0.8, 14, 0.12],
+  [104.4, -0.02, -0.06, 0.46, 0.5, 0.8, 0.2, -18, 0.5],
+  [105.3, 0.86, -0.26, 0.46, 0.08, 2.8, 0.7, 26, 0.16],
+  [106.2, 0.74, -0.5, 0.46, 0, 2.8, 0.8, 14, 0.12],
+  [107.2, 0.02, -0.06, 0.46, 0.5, 0.8, 0.2, -18, 0.5],
+  [108, -0.86, -0.22, 0.46, 0.08, 2.8, 0.7, 26, 0.16],
+  [108.9, -0.74, -0.46, 0.46, 0, 2.8, 0.8, 14, 0.12],
+  [109.9, -0.02, -0.06, 0.46, 0.5, 0.8, 0.2, -18, 0.5],
+  [110.7, 0.9, -0.3, 0.44, 0.08, 2.8, 0.7, 26, 0.16],
+  [111.9, 0.8, -0.56, 0.44, 0, 2.8, 0.9, 16, 0.14],
+  [113.6, 0.2, -0.2, 0.52, 0, 2.8, 1, 20, 0.7],
+  [115.6, -0.42, -0.06, 0.52, 0, 1.4, 0.7, 4, 1],
+  [118, 0.34, -0.26, 0.56, 0, 1.4, 0.6, 2, 1],
+  // In a blue sky, at night
+  [120.4, -0.25, -0.16, 0.52, 0, 2.8, 0.9, 8, 1],
+  [122.6, 0.45, -0.04, 0.48, 0.03, 0.7, 0.4, 0, 1],
+  [124.6, -0.3, -0.24, 0.54, 0, 1.4, 0.8, 4, 1],
+  [126.2, 0.1, -0.14, 0.5, 0.1, 1.4, 0.5, -8, 1],
+  [127.7, 0.24, -0.3, 0.42, 0.15, 2.8, 0.6, 18, 0.4],
   // He shuts his wings, on the roof with the light
-  [129.2, 0.54, -0.44, 0.3, 1.45, 0.6, 0.02, 0],
-  [131.6, 1.5, -1.3, 0.5, 1.5, 0.1, 0.02, 0],
-  [150, 0.1, -0.1, 0.34, 0, 2.2, 0.8, 10],
-  [154, 0, -0.26, 0.5, 0, 1.2, 0.5, 4],
+  [129.2, 0.54, -0.44, 0.3, 1.45, 0.6, 0.02, 0, 0],
+  [131.6, 1.5, -1.3, 0.5, 1.5, 0.1, 0.02, 0, 0],
+  [150, 0.1, -0.1, 0.34, 0, 2.8, 0.8, 10, 1],
+  [153, -0.3, -0.26, 0.5, 0, 1.4, 0.7, 4, 1],
   // The guitar and the bass, alone: he can go wherever he wants
-  [158, 0.1, -0.22, 0.52, 0.04, 0.7, 0.2, 0],
-  [162, -0.16, -0.2, 0.5, 0, 2.4, 0.9, 12],
-  [165.5, 0.12, -0.1, 0.44, 0.85, 0.3, 0.04, -28],
-  [168, 0.2, -0.24, 0.52, 0, 3, 1, 22],
-  [172, -0.24, -0.16, 0.5, 0, 1, 0.4, 2],
-  [176, 0, -0.08, 0.42, 0.9, 0.2, 0.03, -30],
-  [179, 0.2, -0.26, 0.54, 0, 3.2, 1, 24],
-  [184, 0, -0.24, 0.5, 0, 1.2, 0.5, 6],
-  [190, 0.1, -0.06, 0.2, 0, 1.4, 0.6, 6],
-  [196, 0.04, 0.02, 0.06, 0, 1.4, 0.6, 4],
-  [202, 0, 0, 0.022, 0, 1, 0.4, 0],
-  [204.6, 0, 0, 0.018, 0, 1, 0.4, 0],
+  [156, 0.35, -0.1, 0.52, 0, 2.8, 0.9, 8, 1],
+  [158.6, -0.2, -0.26, 0.54, 0.03, 0.7, 0.4, 0, 1],
+  [162, -0.5, -0.02, 0.5, 0, 2.8, 0.95, 14, 1],
+  [165.5, 0.12, 0.06, 0.44, 0.85, 0.3, 0.04, -28, 1],
+  [168, 0.5, -0.24, 0.52, 0, 2.8, 1, 22, 1],
+  [172, -0.5, -0.06, 0.5, 0, 1.4, 0.7, 2, 1],
+  [176, 0, 0.06, 0.42, 0.9, 0.2, 0.03, -30, 1],
+  [179, 0.45, -0.26, 0.54, 0, 2.8, 1, 24, 1],
+  [184, -0.3, -0.16, 0.5, 0, 1.4, 0.7, 6, 1],
+  [190, 0.16, 0, 0.2, 0, 1.4, 0.7, 6, 1],
+  [196, 0.04, 0.02, 0.06, 0, 1.4, 0.6, 4, 1],
+  [202, 0, 0, 0.022, 0, 1.4, 0.4, 0, 1],
+  [204.6, 0, 0, 0.018, 0, 1.4, 0.4, 0, 1],
   // Over the ice he comes from behind, and goes beside her
-  [221, -0.7, -1.9, 0.5, 0, 1.4, 0.6, 4],
-  [228, -0.5, -0.5, 0.48, 0, 1.6, 0.6, 2],
-  [233, -0.46, -0.12, 0.46, 0, 0.5, 0.16, 0],
-  [245, -0.46, -0.02, 0.46, 0, 0.5, 0.16, 0],
-  [250, -0.4, 0.6, 0.46, 0, 2, 0.8, 4],
-  [255, -0.1, 1.9, 0.44, 0, 2.4, 0.9, 6],
-  [260, 0, 2.2, 0.44, 0, 1, 0.5, 0],
+  [221, -0.7, -1.9, 0.5, 0, 1.4, 0.6, 4, 0.6],
+  [228, -0.5, -0.5, 0.48, 0, 2.8, 0.8, 6, 0.6],
+  [232, -0.62, -0.06, 0.46, 0, 0.7, 0.4, 0, 0.6],
+  [236, -0.44, -0.24, 0.47, 0, 1.4, 0.6, 2, 0.6],
+  [240.5, -0.64, 0.02, 0.46, 0, 0.7, 0.4, 0, 0.6],
+  [245, -0.46, -0.1, 0.46, 0, 1.4, 0.6, 2, 0.6],
+  [250, -0.4, 0.6, 0.46, 0, 2.8, 0.9, 6, 0.6],
+  [255, -0.1, 1.9, 0.44, 0, 2.8, 0.9, 6, 0.6],
+  [260, 0, 2.2, 0.44, 0, 1.4, 0.5, 0, 0.6],
 ]);
+
+/** When he is on something: where, how high it is, which way he looks (to the left is more), and how much he belongs to it and not to the picture */
+const TREES = [{ x: -1.4, y: 111.9, size: 8.9 }, { x: 10.6, y: 138.1, size: 9.2 }];
+const TOP = 1.45;
+export const PERCHES = TREES.map((tree, i) => ({ ...tree, top: tree.size * TOP, lands: [13.9, 15.95][i], leaves: [14.72, 16.65][i] }));
+const [A, B] = PERCHES;
+const FEET = curves([
+  [12.5, A.x, A.y, A.top, 0, 0],
+  [13.9, A.x, A.y, A.top, -0.1, 1],
+  [14.65, A.x, A.y, A.top, -0.45, 1],
+  [15.95, B.x, B.y, B.top, -0.3, 1],
+  [16.6, B.x, B.y, B.top, 0.5, 1],
+  [17.9, B.x - 3, B.y + 8, B.top, 0.3, 0],
+  // Here, and until he goes, it is his beak
+  [24.5, 8.2, 263.1, 0, -0.4, 0],
+  [25.7, 8.2, 263.1, 0, -0.6, 1],
+  [26.5, 8.2, 263.1, 0, -0.6, 1],
+  [26.95, 8.65, 263.7, 0, -0.5, 1],
+  [27.75, 8.65, 263.7, 0, -0.5, 1],
+  [28.2, 9.2, 264.35, 0, -0.75, 1],
+  [28.7, 9.2, 264.35, 0, -0.75, 1],
+  [28.95, 9.4, 264.6, 0, -0.75, 1],
+  [30.3, 9.3, 264.5, 0, -0.75, 1],
+  [31, 9.3, 264.5, 0, 0.1, 1],
+  [32.3, 9.3, 266, 0, 0.2, 0],
+]);
+/** A little jump, from one second to the other */
+const hop = (t: number, from: number, to: number) => (t > from && t < to ? Math.sin(((t - from) / (to - from)) * Math.PI) : 0);
+export function feetAt(t: number) {
+  const [x, y, z, turn, weight] = FEET.map((curve) => curve(t));
+  return { x, y, z, turn, weight, beak: t > 20, hop: hop(t, 26.45, 27) * 0.8 + hop(t, 27.7, 28.25) * 0.8 + hop(t, 30.35, 30.85) * 0.5 };
+}
+/** He has it in his beak; then he lets it go, and the water takes it */
+export const TAKEN = 29.3;
+export const DROPPED = 35.9;
+export const WATER = { x: 29.4, y: 320 };
+/** How much of his shadow has stayed with her: that is when she sees herself in him */
+export const stays = (t: number) => (t < 42 ? ramp(34.3, 35.3, t) : 0);
 
 /** The whole flight, in seconds of the song */
 export const FROM = 0;
 export const LAST = 257;
 
-/** How many times the wings have beaten by then, so that they keep the time of the song too */
+/** The pulse of the record, in beats per second: 85 in a minute, as measured for lib/guitar-sound.ts */
+export const PULSE = 85 / 60;
+/**
+ * How many times the wings have beaten by then. They go at the pace of her guitar, and a little faster or slower
+ * so that at the beginning of each line that she sings they are always going down.
+ */
 const STEP = 0.05;
 const BEATS = [0];
-for (let i = 0; i < 5300; i++) BEATS.push(BEATS[i] + CROW[4]((i + 0.5) * STEP) * STEP);
+{
+  const marks = LYRIC_TIMINGS["black-crow"].map(([start]) => Math.round(start / STEP));
+  const rate = (i: number) => CROW[4]((i + 0.5) * STEP) * STEP;
+  let from = 0;
+  for (const to of [...marks, 5300]) {
+    let sum = 0;
+    for (let i = from; i < to; i++) sum += rate(i);
+    // A quarter of a turn is the wings at the top
+    const goal = Math.max(1, Math.round(BEATS[from] + sum - 0.25) + 0.25 - BEATS[from]);
+    const fit = sum > 1.5 ? goal / sum : 1;
+    for (let i = from; i < to; i++) BEATS.push(BEATS[i] + rate(i) * fit);
+    from = to;
+  }
+}
 
 export interface View {
   x: number; y: number; tall: number; steep: number;
   /** Which way it is going, in radians: 0 is straight ahead, and more is to the right */
   heading: number;
-  crow: { across: number; up: number; size: number; fold: number; beat: number; depth: number; nose: number };
+  crow: Flyer;
+}
+export interface Flyer {
+  across: number; up: number; size: number; fold: number; beat: number; depth: number; nose: number; high: number;
+  /** How fast he goes to one side: he leans, turns and steers with his tail for it */
+  side: number;
+}
+
+/** Nobody flies along a line: the air moves him a little, always in another way */
+const air = (t: number) => [0.075 * Math.sin(t * 0.93) + 0.05 * Math.sin(t * 1.71 + 2) + 0.022 * Math.sin(t * 3.1 + 1), 0.05 * Math.sin(t * 0.77 + 1) + 0.035 * Math.sin(t * 1.47 + 4) + 0.014 * Math.sin(t * 2.7)];
+/**
+ * The crow at that second. `idle` is the time that he has been flying without the song going on:
+ * the place doesn’t change, and he keeps himself in the air.
+ */
+export function flyerAt(t: number, idle = 0, calm = false): Flyer {
+  const at = Math.min(BEATS.length - 2, Math.max(0, t / STEP));
+  const i = Math.floor(at);
+  const [across, up, size, fold, , depth, nose, high] = CROW.map((curve) => curve(t));
+  // Far away, or with his wings shut, the air doesn’t move him
+  const loose = ramp(1.1, 0.5, fold) * ramp(0.02, 0.3, size) * (calm ? 0.7 : 1);
+  const beat = between(BEATS[i], BEATS[i + 1], at - i) + idle * PULSE;
+  const moved = (d: number) => CROW[0](t + d) + air(t + d + idle)[0] * loose;
+  const [dx, dy] = air(t + idle);
+  // Each stroke lifts him
+  const lifted = -Math.sin(beat * Math.PI * 2 + 0.6) * depth * 0.03 * Math.max(0, 1 - fold) * ramp(0.02, 0.3, size);
+  return {
+    across: across + dx * loose, up: up + dy * loose + lifted, size, fold, beat, depth, high, nose: ((nose + Math.cos(beat * Math.PI * 2) * depth * 3 * loose) * Math.PI) / 180,
+    side: Math.max(-1.4, Math.min(1.4, (moved(0.16) - moved(-0.16)) / 0.32)) * ramp(1.2, 0.7, fold) * (calm ? 0.6 : 1),
+  };
 }
 
 /** `calm` is for who has asked for less movement: in the second half, the falls are not so deep */
-export function viewAt(t: number, calm = false): View {
+export function viewAt(t: number, calm = false, idle = 0): View {
   const [x, y, , steep] = CAMERA.map((curve) => curve(t));
   const soft = calm ? 0.6 * ramp(97, 99, t) * ramp(114, 112, t) : 0;
   const tall = soft ? between(TALL(t), [-1.2, -0.6, 0, 0.6, 1.2].reduce((sum, d) => sum + TALL(t + d) / 5, 0), soft) : TALL(t);
   const [dx, dy] = [CAMERA[0](t + 0.4) - CAMERA[0](t - 0.4), CAMERA[1](t + 0.4) - CAMERA[1](t - 0.4)];
-  const at = Math.min(BEATS.length - 2, Math.max(0, t / STEP));
-  const i = Math.floor(at);
-  const [across, up, size, fold, , depth, nose] = CROW.map((curve) => curve(t));
   return {
     x, y, tall: Math.exp(tall), steep: (steep * Math.PI) / 180,
     heading: Math.atan2(dx, Math.max(6, Math.abs(dy))),
-    crow: { across, up, size, fold, beat: between(BEATS[i], BEATS[i + 1], at - i), depth, nose: (nose * Math.PI) / 180 },
+    crow: flyerAt(t, idle, calm),
   };
 }
 
@@ -280,21 +427,33 @@ export const herAt = (t: number) => ({ left: 1 - 0.75 * ramp(144, 145.2, t), asi
 
 /* ───────── The open sky ───────── */
 
-const SKY = curves([
-  // second, which way, how far down it looks, and how high
-  [148, 0, -7, 64], [151, 0, -5, 72], [155, 0.28, 7, 84], [160, -0.1, 11, 88], [164, 0.5, 2, 92], [167, 0.34, 19, 54], [170, 0.1, -7, 84], [174, -0.6, 6, 98], [178, -0.2, 20, 46], [181, 0.35, -5, 74], [184.5, 0.3, -9, 88], [190, 0.2, -27, 104], [202, 0.2, -32, 130], [206, 0.2, -32, 132],
-]);
 const SPEED = 36;
-const TRAVEL = [[0, 0]];
-for (let i = 0; i < 1200; i++) { const h = SKY[0](147 + (i + 0.5) * STEP); TRAVEL.push([TRAVEL[i][0] + Math.sin(h) * SPEED * STEP, TRAVEL[i][1] + Math.cos(h) * SPEED * STEP]); }
+/** Each time that she sings “in a blue sky” there is one, at another hour. The last one is his, and is the longest. */
+const SKIES = [
+  // second, which way, how far down it looks, and how high
+  { from: 36, hours: [0.25, 0, 0], way: [[37, 0, -4, 70], [39, 0.08, -5, 78], [41.5, 0.55, -3, 86], [43.6, -0.1, 2, 88], [45.4, 0, 12, 78], [47, 0, 20, 64]] },
+  { from: 77, hours: [0, 1, 0], way: [[77, -0.25, -4, 80], [80, -0.15, -7, 88], [83, 0.5, -5, 94], [86, -0.1, 3, 92], [89, -0.1, 15, 78]] },
+  { from: 118, hours: [0, 0, 1], way: [[118, 0.15, 2, 90], [121, 0.1, -9, 96], [123.4, -0.5, -9, 100], [125.4, 0, 6, 88], [128, 0.1, 18, 70]] },
+  { from: 147, hours: [1, 0, 0], way: [
+    [148, 0, -7, 64], [151, 0, -5, 72], [155, 0.35, 7, 84], [159, -0.2, 11, 88], [163.5, 0.6, 2, 92], [167, 0.34, 19, 54], [170, 0.1, -7, 84], [174, -0.7, 6, 98], [178, -0.2, 20, 46], [181, 0.4, -5, 74], [184.5, 0.3, -9, 88], [190, 0.2, -27, 104], [202, 0.2, -32, 130], [206, 0.2, -32, 132],
+  ] },
+].map(({ from, hours, way }, n) => {
+  const lines = curves(way);
+  // Each one begins in another place, and so the clouds aren’t the same
+  const gone = [[n * 317, n * 173]];
+  for (let i = 0; i < 1200; i++) { const h = lines[0](from + (i + 0.5) * STEP); gone.push([gone[i][0] + Math.sin(h) * SPEED * STEP, gone[i][1] + Math.cos(h) * SPEED * STEP]); }
+  return { from, hours, lines, gone };
+});
 export function skyAt(t: number) {
-  const at = Math.min(TRAVEL.length - 2, Math.max(0, (t - 147) / STEP));
+  const { from, hours, lines, gone } = SKIES.findLast((sky) => t >= sky.from) ?? SKIES[0];
+  const at = Math.min(gone.length - 2, Math.max(0, (t - from) / STEP));
   const i = Math.floor(at);
-  const [heading, down, high] = SKY.map((curve) => curve(t));
+  const [heading, down, high] = lines.map((curve) => curve(t));
   return {
-    x: between(TRAVEL[i][0], TRAVEL[i + 1][0], at - i), y: between(TRAVEL[i][1], TRAVEL[i + 1][1], at - i), high, heading, down: (down * Math.PI) / 180,
+    x: between(gone[i][0], gone[i + 1][0], at - i), y: between(gone[i][1], gone[i + 1][1], at - i), high, heading, down: (down * Math.PI) / 180,
     /** It leans when it turns */
-    bank: (SKY[0](t + 0.5) - SKY[0](t - 0.5)) * 2.2, dawn: 1 - ramp(150, 161, t),
+    bank: (lines[0](t + 0.5) - lines[0](t - 0.5)) * 2.2,
+    dawn: from > 140 ? 1 - ramp(150, 161, t) : hours[0], dusk: hours[1], night: hours[2],
   };
 }
 
@@ -314,7 +473,10 @@ export const lakeAt = (t: number) => { const [across, up, tall, steep] = LAKE.ma
 
 export type Scene = "coast" | "room" | "sky" | "lake";
 /** When one scene gives way to the next */
-const PASS: [number, number, Scene][] = [[130.1, 131.3, "room"], [149.3, 150.7, "sky"], [202.6, 204.8, "lake"]];
+const PASS: [number, number, Scene][] = [
+  [37.3, 38.5, "sky"], [45, 46.4, "coast"], [78.2, 79.6, "sky"], [86.8, 88.4, "coast"], [119.4, 120.8, "sky"], [125.2, 126.6, "coast"],
+  [130.1, 131.3, "room"], [149.3, 150.7, "sky"], [202.6, 204.8, "lake"],
+];
 /** The scene of that second and, while they change, the next one and how far it has come */
 export function sceneAt(t: number): { now: Scene; next?: Scene; gone: number } {
   let now: Scene = "coast";

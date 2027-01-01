@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { Pile } from "./paper";
 import { fitting, type Frame, type Kit, type Part } from "./kit";
-import { capeAt, lakeAt, ramp, skaterAt, viewAt } from "./path";
+import { capeAt, flyerAt, lakeAt, ramp, skaterAt } from "./path";
 import { GROUND_VERTEX, ICE_FRAGMENT } from "./shaders";
 
 /** Half of her cape is this wide. Her shoulder is at this point of its drawing, counted from the middle. */
@@ -30,12 +30,13 @@ export function createLake(kit: Kit, ice: THREE.Texture): Part {
   }), 2);
   const figure = new Pile(8, true);
   add(figure.done(), latePaper({ uAir: { value: 0 } }), 3);
-  const { body, shadow, shade: dark, pose } = kit.bird(stage, 6, 2.5);
+  const { body, pose, fall, before } = kit.bird(stage, 6, 2.5);
   const [point, basis, tilt] = [new THREE.Vector3(), new THREE.Matrix4(), new THREE.Matrix4()];
 
   return {
     stage,
-    draw({ second, lean, time, aspect }: Frame) {
+    before,
+    draw({ second, lean, time, idle, aspect, calm }: Frame) {
       const view = lakeAt(second);
       const her = skaterAt(second);
       const tall = view.tall * Math.max(1, 1.24 / aspect);
@@ -83,24 +84,25 @@ export function createLake(kit: Kit, ice: THREE.Texture): Part {
       draw(shade, 1.1, -0.9);
 
       const here = second > 221.5;
-      body.visible = shadow!.visible = here || second < 205;
-      const { across, up: over, size, fold, beat, depth, nose } = viewAt(second).crow;
+      body.visible = here || second < 205;
+      const { across, up: over, size, fold, beat, depth, nose, side, high } = flyerAt(second, idle, calm);
       const near = away * 0.24;
       const half = near * kit.half;
       const wings = size * 2 * half * fitting(aspect);
       const [px, py] = [across * Math.min(1, aspect * 0.7) * half + lean * half * 0.22, over * half];
       point.copy(eye).addScaledVector(ahead, near).addScaledVector(right, px).addScaledVector(up, py);
       const at = point.clone();
-      pose({ fold, beat, depth, brake: 0, look: ramp(229, 231, second) * ramp(246, 244, second) * 0.6 });
-      basis.makeRotationZ(her.turn * 0.7 - lean * 0.18).multiply(tilt.makeRotationX(nose)).multiply(tilt.makeRotationY(lean * 0.5));
+      pose({ fold, beat, depth, brake: 0, look: ramp(229, 231, second) * ramp(246, 244, second) * 0.6 + side * 0.2, steer: side * 0.6 });
+      const way = her.turn * 0.7 - lean * 0.18 - side * 0.24;
+      basis.makeRotationZ(way).multiply(tilt.makeRotationX(nose)).multiply(tilt.makeRotationY(lean * 0.5 + side * 0.42));
       body.matrix.copy(basis).scale(point.setScalar(wings)).setPosition(at);
       body.matrixWorldNeedsUpdate = true;
       const reach = at.clone().sub(eye).normalize();
       const deep = -eye.z / reach.z;
-      const spanned = size * tall * fitting(aspect) * 0.8;
-      shadow!.matrix.makeRotationZ(her.turn * 0.7 - lean * 0.18).scale(point.set(spanned, spanned, 0.0001)).setPosition(eye.x + reach.x * deep + tall * 0.17, eye.y + reach.y * deep - tall * 0.1, 0.02);
-      shadow!.matrixWorldNeedsUpdate = true;
-      dark.value = here ? 0.32 : 0;
+      fall({
+        x: eye.x + reach.x * deep + tall * 0.26 * high, y: eye.y + reach.y * deep - tall * 0.2 * high,
+        wide: size * tall * fitting(aspect) * (1 - 0.3 * high), turn: way, soft: 0.012 + 0.05 * high, solid: here ? 0.34 : 0,
+      });
       return {
         skater: second > 206 ? seen(her.x, her.y, 1, Math.max(4 + open * 3, tall * 0.08)) : null,
         crow: here ? [50 + (px / (half * aspect)) * 50, 50 - (py / half) * 50, (size * fitting(aspect) * 62) / aspect] : null,

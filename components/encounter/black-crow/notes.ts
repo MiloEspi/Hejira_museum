@@ -16,10 +16,10 @@ export interface Note {
 
 /** What there is to know on the way, in the order of the song */
 export const NOTES: Note[] = [
-  { from: 0, look: 6, thing: "crow", title: "The crow", text: "“Ragged” is old and torn. Look at the gaps in his wings. Move the mouse or your finger, and he leans that way." },
+  { from: 0, look: 6, thing: "crow", title: "The crow", text: "“Ragged” is old and torn: look at the gaps in his wings. He beats them at about the pace of her guitar. Move the mouse or your finger, and he leans that way." },
   { from: 17.2, look: 19.4, title: "The black highway", text: "The road below him is as black as he is. It’s the first hint that this isn’t only about a bird." },
-  { from: 22.6, look: 27.5, thing: "shiny", title: "Something shiny", text: "From up there he can’t tell what it is, and he goes down anyway. Here it’s a bit of foil, but that is our idea. The song doesn’t say." },
-  { from: 33.4, look: 35.6, thing: "her", title: "Her, looking up", text: "She sees the crow and thinks: that’s me. Her real house is still hers, so we don’t show it. This coast is imagined." },
+  { from: 22.6, look: 27.5, thing: "shiny", title: "Something shiny", text: "From up there he can’t tell what it is, and he goes down anyway. He walks up to it and takes it. Here it’s a bit of foil, but that is our idea. The song doesn’t say." },
+  { from: 33.4, look: 35.6, thing: "her", title: "Her, looking up", text: "She sees the crow and thinks: that’s me. Look at her shadow: now it has his wings. Her real house is still hers, so we don’t show it. This coast is imagined." },
   { from: 41, look: 45, title: "The way out", text: "No road goes from that coast to Vancouver. The mountains are in the way. To leave, you have to cross the water." },
   { from: 51.2, look: 51.6, thing: "ferry", stop: "Ferry", title: "First, a ferry", text: "It crosses to Horseshoe Bay, where the highway starts. Until 1976 one of the boats there was the Langdale Queen, built in 1903. Ours is like those old boats. We don’t know which one she took." },
   { from: 53.1, look: 54.5, thing: "car", stop: "Car", title: "Then she drives", text: "The ferry carries cars, so she drives off the boat and onto the highway. She only stays on it until the next water." },

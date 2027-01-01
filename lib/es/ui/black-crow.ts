@@ -18,17 +18,17 @@ export const BLACK_CROW = {
   "The open sky": "El cielo abierto",
   "A crow dives over the water. Behind it there are a ferry and a seaplane.":
     "Un cuervo se lanza sobre el agua. Detrás hay un ferry y un hidroavión.",
-  "“Ragged” is old and torn. Look at the gaps in his wings. Move the mouse or your finger, and he leans that way.":
-    "“Ragged” es viejo y roto. Mira los huecos de sus alas. Mueve el mouse o el dedo, y se inclina hacia ese lado.",
+  "“Ragged” is old and torn: look at the gaps in his wings. He beats them at about the pace of her guitar. Move the mouse or your finger, and he leans that way.":
+    "“Ragged” es viejo y roto: mira los huecos de sus alas. Las bate más o menos al ritmo de la guitarra de ella. Mueve el mouse o el dedo, y se inclina hacia ese lado.",
   "The black highway": "La carretera negra",
   "The road below him is as black as he is. It’s the first hint that this isn’t only about a bird.":
     "La carretera de abajo es tan negra como él. Es la primera pista de que esto no trata solo de un pájaro.",
   "Something shiny": "Algo que brilla",
-  "From up there he can’t tell what it is, and he goes down anyway. Here it’s a bit of foil, but that is our idea. The song doesn’t say.":
-    "Desde arriba no distingue qué es, y baja igual. Aquí es un pedazo de papel de aluminio, pero eso es idea nuestra. La canción no lo dice.",
+  "From up there he can’t tell what it is, and he goes down anyway. He walks up to it and takes it. Here it’s a bit of foil, but that is our idea. The song doesn’t say.":
+    "Desde arriba no distingue qué es, y baja igual. Se acerca caminando y se lo lleva. Aquí es un pedazo de papel de aluminio, pero eso es idea nuestra. La canción no lo dice.",
   "Her, looking up": "Ella, mirando hacia arriba",
-  "She sees the crow and thinks: that’s me. Her real house is still hers, so we don’t show it. This coast is imagined.":
-    "Ve al cuervo y piensa: esa soy yo. Su casa de verdad todavía es suya, así que no la mostramos. Esta costa es imaginada.",
+  "She sees the crow and thinks: that’s me. Look at her shadow: now it has his wings. Her real house is still hers, so we don’t show it. This coast is imagined.":
+    "Ve al cuervo y piensa: esa soy yo. Mira su sombra: ahora tiene las alas de él. Su casa de verdad todavía es suya, así que no la mostramos. Esta costa es imaginada.",
   "The way out": "La salida",
   "No road goes from that coast to Vancouver. The mountains are in the way. To leave, you have to cross the water.":
     "Ninguna carretera va de esa costa a Vancouver. Las montañas cierran el paso. Para irse hay que cruzar el agua.",

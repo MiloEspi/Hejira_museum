@@ -112,13 +112,13 @@ uniform float uLit;
 uniform float uHour;     // how much the hour changes it: 0 for a lamp
 uniform float uSolid;
 uniform float uAir;      // 0 for what is next to the eye
-uniform float uFlat;     // 1 for a shadow, all of one tone
+uniform float uFlat;     // 1 for a shadow, all of one tone; 2 for its shape alone, in white
 void main() {
   vec2 dx = dFdx(vSpot), dy = dFdy(vSpot);
   vec4 cut = vSheet < .5 ? textureGrad(uCuts[0], vSpot, dx, dy) : vSheet < 1.5 ? textureGrad(uCuts[1], vSpot, dx, dy) : vSheet < 2.5 ? textureGrad(uCuts[2], vSpot, dx, dy) : textureGrad(uCuts[3], vSpot, dx, dy);
   float n = grain();
   float solid = cut.a * vLook.x * uSolid;
-  if (uFlat > .5) { if (cut.a < .5) discard; outColor = vec4(vec3(.12, .14, .19) * uSolid, uSolid) * (.75 + n * .5); return; }
+  if (uFlat > .5) { if (cut.a < .5) discard; outColor = uFlat > 1.5 ? vec4(1.) : vec4(vec3(.12, .14, .19) * uSolid, uSolid) * (.75 + n * .5); return; }
   if (solid < .004) discard;
   vec3 color = mix(vec3(.13, .15, .2), cut.rgb, vLook.y) * (.95 + n * .1);
   color = mix(color, far(color, vFar, n), uAir * step(.01, vLook.y));
@@ -170,6 +170,36 @@ void main() {
 }
 `;
 
+/** His shadow: soft when he is high, sharp when he comes down. Its edges come undone in dots, as everything here. */
+export const SHADE_VERTEX = /* glsl */ `
+out vec2 vSpot;
+void main() {
+  vSpot = position.xy / 1.3 + .5;
+  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.);
+}
+`;
+export const SHADE_FRAGMENT = /* glsl */ `
+${COMMON}
+in vec2 vSpot;
+out vec4 outColor;
+uniform sampler2D uShape;   // the crow from above, in white
+uniform float uSoft;        // how far its edges reach, in parts of the drawing
+uniform float uSolid;
+void main() {
+  float n = grain();
+  float turn = n * 6.283, sum = 0., whole = 0.;
+  for (int i = 0; i < 20; i++) {
+    float far = sqrt((float(i) + .5) / 20.), at = float(i) * 2.39996 + turn;
+    float heavy = 1.2 - far;
+    sum += texture(uShape, vSpot + vec2(cos(at), sin(at)) * far * uSoft).r * heavy;
+    whole += heavy;
+  }
+  float solid = smoothstep(.04, .9, sum / whole + (n - .5) * .12) * uSolid;
+  if (solid < .004) discard;
+  outColor = vec4(vec3(.075, .09, .17) * solid, solid);
+}
+`;
+
 /** The whole picture, behind everything: blue above, and the sea below */
 export const SKY_VERTEX = /* glsl */ `
 out vec2 vAt;
@@ -181,14 +211,32 @@ in vec2 vAt;
 out vec4 outColor;
 uniform vec3 uRight, uUp, uAhead, uEye;
 uniform vec2 uWide;       // half of the picture, one unit away
-uniform float uDawn;
+uniform vec3 uHours;      // dawn, dusk and night
 void main() {
+  float uDawn = uHours.x;
   float n = grain();
   vec3 way = normalize(uAhead + uRight * vAt.x * uWide.x + uUp * vAt.y * uWide.y);
   float high = way.z + (n - .5) * .03;
   vec3 color = mix(vec3(.79, .875, .865), vec3(.45, .67, .765), smoothstep(0., .2, high));
   color = mix(color, vec3(.215, .475, .645), smoothstep(.14, .62, high));
   color = mix(color, vec3(.965, .80, .60), uDawn * smoothstep(.3, -.02, high));
+  // Blue, and blue again: what is left of the sun is only a line
+  vec3 dusk = mix(vec3(.93, .56, .40), vec3(.47, .44, .62), smoothstep(-.02, .13, high));
+  dusk = mix(dusk, vec3(.155, .27, .52), smoothstep(.09, .34, high));
+  color = mix(color, mix(dusk, vec3(.085, .165, .385), smoothstep(.3, .7, high)), uHours.y);
+  color = mix(color, mix(vec3(.25, .37, .60), vec3(.085, .15, .345), smoothstep(-.02, .42, high)), uHours.z);
+  float late = max(uHours.z, uHours.y * smoothstep(.2, .5, high) * .7);
+  if (late > 0. && way.z > 0.) {
+    vec2 place = vec2(atan(way.x, way.y), way.z) * 34., room = floor(place);
+    vec3 luck = fract(sin(vec3(dot(room, vec2(127.1, 311.7)), dot(room, vec2(269.5, 183.3)), dot(room, vec2(419.2, 371.9)))) * 43758.5);
+    float gap = length(place - room - .2 - luck.xy * .6), size = .022 + .05 * luck.z * luck.z * luck.z;
+    color += vec3(.95, .93, .80) * smoothstep(size + fwidth(place.y), size * .4, gap) * step(.42, luck.z) * (.75 + .25 * sin(uTime * (1. + luck.x) + luck.y * 6.)) * late * smoothstep(.02, .14, way.z);
+    vec3 moon = normalize(vec3(-.34, .9, .235));
+    float gone = length(way - moon);
+    color = mix(color, vec3(.42, .52, .72), uHours.z * chalk(smoothstep(.3, .03, gone) * .5, n));
+    float seas = smoothstep(.5, .66, texture(uGrain, (way.xz - moon.xz) * 3.2 + .2).b);
+    color = mix(color, mix(vec3(.97, .95, .86), vec3(.80, .80, .78), seas) * (.95 + .08 * n), uHours.z * smoothstep(.0385, .0365, gone));
+  }
   if (way.z < 0.) {
     float away = -uEye.z / way.z;
     vec2 place = uEye.xy + way.xy * away;
@@ -198,7 +246,10 @@ void main() {
     sea = mix(sea, vec3(.155, .345, .455), chalk(smoothstep(.45, .8, tide) * near * .8, n));
     float glitter = texture(uGrain, place / vec2(150., 36.) + uTime * .004).b * texture(uGrain, place / vec2(70., 23.) - uTime * .006).g;
     sea = mix(sea, vec3(.95, .93, .84), smoothstep(.34, .52, glitter) * (.3 + .5 * n) * near);
-    color = mix(color, mix(sea, vec3(.965, .80, .60), uDawn * .3), smoothstep(0., -.012, way.z));
+    sea = mix(sea, vec3(.965, .80, .60), uDawn * .3);
+    sea = mix(sea, sea * vec3(.50, .50, .78) + vec3(.16, .07, .05) * (1. - near), uHours.y);
+    sea = mix(sea, sea * vec3(.27, .36, .62) + vec3(.02, .03, .06), uHours.z);
+    color = mix(color, sea, smoothstep(0., -.012, way.z));
   }
   outColor = vec4(color * (.95 + n * .1), 1.);
 }

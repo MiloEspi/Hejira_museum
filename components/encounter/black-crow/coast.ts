@@ -1,21 +1,20 @@
 import * as THREE from "three";
 import { Pile } from "./paper";
-import { fitting, upwards, type Cut, type Flat, type Frame, type Kit, type Part } from "./kit";
-import { HER, HOME, SHINY, YARDS, carAt, ferryAt, hourAt, planeAt, ramp, taxiAt, trainAt, viewAt } from "./path";
+import { LIGHT, TOPS, fitting, upwards, type Cut, type Flat, type Frame, type Kit, type Part } from "./kit";
+import { DROPPED, HER, HOME, PERCHES, SHINY, TAKEN, WATER, YARDS, carAt, feetAt, ferryAt, hourAt, planeAt, ramp, stays, taxiAt, trainAt, viewAt } from "./path";
 import scene from "./scene.json";
 import { GROUND_FRAGMENT, GROUND_VERTEX, ROAD_FRAGMENT, ROAD_VERTEX } from "./shaders";
 
 /** The painted ground: x, y, width and height. The three sheets go from far to near. */
 const WHOLE = [-240, -120, 480, 1536];
-/** The light comes from the upper left: this is where shadows go */
-const [SHADE_X, SHADE_Y] = [0.62, -0.5];
+const [SHADE_X, SHADE_Y] = LIGHT;
 const SPOTS = Object.entries(YARDS) as [keyof typeof YARDS, readonly [number, number]][];
 /** Where no house can stand: there is a yard, or the house with the light */
 const taken = (x: number, y: number) => SPOTS.some(([, [a, b]]) => Math.abs(x - a) < 13.4 && Math.abs(y - b) < 15) || Math.hypot(x - HOME.x, y - HOME.y) < 10.5;
 
 /** From the coast to the city, and its night. Everything lies flat, at different heights, and is seen from above. */
 export function createCoast(kit: Kit, ground: THREE.Texture[], coast: THREE.Texture): Part {
-  const { shared, shader, paper, latePaper, lamps, put, faded, seen, eye, ahead, right, up } = kit;
+  const { shared, camera, shader, paper, latePaper, lamps, put, faded, seen, eye, ahead, right, up } = kit;
   const stage = new THREE.Scene();
   const sea = new THREE.Color("#58858f");
   stage.background = sea.clone();
@@ -79,7 +78,6 @@ export function createCoast(kit: Kit, ground: THREE.Texture[], coast: THREE.Text
   };
   // Her wharf, on the coast; the landing of the ferry; the float of the seaplane; the quay of the city, and the platform
   plank(12, 321.2, 38, 5.2, -1.995);
-  low.push({ cut: "her_shadow", x: HER.x + 2.4, y: HER.y - 1.9, z: 1, wide: 2.2, turn: -2.24, solid: 0.55 });
   low.push({ cut: "her", x: HER.x, y: HER.y, z: 1.7, wide: 2.3, turn: 0.1 });
   low.push({ cut: "rowboat", x: 34.5, y: 317.4, z: 0.3, wide: 2.5, turn: -2.1, sway: 0.12 }, { cut: "shade_soft", x: 47.6, y: 299, wide: 7, long: 13, turn: -2.6, solid: 0.6 }, { cut: "troller", x: 46, y: 300.4, z: 0.6, wide: 4.6, turn: -2.6, sway: 0.16, when: 2 });
   plank(0, 655.2, 8, 12, 0, false);
@@ -113,7 +111,7 @@ export function createCoast(kit: Kit, ground: THREE.Texture[], coast: THREE.Text
   const FIRS = ["fir0", "fir1", "fir2"] as const;
   for (let i = 0; i < scene.trees.length; i += 4) {
     const [kind, x, y, size] = scene.trees.slice(i, i + 4);
-    if (taken(x, y)) continue;
+    if (taken(x, y) || PERCHES.some((one) => one.x === x && one.y === y)) continue;
     const cut = kind === 3 ? "alder" : FIRS[kind];
     const [tall, when, turn] = [size * (kind === 3 ? 0.8 : 1.7), i, kind === 3 ? i : ((i * 0.37) % 0.9) - 0.45];
     low.push({ cut, x: x + tall * SHADE_X * 0.42, y: y + tall * SHADE_Y * 0.42, z: 0.1, wide: size * 1.05, turn, solid: 0.4, light: 0 });
@@ -121,7 +119,14 @@ export function createCoast(kit: Kit, ground: THREE.Texture[], coast: THREE.Text
     else high.push({ cut, x, y, z: tall * 0.2, wide: size, turn, light: 0.7 }, { cut, x, y, z: tall * 0.5, wide: size * 0.7, turn: turn + 0.5, light: 0.9, sway: 0.05, when }, { cut, x, y, z: tall * 0.85, wide: size * 0.4, turn: turn + 1.1, light: 1.08, sway: 0.12, when });
   }
   still(low.sort(upwards), 2);
-  still(high.sort(upwards), 8);
+  // What stands up leaves a mark, and the shadow of the crow climbs on it
+  const marked = () => ({ stencilWrite: true, stencilRef: TOPS, stencilZPass: THREE.ReplaceStencilOp });
+  still(high.sort(upwards), 8, paper({}, marked()));
+  // The two trees where he stops. They bend when he comes, and when he goes.
+  const swaying = new Pile(6, true);
+  add(swaying.done(), paper({}, marked()), 8.1);
+  const own = faded();
+  still([{ cut: "her_shadow", x: HER.x + 2.4, y: HER.y - 1.9, z: 1, wide: 2.2, turn: -2.24, solid: 0.55 }], 2.1, own.material);
 
   /* ───────── What moves ───────── */
   const foam = faded();
@@ -156,15 +161,21 @@ export function createCoast(kit: Kit, ground: THREE.Texture[], coast: THREE.Text
   const gulls = new Pile(8, true);
   add(gulls.done(), plain, 10);
   // The bright thing. From high up only its star can be seen.
-  still([{ cut: "foil", x: SHINY.x, y: SHINY.y, z: 0.5, wide: 1.15 }], 3);
+  const foil = still([{ cut: "foil", x: 0, y: 0, wide: 1.15 }], 12.2);
+  // One of his feathers, that comes off: he is ragged
+  const plume = new Pile(1, true);
+  const loose = add(plume.done(), paper({ uAir: { value: 0 } }), 11.5);
+  // What is left on the water of what he dropped
+  const ring = faded();
+  const splash = still([{ cut: "foam", x: 0, y: 0, wide: 1, long: 0.8 }, { cut: "foam", x: 0, y: 0, wide: 0.8, long: 1, turn: 1.57 }], 3.1, ring.material);
   const star = faded();
-  const glint = still([{ cut: "glint", x: 0, y: 0, wide: 1 }], 7, star.material);
+  const glint = still([{ cut: "glint", x: 0, y: 0, wide: 1 }], 12.3, star.material);
   // Clouds between him and the ground
   const heaps: Flat[] = [];
   for (let i = 0; i < 46; i++) {
     const late = i % 2 === 0;
     const side = i % 4 < 2 ? 1 : -1;
-    const [x, y] = [side * spread(26, 150), late ? spread(960, 1230) : spread(372, 600)];
+    const [x, y] = [side * spread(26, 150), late ? spread(1100, 1230) : spread(372, 600)];
     if (y > 1120 && x < 14 && x > -84) continue;
     heaps.push({ cut: i % 3 ? "cloud0" : "cloud1", x, y, z: spread(48, 88), wide: spread(44, 88), turn: spread(-0.4, 0.4), solid: 0.9, sway: 1.2, when: i });
   }
@@ -220,13 +231,19 @@ export function createCoast(kit: Kit, ground: THREE.Texture[], coast: THREE.Text
   const stars = new Pile(4, true);
   const lights = add(stars.done(), paper({ uHour: { value: 0 }, uAir: { value: 0 } }), 9);
 
-  const { body, shadow, solid, shade, pose } = kit.bird(stage, 12, 7.5);
-  const [point, basis, tilt] = [new THREE.Vector3(), new THREE.Matrix4(), new THREE.Matrix4()];
+  const { body, solid, pose, fall, before } = kit.bird(stage, 12, 7.5, 8.2);
+  const [point, basis, tilt, beak] = [new THREE.Vector3(), new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Vector3()];
+
+  /** “In search of love and music”: the light of each one grows when she names it */
+  const sung = (name: string, t: number) => { const from = { man: 91.9, song: 92.8 }[name]; return from ? ramp(from, from + 0.3, t) * ramp(from + 1, from + 0.3, t) : 0; };
+  /** When he has gone down to one, it stops shining */
+  const left = { song: 104.3, man: 107.1, prize: 109.8, drug: 113 };
 
   return {
     stage,
-    draw({ second, lean, time, aspect, calm }: Frame) {
-      const view = viewAt(second, calm);
+    before,
+    draw({ second, lean, time, idle, aspect, calm }: Frame) {
+      const view = viewAt(second, calm, idle);
       // On a narrow picture it goes a little higher, so that things fit across
       const tall = view.tall * Math.max(1, 1.24 / aspect);
       const roll = view.heading * (calm && second > 97 ? 0.18 : 0.35) + lean * 0.13;
@@ -280,11 +297,6 @@ export function createCoast(kit: Kit, ground: THREE.Texture[], coast: THREE.Text
       put(planeShade, { ...flight, x: flight.x + 0.9 + flight.z * 0.9, y: flight.y - 0.9 - flight.z * 0.8, z: 0 });
       dim.solid.value = 0.42;
 
-      const spark = ramp(17.5, 21.5, second) * (1 - 0.6 * ramp(33, 37, second));
-      put(glint, { ...SHINY, z: 0.6, turn: Math.sin(time * 0.7) * 0.1 }, Math.max(2.3, tall * 0.13) * (0.93 + 0.07 * Math.sin(time * 2.3)));
-      star.solid.value = spark;
-
-
       if (second > 74) {
         driving.empty();
         for (let i = 0; i < beams.length; i++) {
@@ -301,34 +313,102 @@ export function createCoast(kit: Kit, ground: THREE.Texture[], coast: THREE.Text
         SPOTS.forEach(([name, [x, y]], i) => {
           const wide = Math.max(2.2, tall * 0.105) * (0.93 + 0.07 * Math.sin(time * 2 + i * 1.7));
           const [dx, dy] = { song: [-0.4, 3.4], man: [1, 1.7], prize: [4.9, 2.2], drug: [0.4, 1.2] }[name];
-          stars.flat({ cut: "glint", x: x + dx * ramp(60, 20, tall), y: y + dy * ramp(60, 20, tall), z: 2, wide, turn: Math.sin(time * 0.6 + i) * 0.1, solid: ramp(88 + i * 1.2, 90 + i * 1.2, second) * ramp(115, 112.5, second) * (0.45 + 0.55 * ramp(14, 50, tall)) });
+          stars.flat({ cut: "glint", x: x + dx * ramp(60, 20, tall), y: y + dy * ramp(60, 20, tall), z: 2, wide: wide * (1 + 0.9 * sung(name, second)), turn: Math.sin(time * 0.6 + i) * 0.1, solid: ramp(88 + i * 1.2, 90 + i * 1.2, second) * ramp(left[name], left[name] - 0.5, second) * (0.45 + 0.55 * ramp(14, 50, tall)) });
         });
         stars.done();
       }
 
       // He goes ahead of the eye, always at the same distance from it, and what changes is the world
-      const { across, up: over, size: big, fold, beat, depth, nose } = view.crow;
+      const { across, up: over, size: big, fold, beat, depth, nose, high: rise, side } = view.crow;
       const near = away * 0.24;
       const half = near * kit.half;
       const wings = big * 2 * half * fitting(aspect);
-      const [px, py] = [across * Math.min(1, aspect * 0.7) * half + lean * half * 0.22, over * half];
+      let [px, py] = [across * Math.min(1, aspect * 0.7) * half + lean * half * 0.22, over * half];
+      // When he is on something, he goes where it goes
+      const feet = feetAt(second);
+      const spanned = big * tall * fitting(aspect);
+      if (feet.weight > 0) {
+        const reach = feet.beak ? spanned * 0.265 : 0;
+        point.set(feet.x + Math.sin(feet.turn) * reach, feet.y - Math.cos(feet.turn) * reach, feet.z + feet.hop * 0.9).applyMatrix4(camera.matrixWorldInverse);
+        const deep = near / -point.z;
+        px += (point.x * deep - px) * feet.weight;
+        py += (point.y * deep - py) * feet.weight;
+      }
       point.copy(eye).addScaledVector(ahead, near).addScaledVector(right, px).addScaledVector(up, py);
       const at = point.clone();
-      pose({ fold, beat, depth, brake: ramp(0.15, 0.45, nose), look: lean * 0.35 + ramp(33, 34.4, second) * (1 - ramp(37, 38.5, second)) * 0.7 });
-      const bank = view.heading * 0.5 + lean * 0.5;
-      basis.makeRotationZ(-view.heading * 0.45 - lean * 0.18).multiply(tilt.makeRotationX(nose)).multiply(tilt.makeRotationY(bank));
-      body.matrix.copy(basis).scale(point.set(wings, wings, wings)).setPosition(at);
+      const standing = ramp(0.8, 1.2, fold);
+      // On his feet he looks to one side and to the other, as they do: quickly, and then he waits
+      const now = second * 0.9 + idle * 0.55;
+      const glance = (Math.sin(Math.floor(now) * 12.9) * (1 - ramp(0, 0.16, now % 1)) + Math.sin(Math.floor(now + 1) * 12.9) * ramp(0, 0.16, now % 1)) * 0.5;
+      const seeks = 0.55 * (ramp(66.4, 67.2, second) * ramp(69, 68.4, second) * Math.sin(second * 4.2) + ramp(69.8, 70.6, second) * ramp(72.4, 71.8, second) * Math.sin(second * 4.2));
+      const look = lean * 0.35 + side * 0.25 * (1 - standing) + seeks + standing * glance * (second > 28.6 && second < 31 ? 0.15 : 1) + ramp(33, 34.4, second) * ramp(36.8, 35.9, second) * 0.7;
+      // He picks it up at the second try
+      const peck = Math.max(0, 1 - Math.abs(second - 28.95) / 0.16) + Math.max(0, 1 - Math.abs(second - TAKEN) / 0.16);
+      pose({ fold, beat, depth, brake: ramp(0.15, 0.45, nose) * (1 - standing), look, steer: side * 0.6 + view.heading * 0.3 });
+      const bank = (view.heading * 0.5 + lean * 0.5 + side * 0.42) * (1 - standing);
+      const way = (-view.heading * 0.45 - lean * 0.18 - side * 0.26) * (1 - feet.weight) + feet.turn * feet.weight;
+      basis.makeRotationZ(way).multiply(tilt.makeRotationX(nose * (1 - standing) - peck * 0.34)).multiply(tilt.makeRotationY(bank));
+      body.matrix.copy(basis).scale(point.setScalar(wings)).setPosition(at);
       body.matrixWorldNeedsUpdate = true;
 
-      // His shadow is far away when he is high, and comes to meet him when he falls
-      const low = 1 - ramp(Math.log(11), Math.log(62), Math.log(view.tall));
+      // His shadow is far away and soft when he is high, and comes to meet him when he goes down
+      const ground = feet.z * feet.weight;
       const reach = at.clone().sub(eye).normalize();
-      const down = -eye.z / reach.z;
-      const spanned = big * tall * fitting(aspect) * (0.5 + 0.34 * low);
-      shadow!.matrix.makeRotationZ(-view.heading * 0.45 - lean * 0.18).scale(point.set(spanned, spanned, 0.0001))
-        .setPosition(eye.x + reach.x * down + tall * (0.12 + 0.36 * (1 - low)), eye.y + reach.y * down - tall * (0.05 + 0.1 * (1 - low)) + tall * 0.04, 0.02);
-      shadow!.matrixWorldNeedsUpdate = true;
-      shade.value = (0.3 + 0.24 * low) * (1 - 0.5 * dark);
+      const down = (ground - eye.z) / reach.z;
+      const hers = stays(second);
+      const lifted = feet.hop * 0.9 * feet.weight;
+      const shade = { x: eye.x + reach.x * down + tall * (0.008 + 0.3 * rise ** 0.6) + lifted * SHADE_X, y: eye.y + reach.y * down - tall * (0.008 + 0.22 * rise ** 0.6) + lifted * SHADE_Y - ground * 0.02 };
+      fall({
+        x: shade.x + (HER.x + 1.5 - shade.x) * hers, y: shade.y + (HER.y - 1.3 - shade.y) * hers,
+        wide: spanned * (1 - 0.36 * rise) * (1 - hers) + 6.4 * hers, turn: way * (1 - hers) - 2.24 * hers,
+        soft: 0.008 + 0.042 * rise * (1 - hers), solid: (0.58 - 0.1 * rise) * (1 - 0.45 * dark), z: ground, top: Math.max(5, ground),
+      });
+      own.solid.value = 1 - hers;
+
+      // The bright thing: on the beach, in his beak, and then in the water
+      beak.set(Math.sin(look) * 0.175, 0.095 + Math.cos(look) * 0.175, 0.03).applyMatrix4(body.matrix);
+      const has = second > TAKEN && second < DROPPED;
+      const falls = ramp(DROPPED, DROPPED + 0.9, second);
+      const spark = ramp(17.5, 21.5, second) * (1 - 0.5 * ramp(33, 35, second)) * (1 - falls);
+      const shines = { x: SHINY.x, y: SHINY.y, z: 0.5, turn: 0 };
+      let size = 1;
+      if (second > TAKEN) {
+        size = wings / spanned;
+        shines.turn = way - 0.4;
+        if (has) { shines.x = beak.x; shines.y = beak.y; shines.z = beak.z; }
+        else { shines.x = beak.x + (WATER.x - beak.x) * falls; shines.y = beak.y + (WATER.y - beak.y) * falls; shines.z = beak.z * (1 - falls) + 0.3 * falls; size += (0.8 - size) * falls; }
+      }
+      foil.visible = glint.visible = second > 15 && second < DROPPED + 1;
+      put(foil, shines, size);
+      put(glint, { ...shines, turn: Math.sin(time * 0.7) * 0.1 }, size * Math.max(2.3, tall * 0.13) * (0.93 + 0.07 * Math.sin(time * 2.3)) * (has ? 0.8 : 1));
+      star.solid.value = spark;
+      const since = second - DROPPED - 0.85;
+      splash.visible = since > 0 && since < 2.4;
+      put(splash, { ...WATER, z: 0.1, turn: 0.3 }, 0.6 + since * 1.5);
+      ring.solid.value = ramp(2.4, 0.6, since);
+
+      // He loses a feather, and it goes down from side to side
+      const fallen = (second - 11.5) / 2.7;
+      loose.visible = fallen > 0 && fallen < 1;
+      if (loose.visible) {
+        plume.empty();
+        const rock = Math.sin(fallen * 15) * (1 - fallen * 0.4);
+        const high = eye.z * 0.72 * (1 - fallen) ** 1.3;
+        const from = viewAt(11.5).crow.across;
+        plume.flat({ cut: "feather1", x: view.x + tall * (0.5 * from * (1 - fallen) + 0.24 + rock * 0.05) * (1 - high / eye.z), y: view.y - tall * (0.12 + 0.34 * fallen) * (1 - (high / eye.z) * 0.9), z: high, wide: tall * 0.036 * (1 - high / eye.z * 0.6), turn: 0.7 + rock * 0.7 + fallen * 1.5, solid: ramp(1, 0.9, fallen) * ramp(0, 0.05, fallen) });
+        plume.done();
+      }
+
+      // The branches where he stops go down with him, and up again
+      swaying.empty();
+      for (const [i, tree] of PERCHES.entries()) {
+        const spring = (from: number, strong: number) => (second > from ? Math.exp(-(second - from) * 2.6) * Math.sin((second - from) * 12) * strong : 0);
+        const shake = spring(tree.lands, 0.5) + spring(tree.leaves, -0.8);
+        const cut = (["fir1", "fir0"] as const)[i];
+        for (const [high, wide, turn, light] of [[0.2, 1, 0.2, 0.7], [0.5, 0.7, 0.7, 0.9], [0.85, 0.4, 1.3, 1.08]])
+          swaying.flat({ cut, x: tree.x + shake * high, y: tree.y - shake * high * 1.3, z: tree.size * 1.7 * high, wide: tree.size * wide * (1 + Math.abs(shake) * 0.05), turn: turn + shake * 0.08, light });
+      }
+      swaying.done();
       solid.value = 1;
 
       return {

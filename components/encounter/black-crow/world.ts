@@ -11,8 +11,8 @@ import { createSky } from "./sky";
 export type { Spots, Thing } from "./kit";
 
 export interface World {
-  /** Draws that second of the song. `lean` is where the visitor pulls, from -1 to 1. `time` moves the water and the trees. */
-  draw(second: number, lean: number, time: number): Spots;
+  /** Draws that second of the song. `lean` is where the visitor pulls, from -1 to 1. `time` moves the water and the trees, and `idle` the crow when the song doesn’t go on. */
+  draw(second: number, lean: number, time: number, idle: number): Spots;
   resize(width: number, height: number, density: number): void;
   dispose(): void;
   /** The coast can be drawn */
@@ -95,13 +95,16 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean, calm: boo
     whole,
     // If they never come, it’s better to stay over the city than in the dark
     waits: (at) => opened < 2 && !failed && at > BEFORE_NIGHT + 12,
-    draw(at, lean, time) {
+    draw(at, lean, time, idle) {
       const when = opened < 2 ? Math.min(at, BEFORE_NIGHT) : at;
-      const frame = { second: when, lean, time, aspect: size.wide / size.high, calm };
-      const { now, next, gone: far } = sceneAt(when);
+      const frame = { second: when, lean, time, idle, aspect: size.wide / size.high, calm };
+      const scene = sceneAt(when);
+      // Before the night, the open sky waits for its drawings too: until they come he goes on over the coast
+      const { now, next, gone: far } = opened < 2 && when < BEFORE_NIGHT + 1 ? { now: "coast" as const, next: undefined, gone: 0 } : scene;
       const paint = (name: Scene, where: THREE.WebGLRenderTarget | null) => {
         const spots = parts[name].draw(frame);
         if (!opened) return spots;
+        parts[name].before?.(renderer);
         renderer.setRenderTarget(where);
         renderer.render(parts[name].stage, kit.camera);
         return spots;
