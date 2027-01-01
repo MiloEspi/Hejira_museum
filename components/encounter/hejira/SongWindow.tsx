@@ -10,7 +10,8 @@ import Listen from "../song/Listen";
 import Spot from "../song/Spot";
 import SungLine from "../song/SungLine";
 import { END, MOMENTS, STARTS, untilOf } from "./moments";
-import { MISTED, createPane, type Pane } from "./pane";
+import Duke from "./Duke";
+import { MISTED, createPane, isMisted, type Pane } from "./pane";
 import { ramp, sceneAt } from "./play";
 import "@/styles/hejira.css";
 
@@ -21,6 +22,11 @@ const LIT = MOMENTS.map(({ from }) => from);
 const CROSSING = 1.7;
 /** How far one has to drag to get to the next window, in parts of the width */
 const FAR = 0.22;
+/** The drawings are asked for this long before the song needs them */
+const SOON = 14;
+/** The first verse and the last one, to hear one after the other. They end a little before the next line. */
+const VERSES = [[STARTS[0] - 0.3, STARTS[4] - 0.3], [STARTS[49] - 0.3, STARTS[52] + 3.8]] as const;
+const CIRCLE = MOMENTS.length - 1;
 
 /** One window, and what there is on the other side of it changes as she sings. */
 export default function SongWindow() {
@@ -29,6 +35,9 @@ export default function SongWindow() {
   const singing = useSungLine(SONG, LIT);
   const playing = useRadio((r) => r.slug === SONG && r.status === "playing");
   const over = useRadio((r) => r.slug === SONG && r.position >= END - 0.4);
+  /** Which of the two verses is being compared, if any, and whether it is over */
+  const verse = useRadio((r) => (r.slug === SONG ? VERSES.findIndex(([, until]) => until === r.until) : -1));
+  const said = useRadio((r) => r.slug === SONG && r.status === "paused" && r.until !== undefined && r.position >= r.until);
   const [open, setOpen] = useState(Math.max(0, singing));
   const [thing, setThing] = useState(-1);
   const [ready, setReady] = useState(false);
@@ -47,11 +56,15 @@ export default function SongWindow() {
   if (singing !== heard) {
     setHeard(singing);
     if (arriving === singing) setArriving(-1);
-    if (singing >= 0 && arriving < 0 && singing !== open) { setOpen(singing); setThing(-1); }
+    if (singing >= 0 && arriving < 0 && singing !== open && verse < 0) { setOpen(singing); setThing(-1); }
   }
+
+  useEffect(() => { if (verse === 0 && said) playSong(SONG, ...VERSES[1]); }, [verse, said]);
 
   useSongClock(SONG, (seconds) => {
     const v = view.current;
+    // The two verses are heard with both halves of the window in sight
+    if (verse >= 0) return;
     if (!v.change || v.change.done > 0.5) v.second = Math.min(END, seconds);
     v.awake();
   });
@@ -83,9 +96,12 @@ export default function SongWindow() {
     const v = view.current;
     const still = isStill();
     let pane: Pane | null = null;
+    let made: Pane | null = null;
     let paper: HTMLCanvasElement | null = null;
     let [asked, gone, seen, density] = [false, false, false, 1];
     let [request, last, slow, wind] = [0, 0, 0, 0];
+    /** How much snow hides a jump, or a window that isn’t here yet, and the second that was shown before */
+    let [hidden, before] = [0, v.second];
 
     const step = (now: number) => {
       request = 0;
@@ -103,6 +119,8 @@ export default function SongWindow() {
           c.done += Math.sign(c.goal - c.done) * Math.min(Math.abs(c.goal - c.done), passed / CROSSING);
           v.slide *= Math.exp(-5 * passed);
         }
+        // It waits in the white until the next window is here
+        if (c.done >= 0.5 && c.done < 0.56 && !pane.has(sceneAt(v.playing ? v.second : MOMENTS[c.to].rest))) c.done = 0.5;
         if (c.done >= 0.5) {
           if (!v.playing) v.second = MOMENTS[c.to].rest;
           second = c.held ? MOMENTS[c.to].rest : v.second;
@@ -111,6 +129,12 @@ export default function SongWindow() {
         if (!c.held && c.done === c.goal) { v.change = null; v.slide = 0; }
       }
       const scene = sceneAt(second);
+      const beside = MOMENTS[Math.min(CIRCLE, (c ? c.to : MOMENTS.findLastIndex(({ from }) => second >= from)) + 1)].rest;
+      pane.want([scene, sceneAt(v.playing ? Math.min(END, second + SOON) : beside), ...(c ? [sceneAt(MOMENTS[c.to].rest)] : [])]);
+      if (!pane.has(scene) || (!c && Math.abs(second - before) > 1.5)) hidden = 1;
+      else hidden = Math.max(0, hidden - passed / 0.9);
+      before = second;
+      white = Math.max(white, hidden);
       pane.draw(scene, wind, white, v.slide);
 
       // A slow computer gets a window with fewer dots
@@ -119,7 +143,7 @@ export default function SongWindow() {
         slow = gap > 30 ? slow + 1 : Math.max(0, slow - 0.5);
         if (slow > 30 && density > 0.7) { slow = 0; density *= 0.8; pane.resize(box.clientWidth, box.clientHeight, density); }
       }
-      const more = lively || v.change !== null || pane.written();
+      const more = lively || v.change !== null || hidden > 0 || pane.written();
       last = more ? now : 0;
       if (more) request = requestAnimationFrame(step);
     };
@@ -130,30 +154,44 @@ export default function SongWindow() {
       pane.resize(box.clientWidth, box.clientHeight, density);
       v.awake();
     };
-    const load = async () => {
+    const flatten = (error: unknown) => {
+      // Without WebGL, or without one of its drawings, there is still a picture of each window
+      if (gone) return;
+      console.warn("The window stays still:", error);
+      made?.dispose();
+      paper?.remove();
+      [made, pane, writer.current] = [null, null, null];
+      setReady(false);
+      setFlat(true);
+    };
+    /** When the drawings of a window arrive. With the first one, the picture is replaced by the real thing. */
+    const arrive = () => {
+      if (gone || !made) return;
+      if (pane) { v.awake(); return; }
+      const scene = sceneAt(v.second);
+      made.want([scene]);
+      if (!made.has(scene)) return;
+      const ours = pane = made;
+      writer.current = (x, y, begins) => { ours.write(x, y, begins); v.awake(); };
+      before = v.second;
+      box.prepend(paper!);
+      fit();
+      setReady(true);
+    };
+    const load = () => {
       asked = true;
       const small = window.matchMedia("(max-width: 860px)").matches;
       density = Math.min(window.devicePixelRatio, small ? 1.75 : 1.5);
       paper = document.createElement("canvas");
       paper.className = "pane__paper";
       paper.setAttribute("aria-hidden", "true");
+      paper.addEventListener("webglcontextlost", () => flatten("the graphics card let go of it"));
       try {
-        const made = createPane(paper, small);
-        await made.ready;
-        if (gone) { made.dispose(); return; }
-        paper.addEventListener("webglcontextlost", () => { if (!gone) { pane = null; paper?.remove(); setReady(false); setFlat(true); } });
-        pane = made;
-        writer.current = (x, y, begins) => { made.write(x, y, begins); v.awake(); };
-        box.prepend(paper);
-        fit();
-        setReady(true);
-      } catch (error) {
-        // Without WebGL there is still a picture of each window
-        console.warn("The window stays still:", error);
-        if (!gone) setFlat(true);
-      }
+        made = createPane(paper, Math.round(box.clientWidth * density), arrive, flatten);
+        arrive();
+      } catch (error) { flatten(error); }
     };
-    const coming = new IntersectionObserver(([entry]) => { if (entry.isIntersecting && !asked) void load(); }, { rootMargin: "900px" });
+    const coming = new IntersectionObserver(([entry]) => { if (entry.isIntersecting && !asked) load(); }, { rootMargin: "900px" });
     const watching = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; last = 0; if (seen) v.awake(); });
     const sizes = new ResizeObserver(fit);
     coming.observe(box);
@@ -166,12 +204,13 @@ export default function SongWindow() {
       watching.disconnect();
       sizes.disconnect();
       writer.current = null;
-      pane?.dispose();
+      made?.dispose();
       paper?.remove();
       v.awake = () => {};
     };
   }, []);
 
+  const misted = isMisted(sceneAt(MOMENTS[open].rest));
   // Dragging across goes to the window beside this one; on the misted pane, a finger writes
   const finger = useRef<{ x: number; y: number; id: number; writes: boolean; moves: boolean } | null>(null);
   const dragged = useRef(false);
@@ -182,7 +221,7 @@ export default function SongWindow() {
   const press = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button || view.current.change || !ready) return;
     const [x, y] = onSheet(e);
-    const writes = open > 0 && x > MISTED[0] && x < MISTED[0] + MISTED[2] && y > MISTED[1] && y < MISTED[1] + MISTED[3];
+    const writes = misted && x > MISTED[0] && x < MISTED[0] + MISTED[2] && y > MISTED[1] && y < MISTED[1] + MISTED[3];
     finger.current = { x: e.clientX, y: e.clientY, id: e.pointerId, writes, moves: writes };
     dragged.current = false;
     if (!writes) return;
@@ -248,7 +287,9 @@ export default function SongWindow() {
   const moment = MOMENTS[open];
   const chosen = moment.things[thing];
   // The window opens a little before its first line
-  const line = LINES[singing === open && sung >= 0 ? Math.max(sung, moment.line) : chosen?.lines[0] ?? moment.line];
+  const line = LINES[verse >= 0 ? sung : singing === open && sung >= 0 ? Math.max(sung, moment.line) : chosen?.lines[0] ?? moment.line];
+  /** Which of the four lines of the verse is sung, while the two are compared */
+  const ofFour = verse < 0 || said ? -1 : sung - (verse ? 49 : 0);
   const from = over ? 0 : moment.from;
 
   return (
@@ -266,17 +307,28 @@ export default function SongWindow() {
             {moment.things.map(({ name, boxes }, i) => boxes.map((box) => (
               <Spot key={`${moment.id}-${box.join()}`} name={t(name)} box={box} open={thing === i} onOpen={() => setThing(thing === i ? -1 : i)} />
             )))}
-            {open > 0 && ready && <span className="pane__misted" aria-hidden="true" />}
+            {open === CIRCLE && verse >= 0 && !said && <span className={`pane__other pane__other--${verse ? "left" : "right"}`} aria-hidden="true" />}
+            {misted && ready && <span className="pane__misted" aria-hidden="true" />}
           </div>
         </div>
 
         <div className="pane__side">
           <Listen slug={SONG} from={from} until={END} label={from ? "Play from here" : "Play the song"} onStart={bring} />
           <SungLine line={line} />
-          <div className="pane__card" aria-live="polite">
+          <div className={`pane__card${open === CIRCLE ? " pane__card--short" : ""}`} aria-live="polite">
             <h4>{t(chosen ? chosen.title : moment.title)}</h4>
             <p>{t(chosen ? chosen.text : moment.text)}</p>
           </div>
+          {open === CIRCLE && (
+            <>
+              <div className="pane__verses" lang="en">
+                <p>{LINES.slice(0, 3).map((text, i) => <span key={text} className={ofFour === i ? "pane__now" : ""}>{text}</span>)}</p>
+                <p className={verse === 0 && ofFour === 3 ? "pane__now" : ""}><small>{t("The first time")}</small>{LINES[3]}</p>
+                <p className={verse === 1 && ofFour === 3 ? "pane__now" : ""}><small>{t("The last time")}</small>{LINES[52]}</p>
+              </div>
+              <Listen slug={SONG} from={VERSES[verse === 1 && !said ? 1 : 0][0]} until={VERSES[verse === 1 && !said ? 1 : 0][1]} label="Hear both verses" />
+            </>
+          )}
           <div className="pane__things">
             {moment.things.map(({ name }, i) => (
               <button key={name} type="button" aria-pressed={thing === i} onClick={() => setThing(thing === i ? -1 : i)}>{t(name)}</button>
@@ -285,21 +337,27 @@ export default function SongWindow() {
           {chosen && <Listen key={chosen.name} slug={SONG} from={STARTS[chosen.lines[0]]} until={untilOf(chosen.lines[1])} label="Hear that line" />}
         </div>
 
-        <ol ref={row} className="pane__row" onKeyDown={withKeys}>
-          {MOMENTS.map(({ id, name }, i) => (
-            <li key={id}>
-              <button type="button" aria-pressed={open === i} onClick={() => go(i)}>
-                <Image src={`/illustrations/hejira/still-${id}.webp`} alt="" width={160} height={100} sizes="160px" />
-                <span>{t(name)}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
+        <div className="pane__strip">
+          <button type="button" className="pane__turn" aria-label={t("The window before")} disabled={open === 0} onClick={() => go(open - 1)}>‹</button>
+          <ol ref={row} className="pane__row" onKeyDown={withKeys}>
+            {MOMENTS.map(({ id, name }, i) => (
+              <li key={id}>
+                <button type="button" aria-pressed={open === i} onClick={() => go(i)}>
+                  <Image src={`/illustrations/hejira/still-${id}.webp`} alt="" width={160} height={100} sizes="160px" />
+                  <span>{t(name)}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <button type="button" className="pane__turn" aria-label={t("The next window")} disabled={open === CIRCLE} onClick={() => go(open + 1)}>›</button>
+        </div>
       </div>
+
+      <Duke />
 
       <p className="pane__footnote">
         {t("These places are imagined: she doesn’t say which road it is, or which café. The car is painted after her own, a white Mercedes 280SE.")}
-        {" "}{t("From the café on, the narrow pane is misted over, and you can write on it with a finger.")}
+        {" "}{t("Where a narrow pane is misted over, you can write on it with a finger.")}
       </p>
     </div>
   );

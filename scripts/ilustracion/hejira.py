@@ -562,6 +562,27 @@ def paint(svg, scale):
         subprocess.run([chrome, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--default-background-color=00000000', f'--user-data-dir={t/"p"}', f'--window-size={W},{H}', f'--force-device-scale-factor={scale}', f'--screenshot={t/"a.png"}', (t/'a.html').as_uri()], check=True, capture_output=True, timeout=300)
         return Image.open(t/'a.png').convert('RGBA').copy()
 
+def last_stills(out):
+    """The same for the windows of hejira_b"""
+    from PIL import Image
+    S = (1280, 800); here = pathlib.Path(__file__).parents[2]/'components/encounter/hejira'; boxes = json.loads((here/'layers.json').read_text()); know = json.loads((here/'places.json').read_text()); k = S[0]/W
+    def lay(im, n, at=None, cut=None, o=1):
+        x, y, w, h = at or boxes[n]; p = Image.open(out/f'{n}.webp').convert('RGBA')
+        if cut: q = p.width/W; p = p.crop(tuple(round(v*q) for v in (cut[0], cut[1], cut[0]+cut[2], cut[1]+cut[3])))
+        p = p.resize((max(1, round(w*k)), max(1, round(h*k))), Image.LANCZOS)
+        if o < 1: p.putalpha(p.getchannel('A').point(lambda v: int(v*o)))
+        full = Image.new('RGBA', S); full.paste(p, (round(x*k), round(y*k))); im.alpha_composite(full)
+    def scene(*ls):
+        im = Image.new('RGBA', S, '#c3cbd6')
+        for l in ls: lay(im, *((l,) if isinstance(l, str) else l))
+        return im
+    B_ = know['bits']; bit = lambda n, x, y, s, fx=.5, fy=.5: ('bits', [x-B_[n][2]*s*fx, y-B_[n][3]*s*fy, B_[n][2]*s, B_[n][3]*s], B_[n])
+    bx, by, bw, bh = boxes['book']; cafe = scene('sky', 'street', 'back', 'cafe'); first = scene('sky', 'street', 'cafe'); two = Image.new('RGBA', S)
+    for im, x in ((first, 0), (cafe, S[0]//2)): two.paste(im.crop((round(560*k), 0, round(1360*k), S[1])), (x, 0))
+    done = {'roads': scene('valley', 'door'), 'rock': scene('wood0', 'door'), 'pines': scene('wood1', 'near', 'door'), 'hand': scene(('street', [-160, -640, 1920, 1200]), 'counter', 'hers', 'his'), 'steps': scene('field0', 'steps0', 'sill'), 'stones': scene('field1', 'steps1', 'sill', ('book', [1020, 620, bw*.66, bh*.66])),
+        'church': scene('vitral', 'church', *[bit('flame', x, y, .42*s, .5, .78) for i, (x, y, s) in enumerate(know['candles']) if i % 4]), 'planets': scene('space', bit('sun', 800, 318, .6), bit('p4', 1180, 420, .7), bit('earth', 560, 440, .9), bit('p1', 1020, 250, .6), bit('p5', 300, 330, .5)), 'hotel': scene('city', *[bit('flag', x, y, .5*s, 0, .7) for x, y, s in know['stacks']], 'hotel'), 'again': cafe, 'circle': two}
+    for n, im in done.items(): im.convert('RGB').save(out/f'still-{n}.webp', quality=72, method=4)
+
 def stills(out):
     """One small picture of each window, for the row of buttons and for browsers without WebGL"""
     from PIL import Image, ImageEnhance
@@ -578,6 +599,7 @@ def stills(out):
     for n, im in done.items(): im.convert('RGB').save(out/f'still-{n}.webp', quality=72, method=4)
 
 if __name__ == '__main__':
+    import hejira_b; LAYERS.update(hejira_b.LAYERS)
     from PIL import Image
     out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); draft = '--draft' in sys.argv; wanted = [n for n in LAYERS if n in sys.argv[2:]] or list(LAYERS); drawn = {}
     for n in wanted: a = Sheet(40+list(LAYERS).index(n)); LAYERS[n][0](a); drawn[n] = a.svg()
@@ -590,4 +612,6 @@ if __name__ == '__main__':
         if size != 1: im = im.resize((round(im.width*size), round(im.height*size)), Image.LANCZOS)
         boxes[n] = box; (im.convert('RGB') if im.getextrema()[3][0] == 255 else im).save(out/f'{n}.webp', quality=QUALITY.get(n, 78), method=4); print(n, box, im.size, flush=True)
     with concurrent.futures.ThreadPoolExecutor(3) as pool: list(pool.map(save, wanted))
-    if not draft: places.parent.mkdir(parents=True, exist_ok=True); places.write_text(json.dumps(boxes, indent=1)+'\n'); stills(out)
+    if not draft:
+        places.parent.mkdir(parents=True, exist_ok=True); places.write_text(json.dumps(boxes, indent=1)+'\n'); know = places.with_name('places.json'); facts = json.loads(know.read_text()) if know.exists() else {}; facts.update(hejira_b.PLACES, **({'bits': hejira_b.BITS} if hejira_b.BITS else {})); know.write_text(json.dumps(facts)+'\n')
+        stills(out); last_stills(out)

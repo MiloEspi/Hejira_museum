@@ -43,7 +43,9 @@ uniform float uZoom;
 in vec2 vAt; in vec2 vIn; out vec4 color;
 void main() {
   vec2 q = vIn;
-  q.x += uSway.x * sin(vAt.y * uSway.y + uSway.z) * smoothstep(0.0, 0.5, q.y);
+  // It hangs from above and sways, or it is held by its left side and waves
+  if (uSway.y < 0.0) q.y += uSway.x * sin(vAt.x * -uSway.y - uSway.z) * smoothstep(0.0, 0.45, uCut.z < 0.0 ? 1.0 - q.x : q.x);
+  else q.x += uSway.x * sin(vAt.y * uSway.y + uSway.z) * smoothstep(0.0, 0.5, q.y);
   vec4 c;
   if (uZoom >= 0.0 && vAt.y > 409.0) {
     // The road comes towards us: the same picture, always growing from where the road ends
@@ -52,7 +54,7 @@ void main() {
     vec2 pa = end + (vAt - end) / exp2(a * 0.9), pb = end + (vAt - end) / exp2(b * 0.9);
     c = mix(texture(uArt, pa / vec2(1600.0, 1000.0)), texture(uArt, pb / vec2(1600.0, 1000.0)), smoothstep(0.2, 0.8, abs(a * 2.0 - 1.0)));
   } else c = texture(uArt, uCut.xy + q * uCut.zw);
-  if (q.x < 0.0 || q.x > 1.0) c = vec4(0.0);
+  if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) c = vec4(0.0);
   // uGrain: between which grains it is seen. The two halves of a change always add up to one.
   float g = uLook.w < 0.0 ? cloud(vAt * 5.0) * 0.6 + grain(vAt) * 0.4 : grain(vAt);
   c *= step(uGrain.x, g) * step(g, uGrain.y) * abs(uLook.w);
@@ -83,6 +85,41 @@ void main() {
     a = max(a, smoothstep(radius, radius - 1.6 / size, length(q)) * (0.72 + 0.28 * h.b));
   }
   color = vec4(vec3(0.985, 0.98, 0.965), 1.0) * a;
+}`;
+
+/** Music from far away: five lines of snow that come out of the dance hall, and the notes between them */
+export const MUSIC = `${HEAD}
+uniform vec4 uFall;
+in vec2 vAt; out vec4 color;
+vec4 dice(vec2 cell) { return texelFetch(uNoise, ivec2(mod(cell, 256.0)), 0); }
+void main() {
+  // p: how near it has come. It leaves from the door of the hall and goes up to the left, over the trees.
+  float p = (930.0 - vAt.x) / 560.0, a = 0.0;
+  if (p > 0.0 && p < 1.1) {
+    float wide = 5.0 + 36.0 * p;
+    float middle = 500.0 - 235.0 * smoothstep(0.0, 0.9, p) + (16.0 + 34.0 * p) * sin(p * 7.0 - uTime * 0.7);
+    float along = log(p + 0.16) * 9.0 - uTime * 0.85;
+    float line = (vAt.y - middle) / wide + 2.0;
+    for (int i = 0; i < 5; i++) {
+      float d = abs(line - float(i)) * wide;
+      float speck = grain(vAt + vec2(uTime * 60.0, 0.0));
+      a = max(a, smoothstep(2.3 + 2.6 * p, 0.9, d) * step(0.2, speck) * 0.95);
+    }
+    float cell = floor(along), at = fract(along) - 0.5;
+    vec4 h = dice(vec2(cell, 7.0));
+    if (h.r > 0.3) {
+      float step_ = (p + 0.16) * 560.0 / 9.0;
+      vec2 q = vec2(-at * step_, (line - floor(h.g * 8.0) * 0.5) * wide);
+      float size = wide * 0.46;
+      vec2 e = mat2(0.94, 0.34, -0.34, 0.94) * q;
+      a = max(a, smoothstep(1.05, 0.9, length(e / vec2(size * 1.3, size * 0.9))));
+      float stem = q.x - size * 1.15;
+      if (q.y < 0.0 && q.y > -wide * 2.7) a = max(a, smoothstep(0.1, 0.05, abs(stem) / wide));
+      if (h.b > 0.5 && stem > 0.0 && stem < wide * 0.8) a = max(a, smoothstep(0.2, 0.1, abs(q.y + wide * 2.5 - stem * 0.9) / wide));
+    }
+    a *= smoothstep(0.02, 0.12, p) * smoothstep(1.06, 0.8, p) * step(p, uFall.z * 1.4);
+  }
+  color = vec4(vec3(1.0, 0.975, 0.93), 1.0) * a * uFall.z;
 }`;
 
 /** The pane: what is outside, blurred where it is misted over, the people it reflects, and the snow on it */
