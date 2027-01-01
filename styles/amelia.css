@@ -1,0 +1,110 @@
+/* ─── AMELIA: THE LAST FLIGHT, WITH THE SONG ───
+   The map itself is in encounter.css. Here is the stage around it, so that everything is seen at once. */
+.flight .flight__stage {
+  --gap: 14px 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  grid-template-areas: "sung side" "map side" "play side" "move side";
+  grid-template-rows: auto auto auto 1fr;
+  gap: var(--gap);
+  max-width: 1560px;
+  margin: 24px auto 0;
+  padding: 0 28px;
+}
+.flight__sung { grid-area: sung; }
+.flight .flight__map { grid-area: map; width: 100%; margin: 0; border: 1px solid rgba(233, 223, 201, 0.16); }
+.flight__play { grid-area: play; display: flex; gap: 12px; }
+.flight .flight__controls { grid-area: move; max-width: none; width: 100%; margin: 0; padding: 0; align-content: start; }
+.flight .flight__stop-info { grid-area: side; max-width: none; width: 100%; margin: 0; padding: 0; min-height: 0; flex-direction: column; flex-wrap: nowrap; gap: 20px; }
+
+.flight .flight__intro { max-width: 1560px; padding: 0 28px; }
+.flight .flight__intro p { font-size: 21px; }
+.flight .flight__all { max-width: 1560px; padding: 0 28px; font-size: 19px; }
+
+/* What she sings. On “false alarm” it lights up, and the plane is on the ground. */
+.flight__sung .sung-line { min-height: 1.35em; padding: 4px 14px; margin-left: -14px; transition: background-color 0.5s ease, color 0.5s ease; }
+.flight__sung--waiting .sung-line { color: #a9b3b0; }
+.flight__sung--alarm .sung-line { color: #22323c; background: #f0b765; }
+
+.flight .flight__button { font-size: 19px; }
+/* It was over the drawing; now it is with the other buttons */
+.flight .flight__zoom { position: static; background: none; }
+.flight__play .hear { flex: 0 1 330px; width: auto; font-size: 20px; color: #22323c; background: #f0b765; }
+.flight__play .hear:hover { background: #ffd08a; }
+.flight__play .hear span { color: inherit; }
+
+.flight .flight__stop-text { flex: none; }
+.flight .flight__date { font-size: 19px; letter-spacing: 0; }
+.flight__miles { display: block; }
+.flight .flight__city { font-size: 46px; margin: 4px 0 12px; }
+.flight .flight__place { font-size: 21px; }
+.flight .flight__note { font-size: 21px; line-height: 1.5; max-width: none; }
+.flight__art { display: block; width: 100%; height: auto; }
+.flight .flight__figure { flex: none; max-width: 100%; }
+.flight .flight__figure:has(img[height="600"]) { max-width: 250px; }
+
+.flight .flight__radio { max-width: 980px; margin: 32px auto 0; padding: 0 28px; font-size: 20px; }
+.flight .flight__radio li { grid-template-columns: 150px 1fr; }
+.flight .flight__radio-time { font-size: 19px; line-height: 1.6; }
+
+/* The map is smaller than it was, and its names are not */
+.flight .flight__camera { --label: 17px; }
+.flight .flight__map--follow .flight__camera { --label: 8.6px; }
+.flight .flight__label--here { font-size: calc(var(--label) * 1.15); }
+.flight .flight__line-name { font-size: calc(var(--label) * 0.8); }
+
+/* The song moves the plane at every frame: nothing has to catch up with it */
+.flight--song .flight__plane { transition: opacity 2.5s ease; }
+.flight--song .flight__camera { transition: none; }
+.flight--song .flight__leg path { animation: none; }
+.flight__next path { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: var(--left, 1); }
+.flight__next { visibility: hidden; }
+.flight__next[style] { visibility: visible; }
+.flight__plane .flight__shadow { fill: #0c161c; opacity: calc(var(--high, 0) * 0.5); translate: calc(var(--high, 0) * 3px) calc(var(--high, 0) * 9px); }
+.flight__label--left { opacity: 0; transition: opacity 0.5s ease; }
+
+/* It touches the ground */
+.flight__touch { fill: none; stroke: #f0b765; stroke-width: 1.2; transform-box: fill-box; transform-origin: center; animation: flight-touch 1.8s ease-out both; }
+@keyframes flight-touch {
+  from { opacity: 0; scale: 0.2; }
+  40% { opacity: 0.9; }
+  to { opacity: 0.45; scale: 1; }
+}
+
+@media (max-width: 1099px) {
+  .flight .flight__stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "sung" "map" "play" "move" "side"; grid-template-rows: none; }
+  .flight .flight__stop-info { flex-direction: row; min-height: 300px; gap: 32px; }
+  .flight .flight__stop-text { flex: 1 1 0; }
+  .flight__art, .flight .flight__figure { flex: 0 0 44%; width: 44%; align-self: flex-start; }
+}
+@media (max-width: 768px) {
+  .flight .flight__intro, .flight .flight__all, .flight .flight__radio { padding: 0 20px; }
+  .flight .flight__stage { grid-template-areas: "sung" "play" "map" "side" "move"; gap: 12px; padding: 0 20px; }
+  .flight .flight__map { width: auto; margin: 0 -20px; border-inline: 0; }
+  .flight .flight__map svg { height: 210px; }
+  .flight__sung .sung-line { min-height: 2.7em; font-size: 23px; }
+  .flight__play .hear { flex: 1 1 0; font-size: 19px; padding: 8px 12px; }
+  .flight__play .hear span { width: auto; margin-right: 6px; }
+  .flight__play .flight__button { flex: 1 1 0; padding: 8px 10px; line-height: 1.3; }
+  /* While she sings, one button is enough: there’s more room for the map and the words */
+  .flight--singing .flight__play .flight__button { display: none; }
+  .flight .flight__camera, .flight .flight__map--follow .flight__camera { --label: 15px; }
+  .flight .flight__controls .flight__slider { order: 0; flex: 1 1 100px; min-width: 0; }
+  .flight .flight__zoom { display: none; }
+  .flight .flight__engines { flex: 1 0 100%; }
+  .flight .flight__stop-info { flex-direction: column; min-height: 510px; gap: 16px; }
+  .flight .flight__stop-text { flex: none; }
+  .flight .flight__date { line-height: 1.35; }
+  .flight .flight__city { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 2px 0 6px; font-size: 34px; line-height: 1.2; }
+  .flight .flight__note { font-size: 20px; line-height: 1.4; }
+  .flight__art, .flight .flight__figure { flex: none; width: 100%; }
+  .flight .flight__radio li { grid-template-columns: 1fr; }
+}
+
+/* Whoever wants less movement keeps the flight, because they asked for it: only the ornaments go */
+@media (prefers-reduced-motion: reduce) {
+  .flight--playing .flight__plane { transition: transform 0.8s linear; }
+  .flight--playing .flight__map--follow .flight__camera { transition: transform 0.8s linear; }
+  .flight__touch { animation: none; opacity: 0.6; }
+  .flight__label--left, .flight__sung .sung-line { transition: none; }
+}

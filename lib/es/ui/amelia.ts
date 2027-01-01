@@ -5,8 +5,10 @@ export const AMELIA = {
 
   // The last flight. The names of the oceans are drawn one word per line
   "The last flight": "El último vuelo",
-  "Oakland to Howland Island, May 20 to July 2, 1937. Fly it yourself: play it through, drag the line, or click a stop on the map.":
-    "De Oakland a la isla Howland, del 20 de mayo al 2 de julio de 1937. Haz tú el viaje: míralo de principio a fin, arrastra la línea o haz clic en una escala del mapa.",
+  "Oakland to Howland Island, May 20 to July 2, 1937. Fly it with the song or without it, drag the line, or click a stop on the map.":
+    "De Oakland a la isla Howland, del 20 de mayo al 2 de julio de 1937. Haz el viaje con la canción o sin ella, arrastra la línea o haz clic en una escala del mapa.",
+  "Fly with the song": "Volar con la canción",
+  "Fly without music": "Volar sin música",
   "Map of Earhart’s route eastward from California to the Pacific": "Mapa de la ruta de Earhart hacia el este, desde California hasta el Pacífico",
   "Atlantic Ocean": "Océano Atlántico",
   "Indian Ocean": "Océano Índico",
