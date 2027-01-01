@@ -1,4 +1,5 @@
 import { Earcut } from "three/src/extras/Earcut.js";
+import type { Move } from "./play";
 import { bigWave, cam, ramp, swell, type Panorama, type Shape, type Thing } from "./panorama";
 
 /**
@@ -36,6 +37,10 @@ export interface Look {
   /** How far he is from his line, across and towards us */
   across: number;
   near: number;
+  /** How high he is over the ground */
+  high: number;
+  /** What he does because somebody plays with him */
+  moves: Move[];
 }
 export interface Stage {
   /** How many units of the drawing go in a pixel of the page */
@@ -113,6 +118,8 @@ export function createStage(canvas: HTMLCanvasElement, panorama: Panorama): Stag
     cuts: s?.map(unpack) ?? [],
     bands: y ? [{ colors: c!.map(hex), y, ways: [[1, 1]] as [number, number][], shade: false }, ...(sh ?? []).map((band) => ({ colors: band.c.map(hex), y: band.y, ways: band.a, shade: true }))] : [],
   }));
+
+  const him = pieces.find((piece) => piece.me)!;
 
   let room = 60000;
   let bytes = new ArrayBuffer(room * STRIDE);
@@ -210,13 +217,12 @@ export function createStage(canvas: HTMLCanvasElement, panorama: Panorama): Stag
   }
 
   function cutOut(piece: Piece, look: Look) {
-    const run = piece.follow ? (piece.me ? look.across : piece.x) : piece.x - cam(panorama, look.seconds) * piece.f;
+    const run = piece.follow ? piece.x : piece.x - cam(panorama, look.seconds) * piece.f;
     if (run + piece.r[1] < -middle - 60 || run + piece.r[0] > width - middle + 60) return;
     const lag = piece.w ? AHEAD : 0;
     const world = piece.x + (piece.follow ? 0 : 1);
     const stream = cam(panorama, look.seconds) * piece.f;
     const whole = piece.rigid ? swell(piece.f, run, look.seconds, stream) - (piece.f >= 1 ? bigWave(run, look.seconds) : 0) : 0;
-    const [cos, sin] = piece.me ? [Math.cos(look.lean), Math.sin(look.lean)] : [1, 0];
     const here = between(piece.k, look.seconds + lag * run, piece.ease);
     // Most things are between the same two keys from their left to their right
     const { k: keys } = piece;
@@ -262,9 +268,8 @@ export function createStage(canvas: HTMLCanvasElement, panorama: Panorama): Stag
           if (radial) { u = (x - line[0]) / line[2]; v = (y - line[1]) / line[3]; }
           else u = ((x - line[0]) * ax + (y - line[1]) * ay) / long;
         }
-        let px = run + x;
+        const px = run + x;
         let py = y;
-        if (piece.me) { px = run + x * cos - (y - 690) * sin; py = 690 + x * sin + (y - 690) * cos + look.near; }
         if (piece.rigid) py += whole;
         else if (water) py += read(water, px) - (wave ? read(wave, px) * hold(y) : 0);
         vertex(px, py, world + x, y, u, v, c0, c1, tt, top, end, line ? (radial ? 255 : 128) : 0);
@@ -277,6 +282,61 @@ export function createStage(canvas: HTMLCanvasElement, panorama: Panorama): Stag
       }
       for (const corner of cut.cuts) corners[used++] = first + corner;
     }
+  }
+
+  /** Him: what he does at that second of the song, and over it what the visitor asks him to do */
+  let mixed = new Float32Array(2);
+  const tone = new Uint8Array(3);
+  function rider(piece: Piece, look: Look) {
+    const keys = piece.k;
+    const layers = [{ at: between(keys, look.seconds, piece.ease), weight: 1 }, ...look.moves.map(({ at, weight }) => ({ at: between(keys, at), weight }))];
+    const floor = 690 + look.near;
+    const size = (floor - 386) / 304;
+    const stream = cam(panorama, look.seconds);
+    const ground = floor + swell(1, look.across, look.seconds, stream) - bigWave(look.across, look.seconds) * hold(floor);
+    const [cos, sin] = [Math.cos(look.lean), Math.sin(look.lean)];
+    piece.cuts.forEach((cut, part) => {
+      const length = cut.points[0].length;
+      if (mixed.length < length) mixed = new Float32Array(length * 2);
+      let [red, green, blue, top, end] = [0, 0, 0, 0, 0];
+      const line = cut.lines ? cut.lines[0].map(() => 0) : null;
+      for (const { at, weight } of layers) {
+        const k = Math.floor(at);
+        const t = at - k;
+        const [p, q] = [pick(cut.points, k), pick(cut.points, k + 1)];
+        for (let i = 0; i < length; i++) mixed[i] += (p[i] + (q[i] - p[i]) * t - mixed[i]) * weight;
+        const [a, b] = [pick(cut.colors, k), pick(cut.colors, k + 1)];
+        red += (a[0] + (b[0] - a[0]) * t - red) * weight;
+        green += (a[1] + (b[1] - a[1]) * t - green) * weight;
+        blue += (a[2] + (b[2] - a[2]) * t - blue) * weight;
+        const [w, z] = [pick(cut.ways, k), pick(cut.ways, k + 1)];
+        top += (w[0] + (z[0] - w[0]) * t - top) * weight;
+        end += (w[1] + (z[1] - w[1]) * t - end) * weight;
+        if (line) { const [g, h] = [pick(cut.lines!, k), pick(cut.lines!, k + 1)]; for (let i = 0; i < line.length; i++) line[i] += (g[i] + (h[i] - g[i]) * t - line[i]) * weight; }
+      }
+      // His shadow is the first thing that was drawn. It stays on the ground, and it is paler the higher he is.
+      const shadow = part === 0;
+      if (shadow) { const pale = Math.max(0.12, 1 - look.high / 130); top *= pale; end *= pale; }
+      if (top < 0.004 && end < 0.004) return;
+      tone[0] = red; tone[1] = green; tone[2] = blue;
+      const points = length / 2;
+      grow(points);
+      const first = count;
+      const lift = shadow ? 0 : look.high;
+      const narrow = shadow ? 1 - Math.min(0.35, look.high / 400) : 1;
+      const [ax, ay] = line ? [line[2] - line[0], line[3] - line[1]] : [0, 0];
+      const long = ax * ax + ay * ay || 1;
+      const flat = new Array<number>(length);
+      for (let i = 0; i < points; i++) {
+        const x = mixed[i * 2];
+        const y = mixed[i * 2 + 1];
+        const px = look.across + (x * narrow * cos - (y - 690) * sin) * size;
+        const py = ground + (x * narrow * sin + (y - 690) * cos) * size - lift;
+        flat[i * 2] = px; flat[i * 2 + 1] = py;
+        vertex(px, py, piece.x + x, y, line ? ((x - line[0]) * ax + (y - line[1]) * ay) / long : 0, 0, tone, tone, 0, top, end, line ? 128 : 0);
+      }
+      for (const corner of Earcut.triangulate(flat)) corners[used++] = first + corner;
+    });
   }
 
   return {
@@ -294,7 +354,12 @@ export function createStage(canvas: HTMLCanvasElement, panorama: Panorama): Stag
     draw(look) {
       count = 0; used = 0;
       measured.clear();
-      for (const piece of pieces) if (piece.y) band(piece, look); else cutOut(piece, look);
+      for (const piece of pieces) {
+        // When he goes near the road he passes behind her
+        const behind = look.near < -6;
+        if (piece.her && behind) rider(him, look);
+        if (piece.me) { if (!behind) rider(piece, look); } else if (piece.y) band(piece, look); else cutOut(piece, look);
+      }
       gl.uniform2f(roll, Math.cos(look.roll), Math.sin(look.roll));
       gl.bufferData(gl.ARRAY_BUFFER, tones.subarray(0, count * STRIDE), gl.STREAM_DRAW);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, corners.subarray(0, used), gl.STREAM_DRAW);

@@ -303,7 +303,27 @@ def bend(p, q, l1, l2, side):
     return p[0]+ux*x-uy*h*side, p[1]+uy*x+ux*h*side
 
 SKIN1, SKIN2, VEST, VESTD, TROU, TROUD = '#d79f74', '#b97a58', '#5b6a86', '#262b42', '#4a5670', '#262b42'
-STAND = dict(hip=(0, -82), lean=0, l=(-27, -9), r=(28, -9), kl=-1, kr=1, hl=(-34, 44), hr=(34, 44), el=1, er=-1, head=0, tie=(-1, .1), hair=.5, board=(0, 0, 62), wheel=1, spray=0, lift=0)
+STAND = dict(hip=(0, -82), lean=0, l=(-27, -9), r=(28, -9), kl=-1, kr=1, hl=(-34, 44), hr=(34, 44), el=1, er=-1, head=0, tie=(-1, .1), hair=.5, board=(0, 0, 62), wheel=1, spray=0, lift=0, flip=1, spin=1)
+# What he does when somebody moves him. These are drawn as if they were later seconds of the song, one after the other:
+# play.ts knows their numbers, and stage.ts mixes them with what he does by himself. `flip` and `spin` turn the board, as a cosine.
+AIR = dict(hip=(0, -60), lean=3, l=(-27, -12), r=(28, -12), hl=(-50, -30), hr=(52, -32), el=-1, er=1, hair=1.3, tie=(-.8, -.7), board=(0, -4, 62))
+TUCK = {**AIR, 'hip': (0, -74), 'l': (-25, -30), 'r': (27, -32), 'hl': (-52, -40), 'hr': (54, -42)}
+MOVES = [
+  dict(hip=(4, -79), lean=8, hl=(-38, 30), hr=(38, 20)), dict(hip=(10, -76), lean=15, l=(-24, 1), r=(25, -9), hl=(28, 34), hr=(-30, 36), el=-1, er=1), dict(hip=(15, -74), lean=20, l=(-66, 0), r=(25, -9), hl=(-50, 20), hr=(50, 4), hair=.9, tie=(-1, -.1)),
+  dict(hip=(11, -77), lean=14, l=(-58, -24), r=(25, -9), hl=(-46, 24), hr=(44, 14), hair=1, tie=(-1, -.1)), dict(hip=(4, -79), lean=8, hl=(-38, 30), hr=(38, 20), hair=.9),                                                   # 0-4 he pushes with one foot
+  dict(hip=(-12, -75), lean=-13, l=(-31, -4), r=(25, -22), hl=(-48, -10), hr=(50, 2), el=-1, er=1, board=(-2, -13, 62), hair=.1, tie=(.3, .7)),                                                                                # 5 the tail brakes
+  dict(hip=(-2, -52), lean=17, hl=(-46, 30), hr=(34, 40), el=1), dict(hip=(-3, -76), lean=2, l=(-29, -4), r=(26, -24), hl=(-36, -52), hr=(38, -54), el=-1, er=1, board=(0, -19, 62), hair=.1, tie=(-.3, .9)),                     # 6 down, 7 up
+  AIR, {**TUCK, 'flip': 0}, {**TUCK, 'flip': -1}, {**TUCK, 'flip': 0}, AIR, {**TUCK, 'spin': .08}, {**TUCK, 'spin': -1}, {**TUCK, 'spin': .08}, AIR,                                                                             # 8 in the air, 8-12 the board rolls over, 12-16 it goes round
+  dict(hip=(0, -80), lean=3, hl=(-52, -6), hr=(54, -8), el=-1, er=1, hair=1.2, tie=(-.5, -1)), dict(hip=(-2, -48), lean=13, hl=(-54, 14), hr=(54, 10), el=-1, er=1, hair=.2, tie=(-.6, .6)),                                       # 17 he looks for the ground, 18 he is down
+  dict(hip=(-13, -74), lean=-21, l=(-29, -7), r=(24, -24), hl=(-36, -48), hr=(56, -16), el=-1, er=1, head=12, board=(-2, -14, 62), tie=(.5, .6)), dict(hip=(10, -70), lean=23, l=(-27, -20), r=(28, -7), hl=(-58, -14), hr=(30, -50), el=-1, er=1, head=-12, board=(2, 11, 62), tie=(-1, .6)),  # 19, 20 he nearly falls
+  dict(hip=(-3, -62), lean=-9, hl=(-58, -18), hr=(56, 6), el=-1, er=1, hair=1, tie=(-1, -.2)), dict(hip=(4, -60), lean=9, hl=(-56, 8), hr=(58, -20), el=-1, er=1, hair=1, tie=(-1, .1))]                                          # 21, 22 along a bench
+SEAS = dict(l=(-34, -9), r=(34, -9), wheel=0, spray=.9); WAIR = {**AIR, 'l': (-33, -12), 'r': (34, -12), 'board': (0, -5, 76), 'wheel': 0, 'spray': .25}; WTUCK = {**WAIR, 'hip': (0, -74), 'l': (-30, -30), 'r': (32, -32)}
+WATER_MOVES = [
+  {**SEAS, 'hip': (-4, -50), 'lean': 14, 'hl': (-50, 26), 'hr': (40, 34), 'board': (0, 2, 76)}, {**SEAS, 'hip': (-4, -74), 'lean': 0, 'l': (-35, -5), 'r': (32, -26), 'hl': (-40, -50), 'hr': (42, -52), 'el': -1, 'er': 1, 'board': (0, -17, 76), 'spray': 1.5},  # 0 down, 1 up
+  WAIR, {**WTUCK, 'spin': .08}, {**WTUCK, 'spin': -1}, {**WTUCK, 'spin': .08}, WAIR,                                                                                                                                               # 2 in the air, 2-6 it goes round
+  {**SEAS, 'hip': (0, -78), 'lean': 2, 'hl': (-54, -6), 'hr': (56, -8), 'el': -1, 'er': 1, 'board': (0, 0, 76), 'spray': .3, 'tie': (-.5, -1)}, {**SEAS, 'hip': (-4, -46), 'lean': 12, 'hl': (-56, 12), 'hr': (56, 8), 'el': -1, 'er': 1, 'board': (0, 0, 76), 'spray': 1.9},  # 7, 8 down again
+  {**SEAS, 'hip': (-14, -72), 'lean': -22, 'r': (30, -24), 'hl': (-38, -48), 'hr': (58, -16), 'el': -1, 'er': 1, 'board': (-2, -13, 76), 'head': 12}, {**SEAS, 'hip': (10, -66), 'lean': 22, 'l': (-33, -20), 'hl': (-60, -14), 'hr': (32, -50), 'el': -1, 'er': 1, 'board': (2, 11, 76), 'head': -12},  # 9, 10 he nearly falls
+  {**SEAS, 'hip': (-24, -50), 'lean': -30, 'l': (-38, -3), 'r': (27, -32), 'hl': (-44, 30), 'hr': (58, -26), 'el': 1, 'er': 1, 'board': (-4, -25, 76), 'spray': 2.3, 'head': 16, 'hair': 1.6}, {**SEAS, 'hip': (8, -56), 'lean': 21, 'l': (-34, -22), 'r': (34, -3), 'hl': (-56, -34), 'hr': (48, 18), 'el': -1, 'er': 1, 'board': (2, 15, 76), 'spray': 1.7, 'hair': 1.3}]  # 11, 12 he turns hard, and the foam flies
 def boy(pose):
     p = {**STAND, **pose}; K = 1.78
     def draw(a, t=0):
@@ -312,11 +332,12 @@ def boy(pose):
         T = lambda u, v: (hx+u*c-v*s, hy+u*s+v*c)        # the trunk, from the hips up
         TT = lambda l: Z([T(*q) for q in l])
         # the board, with its tail up. It grows a little in the water, and there the wheels are not seen
-        bx, tilt, half = p['board']; ta = math.radians(tilt); BD = lambda l: Z([(bx+u*math.cos(ta)-v*math.sin(ta), -6+u*math.sin(ta)+v*math.cos(ta)) for u, v in l]); o = p['wheel']
+        bx, tilt, half = p['board']; ta = math.radians(tilt); fl, sp = p['flip'], p['spin']; BD = lambda l: Z([(bx+u*sp*math.cos(ta)-v*fl*math.sin(ta), -6+u*sp*math.sin(ta)+v*fl*math.cos(ta)) for u, v in l]); o = p['wheel']
         a.shade(curve(Z([(bx-half-8, 2), (bx-20, -3), (bx+34, -3), (bx+half+18, 2), (bx+30, 8), (bx-30, 8)])), mix('#3b2f3e', DEEP, 1-o), P(0, 9), P(0, -6), .9, .35)
         for u in (-half*.58, half*.56):
             a.add(fill(poly(BD([(u-9, -1), (u+9, -1), (u+6, 5), (u-6, 5)])), '#6d6a70', f'opacity="{o:.2f}"')); q = BD([(u, 5)])[0]; a.add(fill(E(*q, 7.4*K*.8), '#b8443c', f'opacity="{o:.2f}"'), fill(E(q[0]-1.5, q[1]-1.5, 2.7*K), '#f3e2c4', f'opacity="{o:.2f}"'))
-        bd = curve(BD([(-half-6, -13), (-half+6, -5), (-half*.4, -3.4), (half*.4, -3.6), (half-5, -5), (half+7, -9), (half+3, -2), (half*.5, 2), (-half*.4, 2.2), (-half-1, -1)])); a.add(fill(bd, '#efbc22')); a.shade(bd, '#b0761a', BD([(0, 4)])[0], BD([(0, -5)])[0], .95); a.add(brush(BD([(-half-4, -12), (-half*.4, -4.2), (half*.4, -4.4), (half+5, -9)]), 3.4, '#fff0a8'))
+        wide = 9*math.sqrt(max(0, 1-fl*fl))  # on its edge, it shows its whole face
+        bd = curve([BD([(u, v)])[0] if not e else (BD([(u, v)])[0][0], BD([(u, v)])[0][1]+e*wide*K) for u, v, e in ((-half-6, -13, 0), (-half+6, -5, -.9), (-half*.4, -3.4, -1), (half*.4, -3.6, -1), (half-5, -5, -.9), (half+7, -9, 0), (half+3, -2, .7), (half*.5, 2, 1), (-half*.4, 2.2, 1), (-half-1, -1, .7))]); under = (1-fl)/2; a.add(fill(bd, mix('#efbc22', '#c98a1e', under))); a.shade(bd, '#b0761a', BD([(0, 4)])[0], BD([(0, -5)])[0], .95); a.add(brush(BD([(-half-4, -12), (-half*.4, -4.2), (half*.4, -4.4), (half+5, -9)]), 3.4, mix('#fff0a8', '#8d5a1c', under)))
         # legs
         for side, f, kk in (('l', p['l'], p['kl']), ('r', p['r'], p['kr'])):
             sg = -1 if side == 'l' else 1; h = (hx+sg*8, hy+2); kn = bend(h, f, 40, 38, -kk*1.0); q = limb(Z([(hx+sg*7, hy-5), ((h[0]*.45+kn[0]*.55), (h[1]*.45+kn[1]*.55)), kn, ((kn[0]+f[0])/2, (kn[1]+f[1])/2), (f[0], f[1]+1)]), [21*K, 22*K, 17*K, 17*K, 23*K])
@@ -536,7 +557,7 @@ def panorama():
     arms = {'down': ([(24, -106), (20, -82)], [(-26, -108), (-24, -84)]), 'out': ([(4, -112), (-24, -120)], [(-40, -118), (-62, -128)]), 'up': ([(-2, -138), (-28, -156)], [(-42, -132), (-64, -150)]), 'give': ([(10, -108), (-14, -104)], [(-36, -108), (-54, -102)])}
     SHE = [(69, 'down', 0, 0, .2), (90.6, 'down', 0, 0, .3), (91.4, 'out', -6, -3, .6), (92.5, 'up', -10, -7, 1), (94.4, 'up', -8, -6, .9), (96.6, 'give', -3, -3, .5), (99.8, 'give', -2, -1, .3), (101.4, 'down', 9, 1, .2), (104, 'down', 12, 1, .4), (106, 'down', -4, 0, .8), (112, 'down', -6, 0, 1)]
     look = {t: (*arms[p], h, l, b) for t, p, h, l, b in SHE}
-    thing(1, HERE+352, lambda a, t: her(*look[t])(a, t), [q[0] for q in SHE], ease=1, rigid=1)
+    thing(1, HERE+352, lambda a, t: her(*look[t])(a, t), [q[0] for q in SHE], ease=1, rigid=1, her=1)
     for i, (x, dx, y, k) in enumerate(((60, 420, 712, .95), (128, 640, 700, .9), (196, 300, 726, 1), (252, 780, 706, .85), (420, 560, 722, .95), (470, 900, 698, .85))): thing(.9, HERE*.9+x+110, bird(dx+500, y, k, i*.17), BIRDS, still=1)
 
     W1, W2 = dict(hl=(-52, -20), hr=(54, -26), el=-1, er=1), dict(hl=(-50, -4), hr=(56, -8), el=-1, er=1)
@@ -552,7 +573,7 @@ def panorama():
       (102, dict(hip=(-4, -78), lean=12, l=(-48, -3), r=(14, -9), hl=(-30, 30), hr=(38, 30), el=1, er=-1, hair=.3, tie=(-.7, .5), board=(12, 0, 62))), (103.2, dict(hip=(8, -72), lean=20, l=(-62, -16), r=(16, -9), hl=(-42, 12), hr=(46, 16), el=1, er=-1, hair=.8, tie=(-1, .2), board=(10, 0, 62))),
       (104.8, {**ride_l, 'hip': (0, -74), 'lean': 6}), (107, {**ride_r, 'wheel': .75, 'spray': .15, 'board': (0, 0, 65)}), (109.6, {**surf, 'hip': (2, -66), 'lean': 6, 'wheel': .3, 'spray': .5, 'board': (0, 0, 70)}), (112, surf), (114.4, {**surf, 'hip': (-5, -66), 'lean': -17, 'hl': (-56, -4), 'hr': (52, -34)}), (117, {**surf, 'hip': (-12, -57), 'lean': 3, 'hr': (48, 14)}),
       (119, {**surf, 'hip': (-7, -68), 'lean': -8, 'head': 8, 'hl': (-48, 10), 'hr': (50, -6)}), (121.6, {**surf, 'hip': (2, -72), 'lean': -4, 'spray': .8}), (124.4, {**surf, 'hip': (-2, -76), 'lean': 5, 'spray': .5, 'hl': (-50, -14), 'hr': (52, -18)}), (128.5, {**surf, 'hip': (0, -80), 'lean': -3, 'spray': .35, 'hl': (-46, 6), 'hr': (48, 2)})]
-    poses = dict(LIFE); thing(1, 0, lambda a, t: boy(poses[t])(a, t), [t for t, _ in LIFE], follow=1, ease=1, rigid=1, me=1, step=9)
+    poses = {**dict(LIFE), **{200+i: m for i, m in enumerate(MOVES)}, **{300+i: m for i, m in enumerate(WATER_MOVES)}}; thing(1, 0, lambda a, t: boy(poses[t])(a, t), list(poses), follow=1, ease=1, rigid=1, me=1, step=9)
     for dx, up, s, l in ((168, 632, 60, .4), (236, 650, 52, 1), (110, 662, 46, 1.5)): thing(1.02, HERE*1.02, puff(dx, up, s, l), SMOKE)
 
 if __name__ == '__main__':

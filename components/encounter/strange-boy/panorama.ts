@@ -22,6 +22,7 @@ export interface Thing {
   /** It goes with him, and not with the street */
   follow?: 1;
   me?: 1;
+  her?: 1;
   /** It doesn't go up and down with the water */
   still?: 1;
   /** It goes up and down in one piece */
@@ -64,7 +65,7 @@ export function bigWave(d: number, seconds: number) {
   return size * 178 * Math.exp(-((crest / (crest < 0 ? 380 : 350)) ** 2));
 }
 /** How much the ground goes down under his feet, in radians */
-export const slope = (seconds: number, run: number) => {
+export const slope = (seconds: number, run: number, place = 0) => {
   const height = (d: number) => swell(1, d, seconds, run) - bigWave(d, seconds);
-  return Math.atan2(height(60) - height(-60), 120);
+  return Math.atan2(height(place + 60) - height(place - 60), 120);
 };

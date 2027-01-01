@@ -8,7 +8,8 @@ import { playSong, toggle, useRadio } from "@/lib/radio";
 import { BELOW, COVERED, isStill, startsOf, useMoveSong, useSongClock, useSungLine } from "../song/clock";
 import Listen from "../song/Listen";
 import SungLine from "../song/SungLine";
-import { bigWave, cam, ramp, slope, type Panorama } from "./panorama";
+import { cam, ramp, slope, type Panorama } from "./panorama";
+import { createRider, type Held, type Rider } from "./play";
 import { anchorOf, createStage, type Stage } from "./stage";
 import "@/styles/strange-boy.css";
 
@@ -33,6 +34,9 @@ interface Sight {
   box?: (seconds: number, road: Panorama) => [number, number, number, number];
 }
 
+/** The keys, by their place on the keyboard: in France the same place has other letters */
+const KEYS: Record<string, keyof Held> = { KeyA: "left", KeyD: "right", KeyW: "up", KeyS: "down" };
+
 const lineOf = (i: number): [number, number] => [STARTS[i] - 0.2, STARTS[i + 1] ?? TO];
 const SIGHTS: Sight[] = [
   {
@@ -44,7 +48,11 @@ const SIGHTS: Sight[] = [
     name: "The yellow skateboard",
     text: "In the middle of the seventies there were narrow boards like this one, made of plastic, in every colour. The yellow ones gave them their name: banana boards. The wheels were of a soft plastic that held the road. We don’t know which board he had. The song only says that it was yellow.",
     seen: [FROM, TO], hear: [STARTS[2] - 0.2, STARTS[3]], label: "Hear that line",
-    box: (s) => [-150, 640 - bigWave(0, s), 300, 70],
+  },
+  {
+    name: "The jump",
+    text: "The jump and the turns are our idea: the song only says that he rides. In 1976 people didn’t jump like this in the street. The first jumps without hands came at the end of the seventies, on curved walls. On flat ground, the first one that we know of is from 1982.",
+    seen: [FROM, 89], hear: [STARTS[2] - 0.2, STARTS[3]], label: "Hear that line",
   },
   {
     name: "The shadow on the wall",
@@ -85,7 +93,7 @@ export default function SkateRide() {
   const [state, setState] = useState<"waiting" | "ready" | "failed">("waiting");
 
   /** Where the drawing is and where it goes. It lives outside React: it changes at every frame. */
-  const ride = useRef({ at: FROM, goal: FROM, held: false, free: true, wish: 0, lean: 0, road: null as Panorama | null, stage: null as Stage | null, awake: () => {} });
+  const ride = useRef({ at: FROM, goal: FROM, held: false, free: true, wish: 0, lean: 0, road: null as Panorama | null, rider: null as Rider | null, hand: 0, played: false, drove: false, stage: null as Stage | null, awake: () => {} });
   const playing = useRadio((r) => r.slug === SONG && r.status === "playing");
   const status = useRadio((r) => (r.slug === SONG && r.until === TO ? r.status : "off"));
   const sounding = useRef(playing);
@@ -103,6 +111,8 @@ export default function SkateRide() {
     if (!r.free && !r.held && seconds >= FROM - 0.5 && seconds <= TO + 0.5) go(seconds);
   });
   const moveSong = useMoveSong(SONG);
+  /** The song is taking the picture along: then the keys move him, and not the street */
+  const led = () => sounding.current && !ride.current.free;
   const release = () => {
     const r = ride.current;
     if (!r.held) return;
@@ -131,6 +141,7 @@ export default function SkateRide() {
     const box = frame.current!;
     const r = ride.current;
     const calm = isStill();
+    const rider = r.rider ??= createRider();
     let asked = false, gone = false, seen = false;
     let request = 0, last = 0, density = 1, slow = 0, clock = 0;
     let [sung, near] = [-2, ""];
@@ -139,10 +150,15 @@ export default function SkateRide() {
       request = 0;
       if (!r.stage || !r.road || !seen) return;
       const passed = Math.min(0.5, last ? (now - last) / 1000 : 1 / 60);
+      const live = sounding.current;
+      // In silence, his push is what moves the street
+      if (!(live && !r.free) && !r.held) {
+        const way = Number(rider.keys.right) - Number(rider.keys.left);
+        if (way) { r.goal = Math.min(TO, Math.max(FROM, r.goal + way * passed)); r.drove = true; }
+      }
       const gap = r.goal - r.at;
       // It catches up softly: a jump to another part is seen as a fast ride, and never as a cut
       r.at = Math.abs(gap) < 0.004 ? r.goal : r.at + gap * (1 - Math.exp(-passed * (r.held ? 22 : Math.abs(gap) > 1 ? 4 : 14)));
-      const live = sounding.current;
       if (live && !calm) clock += passed;
       r.lean += (r.wish - r.lean) * (1 - Math.exp(-passed * 5));
       if (Math.abs(r.wish - r.lean) < 0.0005) r.lean = r.wish;
@@ -151,13 +167,20 @@ export default function SkateRide() {
       const run = cam(r.road, s);
       const goes = (1 - ramp(89, 92.5, s) * (1 - ramp(102, 105.5, s)));
       const street = goes * (1 - ramp(105, 110, s));
+      const across = box.clientWidth * (r.stage.unit());
+      const middle = anchorOf(across);
+      const him = rider.step(Math.min(0.05, passed), r.road, { seconds: s, free: goes > 0.6, span: [-Math.min(430, middle - 110), Math.min(560, across - middle - 130)] });
+      r.hand += ((r.played ? 1 : 0) - r.hand) * (1 - Math.exp(-passed * 4));
+      const alone = 1 - r.hand;
       const rock = calm ? 0 : Math.sin(clock * 2.3) * Math.min(1, clock);
       r.stage.draw({
         seconds: s,
         roll: (calm ? 0 : rock * 0.0045) + r.lean * (calm ? 0.05 : 0.09),
-        lean: slope(s, run) * ramp(105, 111, s) + r.lean * (0.35 + 0.65 * goes) + rock * 0.03 * goes,
-        across: Math.sin(run / 210) * 34 * street + r.lean * 130 * goes,
-        near: Math.sin(run / 330 + 1) * 13 * street,
+        lean: slope(s, run, him.x) * ramp(105, 111, s) * (him.high > 1 ? 0.6 : 1) + r.lean * (0.35 + 0.65 * goes) * (1 - r.hand * 0.6) + rock * 0.03 * goes + him.tilt,
+        across: (Math.sin(run / 210) * 34 * street + r.lean * 130 * goes) * alone + him.x,
+        near: Math.sin(run / 330 + 1) * 13 * street * alone + him.near,
+        high: him.high,
+        moves: him.moves,
       });
 
       if (line.current && !(r.held && document.activeElement === line.current)) line.current.value = String(s);
@@ -171,7 +194,7 @@ export default function SkateRide() {
         slow = now - last > 27 ? slow + 1 : Math.max(0, slow - 0.5);
         if (slow > 24 && density > 0.8) { slow = 0; density = Math.max(0.75, density * 0.8); r.stage.resize(box.clientWidth, box.clientHeight, density); }
       }
-      const more = r.at !== r.goal || r.lean !== r.wish || (live && !calm);
+      const more = him.busy || (alone > 0.01 && r.played) || (r.hand > 0.01 && !r.played) || r.at !== r.goal || r.lean !== r.wish || (live && !calm);
       last = more ? now : 0;
       if (more) request = requestAnimationFrame(step);
     };
@@ -227,12 +250,47 @@ export default function SkateRide() {
     go(s);
   };
 
-  const finger = useRef<{ x: number; from: number; moved: boolean } | null>(null);
+  const finger = useRef<{ x: number; from: number; moved: boolean; start: number } | null>(null);
   const unit = () => ride.current.stage?.unit() ?? 1;
+  /** A click turns the board. A finger has no keys, so the first tap jumps, and another one in the air turns the board. */
+  const act = (mouse: boolean) => {
+    const r = ride.current;
+    if (!r.rider) return;
+    r.played = true;
+    if (mouse || r.rider.flying()) r.rider.trick(r.at > 108);
+    else r.rider.jump(true);
+    r.awake();
+  };
+  const steer = (e: KeyboardEvent<HTMLDivElement>) => {
+    const r = ride.current;
+    const way = KEYS[e.code];
+    if (e.ctrlKey || e.metaKey || e.altKey || !r.rider || !(way || e.code === "Space" || e.code === "Enter")) return;
+    e.preventDefault();
+    r.played = true;
+    if (way) r.rider.keys[way] = true;
+    else if (!e.repeat) { if (e.code === "Space") r.rider.jump(); else r.rider.trick(r.at > 108); }
+    r.awake();
+  };
+  /** When the street was moved with the keys, the song goes to that place too */
+  const arrive = () => {
+    const r = ride.current;
+    if (!r.drove) return;
+    r.drove = false;
+    r.free = !moveSong(r.goal);
+  };
+  const letGo = (e: KeyboardEvent<HTMLDivElement>) => {
+    const r = ride.current;
+    const way = KEYS[e.code];
+    if (!way || !r.rider) return;
+    r.rider.keys[way] = false;
+    r.awake();
+    if (way === "left" || way === "right") arrive();
+  };
+  const away = () => { const r = ride.current; r.rider?.drop(); r.played = false; arrive(); r.awake(); };
   const press = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    finger.current = { x: e.clientX, from: e.clientX, moved: false };
+    finger.current = { x: e.clientX, from: e.clientX, moved: false, start: ride.current.rider?.place() ?? 0 };
   };
   const drag = (e: PointerEvent<HTMLDivElement>) => {
     const r = ride.current;
@@ -245,6 +303,13 @@ export default function SkateRide() {
     }
     if (!f.moved && Math.abs(e.clientX - f.from) < 6) return;
     f.moved = true;
+    if (e.pointerType !== "mouse" && led()) {
+      // While she sings, a finger on the picture moves him. The line below moves the song.
+      r.played = true;
+      r.rider!.follow(f.start + (e.clientX - f.from) * unit() * 1.4);
+      r.awake();
+      return;
+    }
     r.held = true;
     const moved = e.clientX - f.x;
     f.x = e.clientX;
@@ -255,9 +320,11 @@ export default function SkateRide() {
     const f = finger.current;
     finger.current = null;
     const r = ride.current;
+    r.rider?.follow(null);
     if (f?.moved) { r.wish = 0; r.awake(); release(); return; }
     if (!f || e.type !== "pointerup" || !r.road) return;
-    // A tap: what is there?
+    // While somebody plays, a tap is a trick. If not, it asks what is there.
+    if (led() || r.played) { act(e.pointerType === "mouse"); return; }
     const place = e.currentTarget.getBoundingClientRect();
     const [x, y] = [(e.clientX - place.left) * unit() - anchorOf(place.width * unit()), (e.clientY - place.top) * unit()];
     const hit = SIGHTS.findIndex(({ box, seen: [from, to] }) => {
@@ -266,6 +333,7 @@ export default function SkateRide() {
       return x >= left && x <= left + width && y >= top && y <= top + height;
     });
     if (hit >= 0) setOpen(hit);
+    else act(e.pointerType === "mouse");
   };
   const leave = () => { if (!finger.current) { ride.current.wish = 0; ride.current.awake(); } };
 
@@ -286,19 +354,24 @@ export default function SkateRide() {
     <div className="ride">
       <div className="ride__intro">
         <h2 className="ride__heading">{t("The skateboard ride")}</h2>
-        <p>{t("One long drawing that goes past while she sings. Press play and ride with him, or drag the picture. Watch the cars.")}</p>
+        <p>{t("One long drawing that goes past while she sings. Press play and ride it yourself, or just watch the cars.")}</p>
       </div>
       <div className="ride__whole" ref={whole}>
         <div
           ref={frame}
           className={`ride__view ride__view--${state}`}
-          role="img"
+          role="application"
+          tabIndex={0}
+          aria-describedby="ride-keys"
           aria-label={t("A drawing that never cuts: a man on a yellow skateboard passes a school yard and stops in a street, where a woman shouts at him. When he goes on, the cars are waves and he rides them.")}
           onPointerDown={press}
           onPointerMove={drag}
           onPointerUp={lift}
           onPointerCancel={lift}
           onPointerLeave={leave}
+          onKeyDown={steer}
+          onKeyUp={letGo}
+          onBlur={away}
         >
           <canvas ref={canvas} />
           {state === "failed" && <p>{t("The picture couldn’t be loaded.")}</p>}
@@ -342,7 +415,19 @@ export default function SkateRide() {
                 <p>{t(sight.text)}</p>
                 <Listen key={open} slug={SONG} from={sight.hear[0]} until={sight.hear[1]} label={sight.label} onStart={() => { ride.current.free = sight.hear[0] < FROM; }} />
               </>
-            ) : <p>{t("Touch something in the picture, or one of these names, and it tells you what it is.")}</p>}
+            ) : (
+              <div id="ride-keys">
+                <h3>{t("Ride it yourself")}</h3>
+                <ul className="ride__keys">
+                  <li><kbd>A</kbd><kbd>D</kbd> {t("brake, or push")}</li>
+                  <li><kbd>W</kbd><kbd>S</kbd> {t("to the road, or to you")}</li>
+                  <li><kbd>{t("Space")}</kbd> {t("jump")}</li>
+                  <li><kbd>{t("Click")}</kbd> {t("turn the board")}</li>
+                </ul>
+                <p className="ride__with-keys">{t("Click the picture first. In the school yard, hold W and jump: he lands on a bench. In the sea, W climbs the wave.")}</p>
+                <p className="ride__with-finger">{t("Press play. Slide a finger over the picture to move him. Tap to jump, and tap again in the air to turn the board.")}</p>
+              </div>
+            )}
           </div>
         </div>
       </div>

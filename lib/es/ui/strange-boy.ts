@@ -7,14 +7,27 @@ export const STRANGE_BOY = {
   // The skateboard ride
   "The Ride": "El paseo",
   "The skateboard ride": "El paseo en patineta",
-  "One long drawing that goes past while she sings. Press play and ride with him, or drag the picture. Watch the cars.":
-    "Un solo dibujo muy largo que va pasando mientras ella canta. Toca reproducir y ve con él, o arrastra el dibujo. Mira los autos.",
+  "One long drawing that goes past while she sings. Press play and ride it yourself, or just watch the cars.":
+    "Un solo dibujo muy largo que va pasando mientras ella canta. Toca reproducir y manéjalo tú, o solo mira los autos.",
   "A drawing that never cuts: a man on a yellow skateboard passes a school yard and stops in a street, where a woman shouts at him. When he goes on, the cars are waves and he rides them.":
     "Un dibujo sin cortes: un hombre en una patineta amarilla pasa por el patio de una escuela y se detiene en una calle, donde una mujer le grita. Cuando sigue, los autos son olas y él va sobre ellas.",
   "Ride with the song": "Pasear con la canción",
   "How far he has gone": "Hasta dónde ha llegado",
-  "Touch something in the picture, or one of these names, and it tells you what it is.":
-    "Toca algo en el dibujo, o uno de estos nombres, y te cuenta qué es.",
+  // To play with him
+  "Ride it yourself": "Manéjalo tú",
+  "brake, or push": "frenar o tomar impulso",
+  "to the road, or to you": "hacia la calle o hacia ti",
+  "Space": "Espacio",
+  "jump": "saltar",
+  "Click": "Clic",
+  "turn the board": "girar la tabla",
+  "Click the picture first. In the school yard, hold W and jump: he lands on a bench. In the sea, W climbs the wave.":
+    "Primero haz clic en el dibujo. En el patio, mantén W y salta: cae sobre un banco. En el mar, con W sube la ola.",
+  "Press play. Slide a finger over the picture to move him. Tap to jump, and tap again in the air to turn the board.":
+    "Toca reproducir. Desliza un dedo sobre el dibujo para moverlo. Toca para saltar, y toca otra vez en el aire para girar la tabla.",
+  "The jump": "El salto",
+  "The jump and the turns are our idea: the song only says that he rides. In 1976 people didn’t jump like this in the street. The first jumps without hands came at the end of the seventies, on curved walls. On flat ground, the first one that we know of is from 1982.":
+    "El salto y los giros son idea nuestra: la canción solo dice que él anda en patineta. En 1976 no se saltaba así en la calle. Los primeros saltos sin manos llegaron a fines de los setenta, en paredes curvas. En suelo plano, el primero que conocemos es de 1982.",
   "Hear those lines": "Escuchar esos versos",
   "What is playing": "Qué está sonando",
   "There is no bass in this song, and no drum kit. Her guitar rocks from side to side, Larry Carlton’s guitar slides in and out of it, and Bobbye Hall taps with her hands. So nothing here stands quite still. Move the mouse from side to side, and he rocks too.":
