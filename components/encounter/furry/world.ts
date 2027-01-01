@@ -1,15 +1,31 @@
 import * as THREE from "three";
+import { CROWD_SHEETS, createCrowd } from "./crowd";
+import { createHim, slide, stroke } from "./him";
 import { DOORS, ramp, type View } from "./path";
 import { BOXES, type ThingId } from "./things";
 
 export interface World {
   /** Draws what is seen from there. `bob` is the little rise of each step, in metres. */
-  draw(view: View, bob: number): void;
+  draw(view: View, bob: number, moment: Moment): void;
+  /** There is somebody to be seen who doesn’t stay still */
+  alive(view: View): boolean;
+  /** What his hands are doing: the one along the neck, and the one that falls on the strings */
+  hands(playing: boolean): { neck: number; strings: number };
   /** What there is at that point of the picture, from -1 to 1 */
   pick(x: number, y: number): ThingId | null;
   resize(width: number, height: number, density: number): void;
   dispose(): void;
   ready: Promise<void>;
+}
+
+export interface Moment {
+  /** Where the walk is, in seconds of the song, and if the song can be heard */
+  second: number;
+  playing: boolean;
+  /** Since the last picture, in seconds */
+  passed: number;
+  /** She has come from another part of the street */
+  jump: boolean;
 }
 
 /** Where the houses begin, on both sides */
@@ -24,7 +40,7 @@ const DARK = { street: "#4b5284", sky: "#333a68", air: "#4a4670" };
 /** The picture that the camera was thought for: 1.8 times as wide as it is high */
 const SHAPE = 1.8;
 
-/* Drawn by scripts/ilustracion/furry.py and furry_b.py. From where to where, how high the drawing is, and the house behind it: its height and its colour */
+/* Drawn by scripts/ilustracion/furry.py, furry_b.py and furry_c.py. From where to where, how high the drawing is, and the house behind it: its height and its colour */
 type Front = [name: string, from: number, to: number, high: number, body: number, colour: string];
 const LEFT: Front[] = [
   ["tailor", -2, 10, 8.6, 8.5, "#5d4a57"], ["shine", 10, 18, 5.2, 5, "#76707c"],
@@ -42,16 +58,11 @@ const LIT: [name: string, side: number, from: number, to: number, high: number][
   ["arches-lit", -1, 106, 119, 9.6], ["studio-lit", -1, 119, 128, 9.2], ["store-lit", -1, 128, 138, 7.2],
   ["arches-lit", 1, 107, 118, 8.4], ["store-lit", 1, 118, 128, 7.2], ["studio-lit", 1, 128, 137, 9.2],
 ];
-/** Who comes out of the bricks: where they end, how wide they are, and when they come, from 0 to 1. Those far away look the other way. */
-const CROWD: [name: string, x: number, s: number, wide: number, late: number, flip?: -1][] = [
-  ["furs", 5, 126.2, 3.3, 0.1], ["band", 6, 131.4, 3, 0.25], ["deals", -5.4, 127.8, 3.3, 0.2], ["dancers", -3.3, 131.6, 3, 0.3], ["strollers", 1.4, 136, 2.2, 0],
-  ["dancers", 4.6, 139, 3, 0.35, -1], ["furs", -5.6, 138.6, 3.3, 0.15, -1], ["strollers", -1.6, 144, 2.2, 0.3, -1], ["deals", 5.6, 147, 3.3, 0.2, -1], ["band", -4.8, 150, 3, 0.1, -1],
-];
 const POLES = [4, 26, 48, 70, 92, 114, 136, 158];
 /** Drawings of the second half of the street. They are fetched once the first half can be seen. */
-const LATER = new Set([
+const LATER = new Set<string>([
   "house-b", "house-c", "house-d", "arches-lit", "studio-lit", "store-lit", "parking", "billboard", "music-shop", "shack-a", "shack-b", "limousine",
-  "gifts", "bed-point", "laugh", "dancers", "deals", "furs", "band", "strollers",
+  "gifts", "laugh", ...CROWD_SHEETS,
 ]);
 
 /** `small` is for telephones: pictures of half the size. `onMore` is called when more of the street has arrived. It throws if the browser has no 3D. */
@@ -235,8 +246,7 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean, onMore: (
 
   // ─── The Saturday night ───
   const lights = new THREE.Group();
-  const people = new THREE.Group();
-  scene.add(lights, people);
+  scene.add(lights);
   /** Not darkened, and as visible as the night is deep */
   const shining = LIT.map(([name, side, from, to, high]) => {
     const one = sheet(name, to - from, high, { ...soft }, lights);
@@ -257,15 +267,20 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean, onMore: (
   for (const [, side, from, to] of LIT) {
     const one = make(new THREE.PlaneGeometry(to - from + 5, 9), { map: lightOnGround, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }, lights);
     flat(one, side * 5.6, (from + to) / 2, 0.02, Math.PI / 2);
+    // Under the feet of everybody
+    one.renderOrder = -0.6;
     shining.push(one.material);
   }
-  const crowd = CROWD.map(([name, x, s, wide, late, flip = 1]) => {
-    const one = put(sheet(name, wide, 2.44, { ...soft }, people), x, s, 2.44);
-    one.scale.x = flip;
-    return { one: one as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>, x, late };
-  });
-  const pair = sheet("strollers", 2.2, 2.44, { ...soft }, scene);
-  put(pair, -6.2, 84.6, 2.44);
+  const crowd = createCrowd(
+    (name, wide, high, into) => sheet(name, wide, high, { ...soft }, into),
+    (wide, into) => {
+      const one = make(new THREE.PlaneGeometry(wide * 1.1, 0.9), { map: lightOnGround, color: "#140c1c", transparent: true, depthWrite: false }, into);
+      one.rotation.x = -Math.PI / 2;
+      one.renderOrder = -0.5;
+      return one;
+    },
+  );
+  scene.add(crowd.all);
 
   // ─── His room, behind the door ───
   const room = new THREE.Group();
@@ -289,21 +304,24 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean, onMore: (
   /** Drawn on one side only, so they turn towards whoever looks, but not as much as somebody would notice */
   const facing: { one: THREE.Object3D; much: number }[] = [];
   const things: [name: string, deep: number, s: number, wide: number, high: number, much: number][] = [
-    ["leg", 3.95, 46.42, 0.44, 0.93, 0.9], ["lamp", 3.6, 47.12, 0.62, 1.5, 0.6], ["laugh", 3.6, 50.62, 1.7, 1.79, 0.5], ["bed", 3.15, 48.98, 2.56, 1.91, 0],
-    ["bed-point", 3.15, 48.98, 2.56, 1.91, 0], ["gifts", 2.9, 49.44, 0.52, 0.44, 0.5],
+    ["leg", 3.95, 46.42, 0.44, 0.93, 0.9], ["lamp", 3.6, 47.12, 0.62, 1.5, 0.6], ["laugh", 3.6, 50.62, 1.7, 1.79, 0.5], ["gifts", 2.9, 49.44, 0.52, 0.44, 0.5],
     ["ginny", 2.55, 50.72, 1.13, 1.4, 0.85], ["crate", 2.25, 47.9, 1, 0.826, 0.7],
   ];
   const furniture = new Map<string, THREE.Object3D>();
   things.forEach(([name, deep, s, wide, high, much], i) => {
     const one = put(sheet(name, wide, high, inside, room), WALL + deep, s, high, name === "gifts" ? 0.57 : 0.01, FROM_RIGHT);
-    one.renderOrder = 10 + i;
+    // He is between those who laugh and what they brought
+    one.renderOrder = (name === "gifts" || i > 2 ? 14 : 10) + i;
     furniture.set(name, one);
     if (much) facing.push({ one, much });
   });
+  const him = createHim((name, wide, high, into) => sheet(name, wide, high, { ...inside }, into), 13);
+  room.add(put(him.bed, WALL + 3.15, 48.98, 1.91, 0.01, FROM_RIGHT));
+  const ofHim = new Set<THREE.Object3D>(him.meshes);
   /** All of the room gets darker around him in his song, but not he, nor the lamp */
   const around: THREE.MeshBasicMaterial[] = [];
   room.traverse((one) => {
-    if (one instanceof THREE.Mesh && one !== furniture.get("bed") && one !== furniture.get("lamp") && one !== ceiling) around.push(one.material);
+    if (one instanceof THREE.Mesh && !ofHim.has(one) && one !== furniture.get("lamp") && one !== ceiling) around.push(one.material);
   });
   const lowered = new THREE.Color("#7d6a78");
   // The doors turn on their left side, inwards
@@ -327,7 +345,7 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean, onMore: (
   const ray = new THREE.Raycaster();
   const point = new THREE.Vector3();
   const shifted = new THREE.Box3();
-  let [open, within, visit, dark] = [0, false, 0, -1];
+  let [open, within, visit, dark, clock] = [0, false, 0, -1, 0];
   const white = new THREE.Color("#ffffff");
   const [haze, ofNight, tint] = [new THREE.Color(HAZE), { street: new THREE.Color(DARK.street), sky: new THREE.Color(DARK.sky), air: new THREE.Color(DARK.air) }, new THREE.Color()];
   /** The street by day, by night, or between the two */
@@ -337,13 +355,7 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean, onMore: (
     for (const { material, day } of outdoors) material.color.copy(day).multiply(tint.copy(white).lerp(material === dome.material ? ofNight.sky : ofNight.street, night));
     air.color.copy(haze).lerp(ofNight.air, night);
     for (const material of shining) material.opacity = ramp(0.35, 1, night);
-    lights.visible = people.visible = night > 0;
-    // Out of the wall, and then into the street
-    for (const { one, x, late } of crowd) {
-      const out = ramp(late * 0.8 + 0.1, late * 0.8 + 0.7, night);
-      one.material.opacity = out;
-      one.position.x = x + Math.sign(x) * (7.9 - Math.abs(x)) * (1 - out);
-    }
+    lights.visible = night > 0;
   };
 
   let gone = false;
@@ -368,7 +380,9 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean, onMore: (
 
   return {
     ready,
-    draw(view, bob) {
+    alive: (view) => view.door > 0 || view.night > 0 || view.glimpse > 0 || crowd.busy,
+    hands: (playing) => ({ neck: slide(clock) * (playing ? 1 : 0.5), strings: stroke(clock) * (playing ? 1 : 0.5) }),
+    draw(view, bob, { second, playing, passed, jump }) {
       camera.position.set(view.x, view.y + bob, -view.s);
       camera.rotation.set(view.up, -view.turn, 0);
       // On a narrow window the picture grows upwards, so that what she looks at still fits across
@@ -382,17 +396,23 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean, onMore: (
       room.visible = open > 0;
       room.position.z = moved;
       hinges.forEach((hinge, i) => { hinge.rotation.y = i === visit ? open * 1.95 : 0; });
-      furniture.get("bed")!.visible = visit !== 2;
-      furniture.get("bed-point")!.visible = furniture.get("laugh")!.visible = visit === 2;
+      const laugh = furniture.get("laugh")!;
+      laugh.visible = visit === 2;
       furniture.get("gifts")!.visible = visit > 0;
+      clock += passed;
+      if (room.visible) {
+        him.move({ time: clock, second, playing });
+        // They shake when they laugh. Afterwards they only breathe, and so does Ginny.
+        const fun = ramp(192.6, 193.4, second) * (1 - ramp(196.8, 198.6, second));
+        laugh.position.y = 0.01 + 1.79 / 2 + Math.abs(Math.sin(clock * 8.4)) * 0.014 * fun;
+        laugh.rotation.z = Math.sin(clock * 4.2) * 0.012 * fun + Math.sin(clock * 1.2) * 0.003;
+        furniture.get("ginny")!.rotation.z = Math.sin(clock * 0.9) * 0.008;
+      }
       tint.copy(white).lerp(lowered, view.hush);
       for (const material of around) if (material.map) material.color.copy(tint);
       darken(view.night);
-      pair.visible = view.glimpse > 0;
-      pair.material.opacity = view.glimpse * 0.72;
-      pair.rotation.y = Math.atan2(camera.position.x - pair.position.x, camera.position.z - pair.position.z);
+      crowd.move(view.night, view.glimpse, second, passed, jump, camera);
       end.position.z = -Math.max(150, view.s + 88);
-            for (const { one } of crowd) one.rotation.y = Math.atan2(camera.position.x - one.position.x, camera.position.z - one.position.z);
       for (const one of turning) one.rotation.y = Math.atan2(camera.position.x - one.position.x, camera.position.z - one.position.z);
       for (const one of posts) one.rotation.y = Math.atan2(camera.position.x - one.position.x, camera.position.z - one.position.z) * 0.5;
       for (const { one, much } of facing) one.rotation.y = FROM_RIGHT + Math.atan2(camera.position.z - one.position.z - moved, one.position.x - camera.position.x) * much;

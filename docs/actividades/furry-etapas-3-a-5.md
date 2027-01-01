@@ -11,9 +11,9 @@ La canción nombra a Furry cuatro veces, y cada vez aparece la misma puerta verd
 3. **Trago y tabaco**: la botella y los cigarrillos sobre la colcha. En “one song he played” la pieza se oscurece alrededor de él.
 4. **Los dos Daisy**: el New Daisy con luces, el viejo enfrente, la grúa, el estacionamiento y el cartel del centro comercial.
 5. **“No me caes bien”**: el dedo de Furry, y después las dos visitas que se ríen.
-6. **Los fantasmas**: la tienda con la música de Handy. Después cae la noche, se encienden las vidrieras y la gente sale de las paredes. La línea “Vacía / Llena” deja hacerlo con la mano. Desde la lista se abren las dos fotos reales, sin filtros; un toque las cierra.
+6. **Los fantasmas**: la tienda con la música de Handy. Después cae la noche, se encienden las vidrieras y la gente sale de las paredes. La línea “Vacía / Llena”, junto a la letra, deja hacerlo con la mano. Desde la lista se abren las dos fotos reales, sin filtros; un toque las cierra.
 7. **La limusina**: Furry visto desde afuera por la puerta abierta, las casitas de madera y la limusina, con las casitas reflejadas.
-8. **Dos versiones**: la pieza desde la silla de ella y, hacia 4:45, desde la cama de él, por sus anteojos, con las visitas borrosas. Cada vista tiene su texto. La página no dice quién tiene razón.
+8. **Dos versiones**: la pieza desde la silla de ella, con Furry tocando la armónica, y, hacia 4:45, desde la cama de él, por sus anteojos, con las visitas borrosas. Cada vista tiene su texto. La página no dice quién tiene razón.
 
 Debajo están la noche de Boston (19 de febrero de 1976) y las fuentes.
 
@@ -38,6 +38,14 @@ Debajo están la noche de Boston (19 de febrero de 1976) y las fuentes.
 - La botella y los cigarrillos a cambio de canciones: Ottawa Citizen, 2006.
 - Partituras de Handy: “The Memphis Blues” (1912), “St. Louis Blues” (1914), “Beale Street Blues” (1917).
 
+## Después de verla el usuario: que se mueva
+
+- **Furry** está armado con piezas (`him.ts`): respira, toca, desliza el tubito, canta, murmura, señala y baja el brazo. Sigue desganado: mira hacia abajo, suspira y cabecea apenas. Toca un poco irregular, a 106 pulsos por minuto.
+- **La armónica:** en el disco es Neil Young. El usuario pidió que la tocara Furry, y la toca al final, de 4:31 a 4:43. La página dice que es idea nuestra, y que las biografías no coinciden: Encyclopedia.com (Gerald E. Brennan) dice que la aprendió y la tocó en la calle; AllMusic (Bruce Eder), que nunca le salió bien. Nadie ha comprobado de oído si en esos segundos suena la armónica.
+- **La gente** (`crowd.ts`) tiene poses dibujadas: caminan, bailan, tocan y conversan. Se forman con granos del color del ladrillo. Los que caminan salen de una pared y entran en la de enfrente. Aparecen a su propio ritmo, aunque la línea se mueva de golpe.
+- **De mirar a tocar:** un solo botón, “Parar y mirar” / “Seguir con la canción” / “Volver a la canción”. Si se toca un objeto o la línea de la gente, ella se queda ahí y la canción sigue sonando. Si se arrastra el dibujo mientras va con la canción, la canción va con él.
+- Con las animaciones apagadas en el sistema, nadie se mueve hasta que la persona empieza.
+
 ## Cómo se hacen los dibujos
 
-`python scripts/ilustracion/furry.py public/illustrations/furry` y `python scripts/ilustracion/furry_b.py public/illustrations/furry [nombres] [--draft]`. Las `still-*.webp` son capturas de la escena a 1440 × 900.
+`python scripts/ilustracion/furry.py public/illustrations/furry` y `python scripts/ilustracion/furry_b.py public/illustrations/furry [nombres] [--draft]`. Furry y la gente: `furry_c.py`, igual. Las `still-*.webp` son capturas de la escena a 1440 × 900.

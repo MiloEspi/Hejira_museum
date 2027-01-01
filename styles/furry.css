@@ -45,13 +45,32 @@
 .beale__view:active { cursor: grabbing; }
 .beale__view canvas { display: block; width: 100%; height: 100%; visibility: hidden; }
 .beale__view--on canvas { visibility: visible; }
+.beale__his { position: absolute; inset: 0; pointer-events: none; }
 .beale__view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 /* What is real is shown whole, and as it is */
 .beale__view .beale__photo { object-fit: contain; background: #241a26; }
 .beale__view p { position: absolute; inset: 0; margin: auto; height: fit-content; max-width: 26em; padding: 20px; text-align: center; }
 
 .beale__desk { display: grid; padding-top: 10px; }
-.beale__desk .sung-line { min-height: 1.35em; }
+/* What she sings, the line of the ghosts while she is in their street, and the button that goes from the song to one’s own hands */
+.beale__now { display: flex; align-items: center; gap: 8px 24px; min-height: 52px; }
+.beale__now .sung-line { flex: 1; min-width: 0; min-height: 1.35em; }
+.beale__ride {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-height: 48px;
+  padding: 8px 18px;
+  font-size: 20px;
+  color: #2b1d10;
+  background: #edb457;
+  border: 0;
+  cursor: pointer;
+}
+.beale__ride:hover { background: #f9ecd0; }
+.beale__ride span { font-size: 16px; color: #6b1f2a; }
+.beale__ride b { font-weight: 400; }
 /* The line of the walk: what is the colour of his lamp is his room, and the rest is the street */
 .beale__desk input {
   appearance: none;
@@ -65,6 +84,9 @@
 .beale__desk input::-moz-range-track { height: 44px; background: none; }
 .beale__desk input::-webkit-slider-thumb { appearance: none; width: 22px; height: 30px; margin-top: 7px; border: 3px solid #3a2c39; border-radius: 12px; background: #fff3da; }
 .beale__desk input::-moz-range-thumb { width: 16px; height: 24px; border: 3px solid #3a2c39; border-radius: 12px; background: #fff3da; }
+.beale__fill { display: flex; align-items: center; gap: 12px; width: min(340px, 36%); font-size: 20px; color: #ffe2a8; animation: beale-arrives 0.6s; }
+.beale__desk .beale__fill input { flex: 1; min-width: 0; background-image: linear-gradient(90deg, #7d6678, #edb457); }
+@keyframes beale-arrives { from { opacity: 0; } }
 .beale__steps { display: none; }
 .beale__places { grid-column: 1 / -1; order: 1; display: flex; flex-wrap: wrap; gap: 0 2px; }
 .beale__places button {
@@ -99,8 +121,6 @@
   cursor: pointer;
 }
 .beale__things li button:hover, .beale__things [aria-expanded="true"] { color: #ffd07a; }
-.beale__fill { display: flex; align-items: center; gap: 12px; padding-top: 10px; font-size: 20px; }
-.beale__fill input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: #edb457; cursor: pointer; }
 .beale__about { padding-top: 14px; }
 .beale .beale__credit { margin-top: 6px; }
 .beale a { color: #ffd890; text-underline-offset: 3px; }
@@ -136,11 +156,15 @@
   /* What was touched, right under the drawing */
   .beale__things { display: flex; flex-direction: column; order: 2; margin-top: 12px; }
   .beale__about { order: -1; padding: 0 0 20px; }
-  .beale__fill { order: -2; padding: 0 0 12px; }
 }
 @media (max-width: 860px) {
-  /* Under it there is still room for the line of the ghosts */
-  .beale__stage { height: clamp(440px, calc(100svh - 204px - var(--below)), 640px); }
+  .beale__stage { height: clamp(460px, calc(100svh - 150px - var(--below)), 700px); }
   .beale__view { margin-inline: -20px; }
-  .beale__desk .sung-line { min-height: 2.7em; }
+  .beale__now { flex-wrap: wrap; min-height: calc(2.7em + 56px); }
+  .beale__now .sung-line { flex: 1 0 100%; min-height: 2.7em; }
+  .beale__ride { flex: 1; justify-content: center; }
+  .beale__fill { flex: 1 1 0; width: auto; }
+  /* Beside the line of the ghosts there is only room for its sign. What it does is still said aloud. */
+  .beale__fill + .beale__ride { flex: none; width: 56px; padding: 0; }
+  .beale__fill + .beale__ride b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
