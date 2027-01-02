@@ -1,4 +1,5 @@
 """“Amelia”: a small drawing for some of the stops of the last flight.
+From Gao on, they are in amelia_b.py.
 python scripts/ilustracion/amelia.py public/illustrations/amelia [name…] (needs Chrome and Pillow; --draft for a quick look)"""
 import concurrent.futures, importlib, pathlib, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -163,6 +164,8 @@ def fortaleza():
 
 SCENES = {'tucson': tucson, 'paramaribo': paramaribo, 'fortaleza': fortaleza}
 if __name__ == '__main__':
+    import amelia_b as late
+    SCENES |= {n.replace('_', '-'): getattr(late, n) for n in ('gao', 'el_fasher', 'khartoum', 'karachi', 'akyab', 'singapore', 'bandoeng', 'koepang', 'lae', 'howland') if hasattr(late, n)}
     out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); draft = '--draft' in sys.argv
     names = [n for n in SCENES if n in sys.argv[2:]] or list(SCENES); drawn = [SCENES[n]().svg() for n in names]
     with concurrent.futures.ThreadPoolExecutor(2) as pool:

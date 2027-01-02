@@ -8,7 +8,7 @@ import { geoMercator, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 
 const WIDTH = 1000;
-const HEIGHT = 390;
+const HEIGHT = 460;
 const topology = JSON.parse(fs.readFileSync("node_modules/world-atlas/land-50m.json", "utf8"));
 
 const projection = geoMercator()

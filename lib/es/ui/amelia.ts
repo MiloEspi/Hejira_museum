@@ -29,5 +29,10 @@ export const AMELIA = {
   "{miles} miles flown": "{km} km de vuelo",
   "What the Itasca heard": "Lo que oyó el Itasca",
   "Then nothing.": "Después, nada.",
+  "Over the Pacific": "Sobre el Pacífico",
+  "And Joni, in 1976?": "¿Y Joni, en 1976?",
+  "Back to 1937": "Volver a 1937",
+  "Joni crosses Arizona in 1976, alone in a car, on her way home from Maine. She is 32; Amelia was 39. Both tell the trip while they make it: one in songs, the other in articles for the newspapers.":
+    "Joni cruza Arizona en 1976, sola en un auto, de vuelta a casa desde Maine. Tiene 32 años; Amelia tenía 39. Las dos cuentan el viaje mientras lo hacen: una en canciones, la otra en artículos para los diarios.",
   "Every stop, as a list": "Todas las escalas, en una lista",
 } as const;
