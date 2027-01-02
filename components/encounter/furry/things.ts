@@ -5,7 +5,7 @@ export type PlaceId = "street" | "room" | "pawnshops" | "drink" | "daisies" | "d
 export type ThingId =
   | "sweeties" | "tailor" | "shine" | "lost" | "handy" | "furry" | "teeth" | "leg" | "ginny" | "gold" | "guitar"
   | "bring" | "spiel" | "one-song" | "new-daisy" | "old-daisy" | "parking" | "finger" | "laugh" | "welcome"
-  | "songs" | "full" | "empty" | "darktown" | "thieves" | "houses" | "limo" | "hers" | "his";
+  | "songs" | "full" | "empty" | "darktown" | "thieves" | "houses" | "limo" | "hers" | "his" | "harmonica";
 
 /** The parts of the walk. `at` is where the button goes, in seconds of the song. `indoors` are the ones in his room. */
 export const PLACES: { id: PlaceId; from: number; at: number; name: UIText; indoors?: true }[] = [
@@ -27,9 +27,9 @@ interface Thing {
   name: UIText;
   /** The second of the walk from where it is seen best */
   at: number;
-  /** The line that names it, and the last one that is heard. A number when the song says it more than once: the place of the line, from 0. */
-  line: string | number;
-  until: string | number;
+  /** The line that names it, and the last one that is heard. A number when the song says it more than once: the place of the line, from 0. The harmonica has no words. */
+  line?: string | number;
+  until?: string | number;
   text: UIText;
   /** A real photograph. It takes the place of the drawing, as it is. */
   photo?: { src: string; alt: UIText; credit: string; url: string };
@@ -64,6 +64,7 @@ export const THINGS: Thing[] = [
   { id: "houses", place: "limousine", name: "The little houses", at: 258.4, line: "While our limo is shining on his shanty street", until: "While our limo is shining on his shanty street", text: "A shanty is a poor house, badly made. We don’t know how his street really looked that day, so we drew wooden houses like many in the South: one room wide, with a porch to sit on." },
   { id: "limo", place: "limousine", name: "Her limousine", at: 262, line: "While our limo is shining on his shanty street", until: "While our limo is shining on his shanty street", text: "We only know about it because she sings it. She could have left it out. Look at its doors: they are so clean that the little houses are in them." },
   { id: "hers", place: "versions", name: "From her chair", at: 277, line: 37, until: "We're only welcome for our drink and smoke", text: "She went home and wrote it all down: the teeth, the leg, the finger, her own limousine. She says that he didn’t like her and that it was true, because they were only welcome for what they brought." },
+  { id: "harmonica", place: "versions", name: "The harmonica", at: 280, text: "On the record it is Neil Young who plays it. We put it in Furry’s hands, and that is ours. One biography says that he learned it when he was young and played it in the streets of Memphis. Another says that he tried, and never got the hang of it." },
   { id: "his", place: "versions", name: "From his bed", at: HIS_SIDE + 4, line: 57, until: 58, text: "A year later he told Rolling Stone his side. She said that she wanted to hear about the old days, only for herself. Beale Street is everybody’s, but his name was his. She used it without asking, and gave him nothing. Her manager answered that the song doesn’t say his last name." },
 ];
 
@@ -90,7 +91,7 @@ export const BOXES: { thing: ThingId; from: [number, number, number]; to: [numbe
   { thing: "old-daisy", from: [-9, 0, 76], to: [-7.9, 9.6, 88] },
   { thing: "parking", from: [-18, 0, 88.2], to: [-10, 8, 105.5] },
   { thing: "songs", from: [-9, 0.3, 109.6], to: [-7.8, 3.2, 114.2] },
-  { thing: "full", from: [-6.6, 0, 125.6], to: [6.9, 2.5, 133], night: true },
+  { thing: "full", from: [-7, 0, 123.8], to: [7, 2.3, 133], night: true },
   { thing: "houses", from: [-9.6, 0, 138.4], to: [-8.8, 5.4, 158] },
   { thing: "limo", from: [-4.7, 0, 141.2], to: [-4.1, 1.8, 148.8] },
 ];

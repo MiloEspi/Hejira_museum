@@ -1,4 +1,4 @@
-"""“Furry Sings the Blues”, from the second visit to the end: what he was brought, the car park, the Saturday night, the limousine, and what he saw from his bed.
+"""“Furry Sings the Blues”, from the second visit to the end: what he was brought, the car park, the lights of the Saturday night, the limousine, and what he saw from his bed.
 python scripts/ilustracion/furry_b.py public/illustrations/furry [names] [--draft]
 The tools, and the first part of the street, are in furry.py."""
 from furry import *
@@ -65,54 +65,6 @@ def lady(a, x, y, k, S, dress, flip=1, feet=((-5, 0), (7, 0)), arm=((14, -108), 
     a.add(fill(curve([F(*p) for p in ((-9, -12), (-2, -17.6), (6, -17), (10.4, -12), (9, -7.4), (3, -10.4), (-3, -8), (-6.4, -1), (-9.6, 2))]), HR)); [st(a, [F(*p) for p in q], 1.3*k, HL, (.1, .1)) for q in ([(-7, -11), (0, -15), (7, -14)], [(-13, -4), (-13.4, 4), (-9, 9)])]; a.add(fill(E(*F(-7.2, 5.6), 1.5*k), '#ffe9a0'))
     if hat:
         ob(a, curve([F(*p) for p in ((-11, -10), (-10, -17), (-2, -21.6), (7, -20), (12.6, -14.4), (15, -11), (4, -13), (-4, -10.6))]), hat, mix(hat, '#1a1422', .6), F(-12, -6), F(6, -18), mix(hat, '#fff0c8', .6), F(16, -20), F(4, -14)); st(a, [F(-8, -16), F(-15, -24), F(-21, -25)], 3*k, mix(hat, '#fff0c8', .4), (.9, .1))
-
-def fade_out(a, f):
-    """They come out of the bricks: towards the feet they are still a little made of air"""
-    a.k += 1; n = f'air{a.k}'; a.defs.append(f'<linearGradient id="{n}g" x1="0" y1="0" x2="0" y2="1"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient><mask id="{n}"><rect width="{a.w}" height="{a.h}" fill="url(#{n}g)"/></mask>'); a.group(f'mask="url(#{n})"', f)
-
-def dancers():
-    """Two who know how to jitterbug"""
-    a = Sheet(300, 244, 101)
-    def f():
-        lady(a, 196, 230, 1.08, SKINS[2], '#d3a23e', -1, ((-16, -16), (9, 0)), ((20, -128), (41, -124)), ((-22, -130), (-34, -152)), swing=-26, lean=-9, tilt=-9, smile=.9)
-        gent(a, 104, 230, 1.1, SKINS[0], '#35506b', 1, ((-26, 0), (20, 0)), ((20, -122), (42, -117)), ((-26, -128), (-40, -106)), hat=('#4a5f74', '#1f2a3a'), tie='#e2a93c', lean=-8, tilt=6, smile=.9)
-    fade_out(a, f); return a
-
-def deals():
-    """Three men and a deal, under their hats"""
-    a = Sheet(330, 244, 102)
-    def f():
-        gent(a, 166, 218, 1.02, SKINS[3], '#6d4a3a', 1, ((-8, 0), (9, 0)), ((6, -112), (18, -128)), hat=('#7d5b45', '#2f1f24'), tie='#5f7f80', tilt=4, smile=.3)
-        gent(a, 108, 232, 1.1, SKINS[1], '#7a2a30', 1, ((-9, 0), (12, 0)), ((18, -118), (40, -106)), ((-16, -116), (-7, -92)), hat=('#8c3a3a', '#f0d9a8'), tie='#f0d9a8', lean=3, smile=.8, coat=True)
-        gent(a, 224, 232, 1.1, SKINS[2], '#8d8878', -1, ((-10, 0), (11, 0)), ((18, -118), (40, -106)), ((-14, -118), (6, -124)), hat=('#a69d86', '#2a2430'), tie='#7a2a30', lean=2, eyes='open', smile=.6)
-    fade_out(a, f); return a
-
-def furs():
-    """Two friends arriving, and the one who takes off his hat to them"""
-    a = Sheet(330, 244, 103)
-    def f():
-        lady(a, 74, 230, 1.1, SKINS[1], '#5f3f6a', 1, ((-6, 0), (8, 0)), ((10, -106), (20, -94)), hat='#7d5688', fur='#a98a72', smile=.5, tilt=-3)
-        lady(a, 142, 232, 1.08, SKINS[2], '#2f6a68', 1, ((-4, 0), (10, 0)), ((13, -108), (4, -92)), hat='#3d8580', fur='#e6d8c0', smile=.9, tilt=5)
-        gent(a, 246, 232, 1.1, SKINS[0], '#39405c', -1, ((-10, 0), (9, 0)), ((24, -126), (39, -144)), tie='#d9a85a', lean=6, tilt=8, eyes='shut', smile=.6); P = place(246, 232, 1.1, 0, -1); q = P(44, -148); fedora(a, place(q[0], q[1]+12, 1.1, -24, -1), 1.1, '#4a5274', '#1c1f30')
-    fade_out(a, f); return a
-
-def band_out():
-    """The music comes out to the door: a trumpet, and a guitar held like a friend"""
-    a = Sheet(300, 244, 104)
-    def f():
-        gent(a, 92, 232, 1.1, SKINS[3], '#c9bda2', 1, ((-12, 0), (14, 0)), ((18, -132), (22, -157)), ((6, -128), (28, -152)), tie='#2a2430', lean=-5, tilt=-9, eyes='shut', smile=.1)
-        a.add('<g transform="translate(0 25)">'); st(a, [(116, 30), (142, 24), (158, 20)], 3.6, '#f0c65a', (1, 1)); ob(a, curve([(152, 17), (172, 6), (177, 15), (176, 27), (155, 24)]), '#f6d37a', '#8a5c26', (150, 30), (170, 8), '#fff4c8', (180, 4), (166, 16)); st(a, [(122, 32), (128, 39), (144, 35), (148, 26)], 2.6, '#d9a43f', (1, 1)); [st(a, [(130+i*5, 21-i), (131+i*5, 30-i)], 2.2, '#ffe9a8', (1, 1)) for i in range(3)]; a.add('</g>')
-        gent(a, 222, 232, 1.1, SKINS[0], '#4f3a5c', -1, ((-10, 0), (12, 0)), ((16, -108), (4, -96)), ((-24, -116), (-35, -107)), hat=('#5f4a70', '#e2a93c'), tie='#e2a93c', tilt=8, eyes='shut', smile=.5)
-        guitar(a, 220, 136, .42, 66, '#c9803f', '#5b2d22'); S = SKINS[0]; P = place(222, 232, 1.1, 0, -1); d = mix('#4f3a5c', '#1a1422', .5); st(a, [P(-11, -139), P(14, -112), P(6, -97)], 15, '#4f3a5c', (.9, .6)); st(a, [P(-8, -132), P(16, -110), P(7, -98)], 1.6, d, (.2, .2)); hand(a, P, 1.1, S, 3, -94); hand(a, P, 1.1, S, -36, -106)
-    fade_out(a, f); return a
-
-def strollers():
-    """Arm in arm, in no hurry"""
-    a = Sheet(220, 244, 105)
-    def f():
-        gent(a, 78, 232, 1.1, SKINS[1], '#3c3a44', 1, ((-12, 0), (16, 0)), ((10, -112), (22, -100)), ((-16, -112), (-10, -88)), hat=('#45424e', '#d9cdb8'), tie='#8c3436', smile=.5)
-        lady(a, 131, 232, 1.1, SKINS[3], '#b04a4a', 1, ((-8, 0), (12, 0)), ((14, -110), (20, -90)), ((-12, -112), (-22, -102)), swing=8, long=True, smile=.8, tilt=-4)
-    fade_out(a, f); return a
 
 def lit_window(a, x, y, w, h, arch, who):
     top = [(x+w*i/8, y-arch*math.sin(math.pi*i/8)) for i in range(9)]; d = poly(top+[(x+w, y+h), (x, y+h)]); a.glow((x+w/2, y+h/2), w*1.05, '#ffc870', .55, h*.8); a.add(fill(d, '#f6c466')); a.shade(d, '#b5602f', (0, y+h+10), (0, y), .8)
@@ -245,8 +197,8 @@ def laugh():
     a.add(fill(curve([(376, 170), (378, 132), (414, 132), (418, 170), (396, 184)]), mix(S[0], S[1], .45))); P = place(394, 112, 2.75, 12, -1); [a.add(fill(E(*P(u, v), 17, 16), random.choice(['#241820', '#2f2028', '#1d131a']))) for u, v in ((-10, 2), (-14, -4), (-13, 8), (-11, -12), (-5, -18), (3, -20), (10, -17), (-17, 2), (-3, -14))]; face(a, P, 2.75, S, '#a83a40', 'shut', .95); [a.add(fill(E(*P(u, v), 15, 14), random.choice(['#241820', '#2f2028']))) for u, v in ((-9, -12), (-2, -17), (6, -16), (-13, -5))]
     ob(a, limb([(352, 200), (318, 236), (356, 158)], [44, 36, 24]), '#d9b06a', '#6d4434', (310, 250), (360, 180), '#fff0c0', (372, 190), (336, 210)); ob(a, curve([(346, 158), (350, 136), (364, 122), (382, 126), (380, 142), (366, 160)]), S[0], S[1], (344, 164), (376, 126)); [st(a, [(360+i*6, 138-i*3), (370+i*5, 128-i*2)], 5, S[0], (.8, .8)) for i in range(3)]; return a
 
-def from_his_bed():
-    """The same visit, from the pillow. He could hardly see: what is near is sharp, and the visitors have no face. 1800 × 1010, a picture of its own"""
+def from_his_bed(part=None):
+    """The same visit, from the pillow. He could hardly see: what is near is sharp, and the visitors have no face. 1800 × 1010, a picture of its own. `part` is one of his hands, alone, so that it can move over the rest."""
     a = Sheet(1800, 1010, 151); full = bx(-20, -20, 1840, 1050); a.defs.append('<filter id="far" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="8.5"/></filter><filter id="mid" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>')
     def room():
         a.add(fill(full, '#9a6a48')); [a.add(fill(bx(x, -20, 12, 760), '#875a3d')) for x in range(0, 1800, 74)]
@@ -292,24 +244,26 @@ def from_his_bed():
     # his guitar and his hands, as he sees them: the neck goes up to the left
     a.shade(curve([(980, 1040), (1040, 930), (1300, 860), (1560, 900), (1660, 1040)]), '#1f141c', (0, 1040), (0, 850), .8)
     a.add('<g transform="translate(1270 1000) rotate(190) scale(3.1)">'); guitar_of_his(a); a.add('</g>')
-    nk = lambda u: (1270-u*3.05, 1000-u*.54)
+    start = len(a.body)
     ob(a, curve([(560, 1040), (600, 1000), (690, 960), (760, 980), (800, 1040)]), '#efe3cb', '#8d7a88', (560, 0), (760, 0), '#fffaf0', (800, 940), (720, 1010)); x, y = 830, 926
     ob(a, curve([(x-96, y+70), (x-60, y+20), (x-6, y+8), (x+52, y+20), (x+76, y+56), (x+56, y+100), (x-50, y+112)]), K, KD, (x-100, y+100), (x+20, y+20), KL, (x+80, y), (x+10, y+50))
     for i in range(4): X = x-46+i*34; st(a, [(X-4, y+40), (X-10, y-4), (X+6, y-34), (X+18, y-22)], 27, K, (.9, .7)); st(a, [(X+9, y-22), (X+2, y+4), (X+8, y+34)], 4, KD, (.1, .1)); st(a, [(X-16, y+8), (X-6, y-20), (X+4, y-32)], 4, KL, (.1, .1)); a.add(fill(E(X+15, y-25, 6, 5), '#d9a888'))
     X = x+56; st(a, [(X-14, y+30), (X-20, y-4), (X-8, y-34)], 34, '#aeb4bb', (1, 1)); st(a, [(X-8, y+26), (X-13, y-4), (X-2, y-30)], 8, '#fffdf4', (.8, .8)); st(a, [(X-28, y+22), (X-32, y-2), (X-23, y-26)], 5, '#5d616c', (.8, .8))
+    middle = len(a.body)
     ob(a, curve([(1700, 1040), (1660, 950), (1560, 900), (1470, 906), (1440, 950), (1480, 1000), (1540, 1040)]), '#efe3cb', '#8d7a88', (0, 1050), (0, 920), '#fffaf0', (1700, 900), (1560, 960)); st(a, [(1462, 902), (1440, 938), (1462, 984)], 20, '#d9c7ae', (.8, .8)); ob(a, curve([(1456, 906), (1400, 880), (1348, 884), (1322, 914), (1340, 952), (1400, 972), (1458, 966)]), K, KD, (0, 980), (0, 890), KL, (1420, 860), (1390, 930))
     for i, (u, v) in enumerate(((1296, 934), (1292, 956), (1302, 976), (1322, 992))): st(a, [(1372, 912+i*14), (1330, 908+i*18), (u, v)], 23, K, (1, .66)); st(a, [(1366, 904+i*14), (1332, 900+i*18), (u+8, v-8)], 3.6, KL, (.1, .1)); a.add(fill(E(u+1, v-1, 5.4, 4.4), '#d9a888'))
+    if part: a.body = a.body[start:middle] if part == 'neck' else a.body[middle:]; return a
+    del a.body[start:]
     # the rim of his glasses, at the very edge of what he sees
     for q in ([(-10, 150), (60, 40), (190, -20)], [(1810, 150), (1740, 40), (1610, -20)]): st(a, q, 30, '#1f1720', (1, 1)); st(a, [(x+10, y+12) for x, y in q], 4, '#7d5a50', (.4, .4))
     return a
 
 NEW = {
     'house-b': lambda: his_house('#8f8a7e', 81, ['curtain', 'planks', 'broken', 'ply'], ['ply', 'curtain']), 'house-c': lambda: his_house('#b58a5c', 82, ['ply', 'bricked', 'planks', 'curtain'], ['planks', 'curtain']), 'house-d': lambda: his_house('#8a5f60', 83, ['broken', 'ply', 'curtain', 'planks'], ['curtain', 'broken']),
-    'bed-point': lambda: bed(True), 'gifts': gifts, 'laugh': laugh,
-    'dancers': dancers, 'deals': deals, 'furs': furs, 'band': band_out, 'strollers': strollers,
+    'gifts': gifts, 'laugh': laugh,
     'arches-lit': lambda: arches_lit(1200, [('CAFE', 200, '#f2a33c', 190), ('BARBER', 600, '#5fc0c4', 260), ('BILLIARDS', 1000, '#f2584a', 330)], 24), 'studio-lit': lambda: arches_lit(900, [('HOT TAMALES', 260, '#f2584a', 400), ('DRUGS', 690, '#6fc28a', 210)], 35), 'store-lit': store_lit,
-    'parking': parking, 'billboard': billboard, 'music-shop': music_shop, 'shack-a': lambda: shack('#a99c8c', 124, '#cfc0aa'), 'shack-b': lambda: shack('#7f948c', 125, '#d8c8a8'), 'limousine': limousine, 'from-his-bed': from_his_bed,
+    'parking': parking, 'billboard': billboard, 'music-shop': music_shop, 'shack-a': lambda: shack('#a99c8c', 124, '#cfc0aa'), 'shack-b': lambda: shack('#7f948c', 125, '#d8c8a8'), 'limousine': limousine, 'from-his-bed': from_his_bed, 'his-neck-hand': lambda: from_his_bed('neck'), 'his-hand': lambda: from_his_bed('strings'),
 }
-SOLID.add('from-his-bed'); SIZE.update({'gifts': 2.2, 'laugh': 1.15, 'dancers': 2.2, 'deals': 2.2, 'furs': 2.2, 'band': 2.2, 'strollers': 2.2, 'bed-point': 1.25, 'music-shop': 1, 'limousine': 1, 'shack-a': 1.1, 'shack-b': 1.1, 'billboard': .8, 'parking': .9, 'arches-lit': .8, 'studio-lit': .8, 'store-lit': .8})
+SOLID.add('from-his-bed'); SIZE.update({'gifts': 2.2, 'laugh': 1.15, 'music-shop': 1, 'limousine': 1, 'shack-a': 1.1, 'shack-b': 1.1, 'billboard': .8, 'parking': .9, 'arches-lit': .8, 'studio-lit': .8, 'store-lit': .8})
 
 if __name__ == '__main__': main(NEW)

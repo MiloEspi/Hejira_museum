@@ -49,8 +49,8 @@ export const FURRY = {
     "Una de ellas pudo ser la suya. Cuando el escritor Stanley Booth conoció a Furry, la guitarra de Furry estaba en una casa de empeño de Beale Street. Hacían falta dieciséis dólares para recuperarla.",
   "The places are real, except the little houses, the music shop and the car park. Their order is the one of the song, and not that of the real street. The colours, and what is behind each door, are ours.":
     "Los lugares son reales, menos las casitas, la tienda de música y el estacionamiento. Su orden es el de la canción, y no el de la calle verdadera. Los colores, y lo que hay detrás de cada puerta, son nuestros.",
-  "We read: the Memphis Press-Scimitar, 1976; Rolling Stone, 1977; the Ottawa Citizen, 2006; Stanley Booth in Playboy, 1970; the Tennessee Encyclopedia; and StoryBoard Memphis.":
-    "Leímos: el Memphis Press-Scimitar, 1976; Rolling Stone, 1977; el Ottawa Citizen, 2006; Stanley Booth en Playboy, 1970; la Tennessee Encyclopedia; y StoryBoard Memphis.",
+  "We read: the Memphis Press-Scimitar, 1976; Rolling Stone, 1977; the Ottawa Citizen, 2006; Stanley Booth in Playboy, 1970; the Tennessee Encyclopedia; StoryBoard Memphis; and, for the harmonica, Encyclopedia.com and AllMusic.":
+    "Leímos: el Memphis Press-Scimitar, 1976; Rolling Stone, 1977; el Ottawa Citizen, 2006; Stanley Booth en Playboy, 1970; la Tennessee Encyclopedia; StoryBoard Memphis; y, para la armónica, Encyclopedia.com y AllMusic.",
 
   // From the second visit to the end
   "Smoke and drink": "Trago y tabaco",
@@ -62,6 +62,10 @@ export const FURRY = {
   "The part before": "La parte anterior",
   "The next part": "La parte siguiente",
   "The parts of the song": "Las partes de la canción",
+  "Stop and look": "Parar y mirar",
+  "Go on with the song": "Seguir con la canción",
+  "Back to the song": "Volver a la canción",
+  "Walk again": "Caminar de nuevo",
   "Empty": "Vacía",
   "Full": "Llena",
   "How many people there are in the street": "Cuánta gente hay en la calle",
@@ -120,6 +124,9 @@ export const FURRY = {
   "From her chair": "Desde la silla de ella",
   "She went home and wrote it all down: the teeth, the leg, the finger, her own limousine. She says that he didn’t like her and that it was true, because they were only welcome for what they brought.":
     "Ella volvió a su casa y lo escribió todo: los dientes, la pierna, el dedo, su propia limusina. Dice que no le caía bien y que era verdad, porque solo eran bienvenidos por lo que traían.",
+  "The harmonica": "La armónica",
+  "On the record it is Neil Young who plays it. We put it in Furry’s hands, and that is ours. One biography says that he learned it when he was young and played it in the streets of Memphis. Another says that he tried, and never got the hang of it.":
+    "En el disco la toca Neil Young. Ponerla en las manos de Furry es una idea nuestra. Una biografía dice que la aprendió de joven y que la tocaba en las calles de Memphis. Otra dice que lo intentó y que nunca le salió bien.",
   "From his bed": "Desde la cama de él",
   "A year later he told Rolling Stone his side. She said that she wanted to hear about the old days, only for herself. Beale Street is everybody’s, but his name was his. She used it without asking, and gave him nothing. Her manager answered that the song doesn’t say his last name.":
     "Un año después él le contó su parte a Rolling Stone. Ella le dijo que quería oír de los viejos tiempos, solo para ella. Beale Street es de todos, pero su nombre era suyo. Ella lo usó sin pedir permiso y no le dio nada. El representante de ella contestó que la canción no dice el apellido.",
