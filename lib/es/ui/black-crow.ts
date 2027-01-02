@@ -9,6 +9,8 @@ export const BLACK_CROW = {
   "To get out of her own house, she needed a ferry, a car, a seaplane, a taxi and a train. Press play and fly over all of it with the crow. Without the song, drag the picture or the line below it.":
     "Para salir de su propia casa necesitaba un ferry, un auto, un hidroavión, un taxi y un tren. Toca play y sobrevuela todo eso con el cuervo. Sin la canción, arrastra el dibujo o la línea de abajo.",
   "Fly with the song": "Volar con la canción",
+  "Full screen": "Pantalla completa",
+  "Leave full screen": "Salir de pantalla completa",
   "Where the flight is, in the song": "Por dónde va el vuelo, en la canción",
   "A drawing seen from above, that moves with the song: a crow flies over a wooded coast, a ferry, a highway, a seaplane, a city and a train. Then come the night, a bathroom at dawn, the open sky and a frozen lake.":
     "Un dibujo visto desde arriba, que se mueve con la canción: un cuervo vuela sobre una costa con bosque, un ferry, una carretera, un hidroavión, una ciudad y un tren. Después vienen la noche, un baño al amanecer, el cielo abierto y un lago helado.",
