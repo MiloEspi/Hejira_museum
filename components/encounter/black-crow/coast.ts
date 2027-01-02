@@ -245,7 +245,8 @@ export function createCoast(kit: Kit, ground: THREE.Texture[], coast: THREE.Text
     draw({ second, lean, time, idle, aspect, calm }: Frame) {
       const view = viewAt(second, calm, idle);
       // On a narrow picture it goes a little higher, so that things fit across
-      const tall = view.tall * Math.max(1, 1.24 / aspect);
+      // In a very wide picture he can’t go so high: at the sides, the painted ground ends
+      const tall = view.tall * Math.max(1, 1.24 / aspect) * (1 + (Math.min(1, 1.85 / aspect) - 1) * ramp(60, 130, view.tall));
       const roll = view.heading * (calm && second > 97 ? 0.18 : 0.35) + lean * 0.13;
       shared.uTall.value = tall;
       shared.uTime.value = time;

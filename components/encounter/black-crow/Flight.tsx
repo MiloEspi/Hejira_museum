@@ -51,6 +51,30 @@ export default function Flight() {
   /** Where it is, in seconds of the song, and where it goes. It lives outside React: it changes at every frame. */
   const flight = useRef({ now: 6, goal: 6, speed: 0, limit: RUN, lean: 0, pull: 0, time: 0, idle: 0, begun: false, held: false, free: true, leaping: false, awake: () => {} });
   const playing = useRadio((r) => r.slug === SONG && r.status === "playing");
+  // YouTube is asking for something, or doesn’t answer: that can only be seen on the page
+  const asking = useRadio((r) => r.slug === SONG && ["tap", "stuck", "failed"].includes(r.status));
+  const [wide, setWide] = useState(false);
+  const whole = wide && !asking;
+  /** The picture takes the whole window and, where the browser lets it, the whole screen */
+  const fill = () => {
+    setWide(!whole);
+    if (!whole) stage.current!.requestFullscreen?.().catch(() => {});
+  };
+  useEffect(() => {
+    if (!whole) return;
+    const page = document.documentElement;
+    const changed = () => { if (!document.fullscreenElement) setWide(false); };
+    const key = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape") setWide(false); };
+    page.style.overflow = "hidden";
+    document.addEventListener("fullscreenchange", changed);
+    document.addEventListener("keydown", key);
+    return () => {
+      page.style.overflow = "";
+      document.removeEventListener("fullscreenchange", changed);
+      document.removeEventListener("keydown", key);
+      if (document.fullscreenElement) void document.exitFullscreen();
+    };
+  }, [whole]);
   const sounding = useRef(playing);
   useEffect(() => { sounding.current = playing; flight.current.awake(); }, [playing]);
 
@@ -78,6 +102,7 @@ export default function Flight() {
   });
   /** The drawing, the words and the buttons, all in the window at once */
   const bring = () => {
+    if (whole) return;
     const place = stage.current!.getBoundingClientRect();
     const bottom = window.innerHeight - (window.innerWidth < 1360 ? BELOW : 12);
     if (place.top >= COVERED - 12 && place.bottom <= bottom) return;
@@ -283,7 +308,7 @@ export default function Flight() {
         <p>{t("To get out of her own house, she needed a ferry, a car, a seaplane, a taxi and a train. Press play and fly over all of it with the crow. Without the song, drag the picture or the line below it.")}</p>
       </div>
 
-      <div className="flight__stage" ref={stage}>
+      <div className={`flight__stage${whole ? " is-whole" : ""}`} ref={stage}>
         <div
           ref={view}
           className={`flight__view${loaded ? " flight__view--on" : ""}`}
@@ -325,7 +350,14 @@ export default function Flight() {
         </div>
 
         <aside className="flight__side">
-          <Listen slug={SONG} from={from} until={LAST} label="Fly with the song" onStart={follow} />
+          <div className="flight__play">
+            <Listen slug={SONG} from={from} until={LAST} label="Fly with the song" onStart={follow} />
+            <button type="button" className="flight__fill" aria-label={t(whole ? "Leave full screen" : "Full screen")} title={t(whole ? "Leave full screen" : "Full screen")} onClick={fill}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={whole ? "M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6" : "M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"} />
+              </svg>
+            </button>
+          </div>
           <div className="flight__note" aria-live={playing ? "off" : "polite"}>
             <h4>{t(told.title)}</h4>
             <p>{t(told.text)}</p>

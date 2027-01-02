@@ -1,5 +1,10 @@
 /* ─── BLACK CROW: THE JOURNEY FROM ABOVE ─── */
+/* The picture has the shape of a video. The bars of the page, the words and the buttons leave it this height, and its width comes from it. */
 .flight {
+  --below: 84px;
+  --desk: 112px;
+  --tall: clamp(280px, calc(100svh - 150px - var(--below) - var(--desk)), 810px);
+  --wide: calc(var(--tall) * 16 / 9);
   background: #20272f;
   color: #ece8da;
   padding: clamp(36px, 5vw, 64px) 20px;
@@ -7,7 +12,7 @@
   font-size: clamp(20px, 1.6vw, 22px);
   line-height: 1.5;
 }
-.flight > * { max-width: 1400px; margin-inline: auto; }
+.flight > * { max-width: max(1400px, calc(var(--wide) + 338px)); margin-inline: auto; }
 .flight__heading {
   font-family: var(--font-italiana), serif;
   font-size: clamp(32px, 5vw, 52px);
@@ -19,18 +24,16 @@
 
 /* The drawing, the words and the buttons fit in the window together, under the bars of the page */
 .flight__stage {
-  --below: 84px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: min(var(--wide), calc(100% - 338px)) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   gap: 0 28px;
-  height: clamp(470px, calc(100svh - 150px - var(--below)), 900px);
   margin-top: 24px;
 }
-@media (min-width: 1360px) { .flight__stage { --below: 12px; } }
 .flight__view {
   position: relative;
   overflow: hidden;
+  aspect-ratio: 16 / 9;
   background: #58858f;
   cursor: grab;
   touch-action: pan-y;
@@ -59,6 +62,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+  align-content: start;
   gap: 4px 24px;
   padding-top: 10px;
 }
@@ -84,8 +88,12 @@
 .flight__line input { flex: 1 1 auto; min-width: 80px; height: 44px; accent-color: #f0bd4c; cursor: pointer; }
 .flight__time { min-width: 3em; font-family: var(--font-courier-prime), monospace; font-size: 20px; color: #c9d3cf; }
 
-.flight__side { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; min-height: 0; }
-.flight__side .hear { flex: none; min-height: 68px; padding-inline: 18px; font-size: 21px; color: #20272f; background: #f0bd4c; }
+.flight__side { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; min-width: 0; container-type: inline-size; }
+.flight__play { display: flex; flex: none; gap: 8px; }
+.flight__fill { flex: none; width: 62px; padding: 17px; background: #2b3741; border: 0; cursor: pointer; }
+.flight__fill:hover { background: #33454f; }
+.flight__fill svg { display: block; width: 100%; fill: none; stroke: #f6e3b4; stroke-width: 2; }
+.flight__side .hear { flex: 1 1 auto; min-width: 0; min-height: 68px; padding-inline: 18px; font-size: 21px; color: #20272f; background: #f0bd4c; }
 .flight__side .hear:hover { background: #f6e3b4; }
 .flight__side .hear span { color: #7d3420; }
 .flight__note { margin-top: 26px; }
@@ -109,6 +117,10 @@
 .flight__parts button:hover { background: #33454f; }
 .flight__parts .is-on { color: #fbf5e6; border-left-color: #f0bd4c; }
 
+@container (min-width: 560px) {
+  .flight__parts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 .flight__live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 60px; align-items: end; margin-top: 48px; padding-top: 30px; border-top: 1px solid #3c4c56; }
 .flight__live h4 { font-family: var(--font-italiana), serif; font-size: 34px; font-weight: 400; line-height: 1.15; }
 .flight__live p { margin-block: 10px 18px; }
@@ -120,14 +132,28 @@
 .flight__sources a:hover { color: #f0bd4c; }
 .flight :is(button, input, a):focus-visible { outline: 3px solid #fbf5e6; outline-offset: 2px; }
 
+@media (min-width: 1360px) { .flight { --below: 12px; } }
+/* In a low window, everything under the picture goes in one row, and the picture is taller */
+@media (min-width: 1200px) and (max-height: 860px) {
+  .flight { --desk: 60px; }
+  .flight__side { grid-area: 1 / 2; }
+  .flight__note { margin-top: 18px; }
+  .flight__desk { grid-column: 1 / -1; grid-template-columns: minmax(0, clamp(340px, 30vw, 480px)) minmax(0, 1fr) auto; }
+  .flight__desk .sung-line { font-size: 24px; }
+  .flight__line { grid-area: 1 / 2; }
+  .flight__rides { grid-area: 1 / 3; }
+}
 @media (max-width: 1100px) {
+  .flight { --desk: 170px; }
   .flight__desk { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 960px) {
-  .flight__stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(230px, 1fr) auto auto auto; height: auto; min-height: 0; }
+  .flight__stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .flight__side { display: contents; }
-  .flight__side .hear { grid-row: 1; min-height: 54px; margin-bottom: 10px; }
-  .flight__view { grid-row: 2; height: clamp(250px, calc(100svh - 150px - 84px - 274px), 620px); }
+  .flight__play { grid-row: 1; margin-bottom: 10px; }
+  .flight__side .hear { min-height: 54px; }
+  .flight__fill { width: 54px; padding: 14px; }
+  .flight__view { grid-row: 2; aspect-ratio: auto; height: clamp(250px, calc(100svh - 150px - 84px - 274px), 620px); min-height: min(46vw, calc(100svh - 290px)); }
   .flight__desk { grid-row: 3; }
   .flight__note { grid-row: 4; margin-top: 14px; min-height: 13em; }
   .flight__parts { grid-row: 5; margin-top: 8px; }
@@ -139,6 +165,49 @@
   .flight__rides { gap: 6px; align-content: start; min-height: 94px; }
   .flight__rides button { min-height: 44px; padding: 4px 7px; font-size: 19px; }
 }
+/* A phone lying on its side: first the picture, and the rest below */
+@media (max-width: 960px) and (max-height: 500px) {
+  .flight__view { height: calc(100svh - 70px); min-height: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .flight__view canvas { transition: none; }
+}
+
+/* ─── THE WHOLE SCREEN: the picture, and under it only the song ─── */
+.flight__stage.is-whole {
+  --desk: 64px;
+  --tall: calc(100svh - 24px - var(--desk));
+  --wide: calc(var(--tall) * 16 / 9);
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 0 24px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 12px 24px;
+  background: #20272f;
+}
+.is-whole .flight__view { grid-area: 1 / 1 / auto / -1; justify-self: center; width: min(100%, var(--wide)); height: auto; min-height: 0; margin: 0; aspect-ratio: 16 / 9; }
+.is-whole .flight__side { display: contents; }
+.is-whole .flight__play { grid-area: 2 / 1; align-self: center; margin: 12px 0 0; }
+.is-whole .flight__play .hear { min-height: 50px; }
+.is-whole .flight__fill { width: 52px; padding: 13px; }
+.is-whole :is(.flight__note, .flight__parts, .flight__rides) { display: none; }
+.is-whole .flight__desk { grid-area: 2 / 2; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; padding-top: 12px; }
+.is-whole .flight__desk .sung-line { min-height: 0; font-size: clamp(20px, 1.7vw, 30px); line-height: 1.1; }
+.is-whole .flight__line { grid-area: 1 / 2; }
+@media (max-width: 960px) and (min-height: 501px) {
+  .flight__stage.is-whole { --desk: 180px; grid-template-columns: minmax(0, 1fr); }
+  .is-whole .flight__view { width: auto; height: min(130vw, calc(100svh - 24px - var(--desk))); margin-inline: -24px; justify-self: stretch; aspect-ratio: auto; }
+  .is-whole .flight__play { grid-area: 2 / 1; }
+  .is-whole .flight__desk { grid-area: 3 / 1; grid-template-columns: minmax(0, 1fr); }
+  .is-whole .flight__desk .sung-line { min-height: 2.2em; font-size: 23px; }
+  .is-whole .flight__line { grid-area: auto; }
+}
+@media (max-width: 960px) and (max-height: 500px) {
+  .is-whole .flight__play .hear { padding-inline: 14px; font-size: 19px; }
 }
