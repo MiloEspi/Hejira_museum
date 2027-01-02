@@ -45,6 +45,8 @@ Debajo están la noche de Boston (19 de febrero de 1976) y las fuentes.
 - **La gente** (`crowd.ts`) tiene poses dibujadas: caminan, bailan, tocan y conversan. Se forman con granos del color del ladrillo. Los que caminan salen de una pared y entran en la de enfrente. Aparecen a su propio ritmo, aunque la línea se mueva de golpe.
 - **De mirar a tocar:** un solo botón, “Parar y mirar” / “Seguir con la canción” / “Volver a la canción”. Si se toca un objeto o la línea de la gente, ella se queda ahí y la canción sigue sonando. Si se arrastra el dibujo mientras va con la canción, la canción va con él.
 - Con las animaciones apagadas en el sistema, nadie se mueve hasta que la persona empieza.
+- **Un dibujo que cambia de medidas o de poses necesita un nombre nuevo.** El navegador guarda cada dibujo un día. Con el mismo nombre, el usuario vio los dibujos viejos cortados como los nuevos: cabezas sueltas en la calle. Por eso la gente se llama ahora `night-*.webp`.
+- Lo que aún no se ve se dibuja una vez al cargar (`warm` en `world.ts`), para que el paseo no se trabe cuando cae la noche. Los tirones se miden en la versión compilada: la de desarrollo se detiene unos 70 ms en cada línea de la letra.
 
 ## Cómo se hacen los dibujos
 

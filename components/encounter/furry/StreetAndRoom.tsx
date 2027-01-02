@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 import { useT } from "@/components/i18n/hooks";
 import { lyrics } from "@/lib/lyrics";
 import { playSong, toggle, useRadio } from "@/lib/radio";
@@ -33,12 +33,19 @@ const TRACK = `linear-gradient(90deg, ${PLACES.map(({ from, indoors }, i) => {
 }).join(", ")})`;
 /** Where the line of the ghosts can be moved, and the place from where they are seen best */
 const STREET_OF_GHOSTS = { from: DOORS[2].out, to: NIGHT.gone, at: 238.4 };
-/** When nobody walks, those who are in the drawing go on. This is enough pictures for them, in milliseconds. */
-const SLOWLY = 30;
 
 const numberOf = (line: string | number) => (typeof line === "number" ? line : LINES.indexOf(line));
 const lineAt = (second: number) => Math.max(0, STARTS.findLastIndex((start) => second + 0.01 >= start));
 const place = (second: number) => Math.min(ARRIVES, Math.max(LEAVES, second));
+
+/** The words, apart from the rest: they change while she walks, and drawing everything again would make her stumble */
+function Words({ tellRef }: { tellRef: RefObject<(line: number) => void> }) {
+  const [here, setHere] = useState(0);
+  const sung = useSungLine(SONG, STARTS);
+  const playing = useRadio((r) => r.slug === SONG && r.status === "playing");
+  useEffect(() => { tellRef.current = setHere; }, [tellRef]);
+  return <SungLine line={LINES[playing && sung >= 0 ? sung : here]} />;
+}
 
 /** Down Beale Street with the song, in at Furry’s door each time she says his name, and out again. */
 export default function StreetAndRoom() {
@@ -53,7 +60,7 @@ export default function StreetAndRoom() {
   const full = useRef<HTMLInputElement>(null);
   const world = useRef<World | null>(null);
   const [here, setHere] = useState(0);
-  const [words, setWords] = useState(0);
+  const words = useRef<(line: number) => void>(() => {});
   const [open, setOpen] = useState<ThingId | null>(null);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -157,8 +164,6 @@ export default function StreetAndRoom() {
     let last = 0;
     let density = 1;
     let slow = 0;
-    let pause = 0;
-    let rested = true;
     let [shown, written, seat] = [0, 0, "hers"];
 
     /** All that changes outside the drawing. `veil` is how much of it is faded out. */
@@ -167,7 +172,7 @@ export default function StreetAndRoom() {
       const at = placeAt(second);
       if (at !== shown) { shown = at; setHere(at); }
       const sung = lineAt(second);
-      if (sung !== written) { written = sung; setWords(sung); }
+      if (sung !== written) { written = sung; words.current(sung); }
       const eyes = second >= HIS_SIDE ? "his" : "hers";
       if (eyes !== seat) { seat = eyes; setSide(eyes as "hers" | "his"); }
       if (his.current) his.current.style.opacity = String(ramp(HIS_SIDE - 0.7, HIS_SIDE + 0.7, second) * (1 - ramp(0, 1, veil)));
@@ -235,22 +240,16 @@ export default function StreetAndRoom() {
       tell(w.at, w.veil);
 
       // A slow computer gets a drawing with fewer dots
-      if (last && walks && !rested) {
+      if (last) {
         slow = now - last > 26 ? slow + 1 : Math.max(0, slow - 0.5);
         if (slow > 24 && density > 0.8) { slow = 0; density = Math.max(0.75, density * 0.8); world.current.resize(box.clientWidth, box.clientHeight, density); }
       }
       const goes = walks || w.night !== wish;
       last = goes || alive ? now : 0;
-      rested = !goes;
-      if (goes) request = requestAnimationFrame(step);
-      else if (alive) pause = window.setTimeout(() => { pause = 0; w.awake(); }, SLOWLY);
+      // When nobody walks, those who are in the drawing go on
+      if (goes || alive) request = requestAnimationFrame(step);
     };
-    w.awake = () => {
-      if (request || !world.current || !seen) return;
-      window.clearTimeout(pause);
-      pause = 0;
-      request = requestAnimationFrame(step);
-    };
+    w.awake = () => { if (!request && world.current && seen) request = requestAnimationFrame(step); };
 
     const load = async () => {
       asked = true;
@@ -280,7 +279,6 @@ export default function StreetAndRoom() {
     return () => {
       gone = true;
       cancelAnimationFrame(request);
-      window.clearTimeout(pause);
       coming.disconnect();
       watching.disconnect();
       sizes.disconnect();
@@ -367,8 +365,6 @@ export default function StreetAndRoom() {
     stay(w.at > 232 && w.at < 241 ? w.at : STREET_OF_GHOSTS.at);
   };
 
-  const sung = useSungLine(SONG, STARTS);
-
   return (
     <div className="beale">
       <div className="beale__intro">
@@ -396,7 +392,7 @@ export default function StreetAndRoom() {
             {failed && <img src={`/illustrations/furry/still-${spot.id}.webp`} alt="" draggable={false} />}
             {(loaded || failed) && (
               <div ref={his} className="beale__his" style={{ opacity: 0 }}>
-                {["from-his-bed", "his-neck-hand", "his-hand"].map((name) => <img key={name} src={`/illustrations/furry/${name}.webp`} alt="" draggable={false} decoding="async" />)}
+                {["from-his-pillow", "his-neck-hand", "his-hand"].map((name) => <img key={name} src={`/illustrations/furry/${name}.webp`} alt="" draggable={false} decoding="async" />)}
               </div>
             )}
             {photo && <img className="beale__photo" src={photo.src} alt={t(photo.alt)} draggable={false} />}
@@ -406,7 +402,7 @@ export default function StreetAndRoom() {
 
           <div className="beale__desk">
             <div className="beale__now">
-              <SungLine line={LINES[playing && sung >= 0 ? sung : words]} />
+              <Words tellRef={words} />
               {spot.id === "ghosts" && !failed && (
                 <label className="beale__fill">
                   <span>{t("Empty")}</span>

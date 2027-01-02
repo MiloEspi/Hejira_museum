@@ -3,7 +3,7 @@ import { ramp } from "./path";
 
 /**
  * The people of the Saturday night. Some cross the street, out of the bricks of one side and into those of the other; some dance, play or talk on the pavement.
- * Their poses are drawn by scripts/ilustracion/furry_c.py, four in each row.
+ * Their poses are drawn by scripts/ilustracion/furry_c.py, six in each row.
  */
 interface Kind {
   /** In metres. All of them are 2.44 high. */
@@ -15,22 +15,24 @@ interface Kind {
   pace?: number;
 }
 const KINDS = {
-  strollers: { wide: 2.1, poses: 12, turn: 0.62, pace: 0.5 },
-  walker: { wide: 1.34, poses: 12, turn: 0.77, pace: 0.64 },
-  friends: { wide: 1.96, poses: 12, turn: 0.55, pace: 0.45 },
+  "night-strollers": { wide: 2.1, poses: 24, turn: 0.62, pace: 0.5 },
+  "night-walker": { wide: 1.34, poses: 24, turn: 0.77, pace: 0.64 },
+  "night-friends": { wide: 1.96, poses: 24, turn: 0.55, pace: 0.45 },
   // Two beats of the song
-  dancers: { wide: 3, poses: 12, turn: 1.132 },
-  band: { wide: 2.86, poses: 8, turn: 1.132 },
-  deals: { wide: 3, poses: 8, turn: 2.6 },
+  "night-dancers": { wide: 3, poses: 24, turn: 1.132 },
+  "night-band": { wide: 2.86, poses: 18, turn: 1.132 },
+  "night-deals": { wide: 3, poses: 24, turn: 2.6 },
 } satisfies Record<string, Kind>;
 type KindName = keyof typeof KINDS;
+/** How many poses there are in each row of a sheet */
+const ROW = 6;
 export const CROWD_SHEETS = Object.keys(KINDS) as KindName[];
 
 /** Where they are, and how full the street has to be for them to come, from 0 to 1. Those who walk begin there if the street is already full. */
 const PEOPLE: [kind: KindName, x: number, s: number, when: number, towards?: -1][] = [
-  ["walker", -2.6, 124.8, 0.2], ["strollers", 2.4, 126.8, 0.3, -1], ["dancers", -3.5, 128.9, 0.42], ["band", 4.5, 128.4, 0.5],
-  ["friends", -0.2, 131.2, 0.36], ["deals", -5.6, 125.9, 0.62], ["strollers", -2.2, 135.4, 0.56], ["dancers", 3.9, 134.6, 0.7, -1],
-  ["walker", 1.6, 138, 0.46, -1], ["friends", -4.2, 141, 0.66, -1], ["band", -5.4, 145, 0.74, -1], ["deals", 5.2, 143, 0.8, -1], ["walker", 0.4, 148, 0.86],
+  ["night-walker", -2.6, 124.8, 0.2], ["night-strollers", 2.4, 126.8, 0.3, -1], ["night-dancers", -3.5, 128.9, 0.42], ["night-band", 4.5, 128.4, 0.5],
+  ["night-friends", -0.2, 131.2, 0.36], ["night-deals", -5.6, 125.9, 0.62], ["night-strollers", -2.2, 135.4, 0.56], ["night-dancers", 3.9, 134.6, 0.7, -1],
+  ["night-walker", 1.6, 138, 0.46, -1], ["night-friends", -4.2, 141, 0.66, -1], ["night-band", -5.4, 145, 0.74, -1], ["night-deals", 5.2, 143, 0.8, -1], ["night-walker", 0.4, 148, 0.86],
 ];
 /** The bricks */
 const WALL = 7.95;
@@ -42,9 +44,9 @@ const GATHER = /* glsl */`
   vec2 dot_ = floor(vMapUv * uGrain);
   float grain = fract(sin(dot(dot_, vec2(12.9898, 78.233))) * 43758.5453);
   float cloud = 0.5 + 0.5 * sin(vMapUv.x * 61.0 + sin(vMapUv.y * 37.0) * 2.0) * sin(vMapUv.y * 53.0 + 1.3);
-  float here = mix(grain, cloud, 0.45);
-  diffuseColor.a *= smoothstep(0.0, 0.14, uOut * 1.14 - here);
-  diffuseColor.rgb = mix(vec3(0.66, 0.36, 0.29), diffuseColor.rgb, smoothstep(0.35, 1.0, uOut));
+  float here = mix(grain, cloud, 0.5);
+  diffuseColor.a *= smoothstep(0.0, 0.5, uOut * 1.5 - here) * smoothstep(0.0, 0.3, uOut);
+  diffuseColor.rgb = mix(diffuseColor.rgb * 0.35 + vec3(0.3, 0.17, 0.17), diffuseColor.rgb, smoothstep(0.1, 0.85, uOut));
 }`;
 
 type Make = (name: string, wide: number, high: number, into: THREE.Object3D) => THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
@@ -56,8 +58,8 @@ export function createCrowd(make: Make, shadow: (wide: number, into: THREE.Objec
     const mesh = make(name, kind.wide, 2.44, all);
     const under = shadow(kind.wide, all);
     const out = { value: 0 };
-    const rows = Math.ceil(kind.poses / 4);
-    const grain = { value: new THREE.Vector2(kind.wide * 4 * 62, 2.44 * rows * 62) };
+    const rows = Math.ceil(kind.poses / ROW);
+    const grain = { value: new THREE.Vector2(kind.wide * ROW * 62, 2.44 * rows * 62) };
     mesh.material.color.set("#e2d6e4");
     mesh.material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uOut: out, uGrain: grain });
@@ -75,8 +77,8 @@ export function createCrowd(make: Make, shadow: (wide: number, into: THREE.Objec
         const pose = ((Math.floor(turn * kind.poses) % kind.poses) + kind.poses) % kind.poses;
         if (pose !== shown) {
           shown = pose;
-          const [left, top] = [(pose % 4) / 4, 1 - Math.floor(pose / 4) / rows];
-          [[left, top], [left + 0.25, top], [left, top - 1 / rows], [left + 0.25, top - 1 / rows]].forEach(([u, v], i) => corners.setXY(i, u, v));
+          const [left, top] = [(pose % ROW) / ROW, 1 - Math.floor(pose / ROW) / rows];
+          [[left, top], [left + 1 / ROW, top], [left, top - 1 / rows], [left + 1 / ROW, top - 1 / rows]].forEach(([u, v], i) => corners.setXY(i, u, v));
           corners.needsUpdate = true;
         }
         out.value = much;
@@ -92,7 +94,7 @@ export function createCrowd(make: Make, shadow: (wide: number, into: THREE.Objec
   };
 
   const people = PEOPLE.map(([name, x, s, when, towards = 1], i) => ({ ...person(name), home: x, x, s, when, towards: towards as number, level: 0, gone: i * 0.37 }));
-  const pair = person("strollers");
+  const pair = person("night-strollers");
   let before = 0;
 
   return {
@@ -102,7 +104,7 @@ export function createCrowd(make: Make, shadow: (wide: number, into: THREE.Objec
       // The two who are seen for a moment by day, at the door of the old Daisy
       if (glimpse > 0) {
         const x = -7.9 + (second - 166) * 0.34;
-        pair.place(x, 84.6, x / KINDS.strollers.turn, glimpse * 0.9, 1, camera);
+        pair.place(x, 84.6, x / KINDS["night-strollers"].turn, glimpse * 0.9, 1, camera);
       } else pair.hide();
       if (night <= 0 && before <= 0) { for (const one of people) one.hide(); return; }
       before = 0;
