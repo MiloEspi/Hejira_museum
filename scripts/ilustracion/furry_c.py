@@ -1,7 +1,8 @@
 """“Furry Sings the Blues”: Furry Lewis in pieces that can move, and the people of the Saturday night, pose by pose.
 python scripts/ilustracion/furry_c.py public/illustrations/furry [names] [--draft]
 The pieces of Furry are put together in components/encounter/furry/him.ts, which has to have the same boxes as HIM.
-The sheets of poses are read by components/encounter/furry/crowd.ts: four in each row, from left to right."""
+The sheets of poses are read by components/encounter/furry/crowd.ts: six in each row, from left to right.
+A browser keeps every drawing for a day: one that changes its measures or its poses needs a new name."""
 from furry_b import *
 
 # ───────── Furry, in the measures of his bed: 460 units are one metre, and the bed is 1180 × 880 ─────────
@@ -149,8 +150,8 @@ def him_head():
 # ───────── The Saturday night, pose by pose. In centimetres, with the ground at 232 ─────────
 def poses(w, n, seed, f):
     """`f` draws them at that moment of the turn, from 0 to 1. Always with the same dice, so that only what moves changes."""
-    a = Sheet(w*4, 244*math.ceil(n/4), seed)
-    for i in range(n): random.seed(seed); a.group(f'transform="translate({(i % 4)*w} {(i//4)*244})"', lambda: f(a, i/n))
+    a = Sheet(w*6, 244*math.ceil(n/6), seed)
+    for i in range(n): random.seed(seed); a.group(f'transform="translate({(i % 6)*w} {(i//6)*244})"', lambda: f(a, i/n))
     return a
 turn = lambda t, late=0: math.sin(2*math.pi*(t+late))
 def step(t, long=20, high=9):
@@ -167,19 +168,19 @@ def strollers2():
         y = 232+rise(t); s = turn(t, .1)
         gent(a, 78, y, 1.1, SKINS[1], '#3c3a44', 1, walk(t, 17), ((10, -112), (22, -100)), ((-15-s*5, -112), (-10-s*13, -89)), hat=('#45424e', '#d9cdb8'), tie='#8c3436', smile=.5, tilt=s*1.2, lean=2)
         lady(a, 131, 232+rise(t+.5), 1.1, SKINS[3], '#b04a4a', 1, walk(t+.5, 12), ((13+s*3, -110), (17+s*11, -90)), ((-12, -112), (-22, -102)), swing=4+s*7, long=True, smile=.8, tilt=-3-s*1.5)
-    return poses(210, 12, 105, f)
+    return poses(210, 24, 105, f)
 def walker():
     """Alone, with his coat open and somewhere to go"""
     def f(a, t):
         s = turn(t, .1); gent(a, 66, 232+rise(t), 1.1, SKINS[0], '#7a2a30', 1, walk(t, 21), ((-8+s*9, -113), (-2+s*22, -92)), ((-8-s*9, -113), (-2-s*21, -92)), hat=('#8c3a3a', '#f0d9a8'), tie='#f0d9a8', lean=5, tilt=s, smile=.6, coat=True)
-    return poses(134, 12, 106, f)
+    return poses(134, 24, 106, f)
 def friends():
     """Two friends arriving, with their furs on"""
     def f(a, t):
         s = turn(t, .1)
         lady(a, 62, 232+rise(t), 1.1, SKINS[1], '#5f3f6a', 1, walk(t, 15), ((8-s*5, -108), (17-s*9, -95)), hat='#7d5688', fur='#a98a72', smile=.5, tilt=3+s*2, swing=s*6)
         lady(a, 128, 232+rise(t+.3), 1.08, SKINS[2], '#2f6a68', 1, walk(t+.3, 15), ((12+s*3, -108), (6+s*6, -92)), hat='#3d8580', fur='#e6d8c0', smile=.9, tilt=-7+s*2, swing=-s*6)
-    return poses(196, 12, 107, f)
+    return poses(196, 24, 107, f)
 def dancers2():
     """Two who know how to jitterbug: together, and out to the end of their arms, in two beats"""
     def f(a, t):
@@ -189,7 +190,7 @@ def dancers2():
         g, l = arm(gx, gy, k1, 1), arm(lx, ly, k2, -1)
         lady(a, lx, ly, k2, SKINS[2], '#d3a23e', -1, ((-14-s*8, -max(0, s)*17), (9-s*5, -max(0, -s)*13)), ((l[0]*.5+1, -124+(1-o)*4), l), ((-20-o*4, -126+s*5), (-32-o*4, -142-o*14)), swing=-10-s*22, lean=-2-o*9, tilt=-6-s*4, smile=.9)
         gent(a, gx, gy, k1, SKINS[0], '#35506b', 1, ((-20+s*7, -max(0, -s)*9), (16+s*6, -max(0, s)*10)), ((g[0]*.46-1, -119+(1-o)*3), g), ((-23-o*3, -124), (-34-o*6, -104-(1-o)*16)), hat=('#4a5f74', '#1f2a3a'), tie='#e2a93c', lean=-2-o*7, tilt=4+s*4, smile=.9)
-    return poses(300, 12, 101, f)
+    return poses(300, 24, 101, f)
 def band2():
     """The music comes out to the door: a trumpet, and a guitar held like a friend"""
     def f(a, t):
@@ -198,7 +199,7 @@ def band2():
         a.add(f'<g transform="translate(-9 25) rotate({-s*4:.2f} 92 30)">'); st(a, [(116, 30), (142, 24), (158, 20)], 3.6, '#f0c65a', (1, 1)); ob(a, curve([(152, 17), (172, 6), (177, 15), (176, 27), (155, 24)]), '#f6d37a', '#8a5c26', (150, 30), (170, 8), '#fff4c8', (180, 4), (166, 16)); st(a, [(122, 32), (128, 39), (144, 35), (148, 26)], 2.6, '#d9a43f', (1, 1)); [st(a, [(130+i*5, 21-i+(1.8 if int(t*8) % 3 == i else 0)), (131+i*5, 30-i)], 2.2, '#ffe9a8', (1, 1)) for i in range(3)]; a.add('</g>')
         x = 206+c*1.5; gent(a, x, 232, 1.1, SKINS[0], '#4f3a5c', -1, ((-10, 0), (12, -max(0, -turn(t*2))*3)), ((16, -108), (4, -96)), ((-24, -116), (-35, -107)), hat=('#5f4a70', '#e2a93c'), tie='#e2a93c', lean=c*2, tilt=8+c*4, eyes='shut', smile=.5)
         guitar(a, x-2, 136, .42, 66, '#c9803f', '#5b2d22'); S = SKINS[0]; P = place(x, 232, 1.1, 0, -1); d = mix('#4f3a5c', '#1a1422', .5); v = s*5; st(a, [P(-11, -139), P(14, -112), P(6, -97+v)], 15, '#4f3a5c', (.9, .6)); st(a, [P(-8, -132), P(16, -110), P(7, -98+v)], 1.6, d, (.2, .2)); hand(a, P, 1.1, S, 3, -94+v); hand(a, P, 1.1, S, -36+c*2, -106-c)
-    return poses(286, 8, 104, f)
+    return poses(286, 18, 104, f)
 def deals2():
     """Three men and a deal, under their hats: one offers, another thinks it over, and they shake hands on it"""
     def f(a, t):
@@ -206,9 +207,9 @@ def deals2():
         gent(a, 158, 218, 1.02, SKINS[3], '#6d4a3a', 1, ((-8, 0), (9, 0)), ((6, -112), (18+c*2, -128-g*5)), hat=('#7d5b45', '#2f1f24'), tie='#5f7f80', tilt=4+c*6, smile=.3)
         up = abs(turn(t*2))*g*5; gent(a, 100, 232, 1.1, SKINS[1], '#4a5a3c', 1, ((-9, 0), (12, 0)), ((18, -118), (40, -106-up)), ((-16, -116), (-7-max(0, -s)*16, -92-max(0, -s)*22)), hat=('#5d6e4a', '#f0d9a8'), tie='#f0d9a8', lean=3+s*1.5, tilt=c*4, smile=.8, coat=True)
         gent(a, 216, 232, 1.1, SKINS[2], '#8d8878', -1, ((-10, 0), (11, 0)), ((18, -118), (40, -106-up)), ((-14, -118), (6, -124)), hat=('#a69d86', '#2a2430'), tie='#7a2a30', lean=2-s*1.5, tilt=-c*4, smile=.6)
-    return poses(300, 8, 102, f)
+    return poses(300, 24, 102, f)
 
-MOVING = {**{n: (lambda n=n: piece(n)) for n in HIM}, 'him-head': him_head, 'strollers': strollers2, 'walker': walker, 'friends': friends, 'dancers': dancers2, 'band': band2, 'deals': deals2}
-SIZE.update({'him-head': 2, 'strollers': 1.7, 'walker': 1.7, 'friends': 1.7, 'dancers': 1.7, 'band': 1.7, 'deals': 1.7})
+MOVING = {**{n: (lambda n=n: piece(n)) for n in HIM}, 'him-head': him_head, 'night-strollers': strollers2, 'night-walker': walker, 'night-friends': friends, 'night-dancers': dancers2, 'night-band': band2, 'night-deals': deals2}
+SIZE.update({'him-head': 2, **{f'night-{n}': 1.36 for n in ('strollers', 'walker', 'friends', 'dancers', 'band', 'deals')}})
 
 if __name__ == '__main__': main(MOVING)

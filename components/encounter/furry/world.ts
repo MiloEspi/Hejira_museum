@@ -92,7 +92,10 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean, onMore: (
     paper.getContext("2d")!.drawImage(image, 0, 0, paper.width, paper.height);
     return paper;
   };
-  const fetched = (name: string, map: THREE.Texture<unknown>) => loader.loadAsync(`/illustrations/furry/${name}.webp`).then((image) => { map.image = sized(image); });
+  const fetched = (name: string, map: THREE.Texture<unknown>) => loader.loadAsync(`/illustrations/furry/${name}.webp`).then(async (image) => {
+    await image.decode().catch(() => {});
+    map.image = sized(image);
+  });
   const picture = (name: string) => {
     const known = pictures.get(name);
     if (known) return known;
@@ -376,7 +379,26 @@ export function createWorld(canvas: HTMLCanvasElement, small: boolean, onMore: (
       onMore();
     }
   };
-  void ready.then(() => { void next(); void next(); }, () => {});
+  /** What is not in sight is drawn once too, and covered at once by the next picture. If not, the walk would stop the first time that night falls or a door opens. */
+  const warm = () => {
+    if (gone) return;
+    const before: [THREE.Object3D, boolean, boolean][] = [];
+    scene.traverse((one) => {
+      before.push([one, one.visible, one.frustumCulled]);
+      one.visible = true;
+      one.frustumCulled = false;
+    });
+    renderer.render(scene, camera);
+    for (const [one, visible, culled] of before) Object.assign(one, { visible, frustumCulled: culled });
+    renderer.render(scene, camera);
+    onMore();
+  };
+  void ready.then(async () => {
+    if (gone) return;
+    await renderer.compileAsync(scene, camera);
+    await Promise.all([next(), next()]);
+    warm();
+  }).catch(() => {});
 
   return {
     ready,

@@ -262,8 +262,8 @@ NEW = {
     'house-b': lambda: his_house('#8f8a7e', 81, ['curtain', 'planks', 'broken', 'ply'], ['ply', 'curtain']), 'house-c': lambda: his_house('#b58a5c', 82, ['ply', 'bricked', 'planks', 'curtain'], ['planks', 'curtain']), 'house-d': lambda: his_house('#8a5f60', 83, ['broken', 'ply', 'curtain', 'planks'], ['curtain', 'broken']),
     'gifts': gifts, 'laugh': laugh,
     'arches-lit': lambda: arches_lit(1200, [('CAFE', 200, '#f2a33c', 190), ('BARBER', 600, '#5fc0c4', 260), ('BILLIARDS', 1000, '#f2584a', 330)], 24), 'studio-lit': lambda: arches_lit(900, [('HOT TAMALES', 260, '#f2584a', 400), ('DRUGS', 690, '#6fc28a', 210)], 35), 'store-lit': store_lit,
-    'parking': parking, 'billboard': billboard, 'music-shop': music_shop, 'shack-a': lambda: shack('#a99c8c', 124, '#cfc0aa'), 'shack-b': lambda: shack('#7f948c', 125, '#d8c8a8'), 'limousine': limousine, 'from-his-bed': from_his_bed, 'his-neck-hand': lambda: from_his_bed('neck'), 'his-hand': lambda: from_his_bed('strings'),
+    'parking': parking, 'billboard': billboard, 'music-shop': music_shop, 'shack-a': lambda: shack('#a99c8c', 124, '#cfc0aa'), 'shack-b': lambda: shack('#7f948c', 125, '#d8c8a8'), 'limousine': limousine, 'from-his-pillow': from_his_bed, 'his-neck-hand': lambda: from_his_bed('neck'), 'his-hand': lambda: from_his_bed('strings'),
 }
-SOLID.add('from-his-bed'); SIZE.update({'gifts': 2.2, 'laugh': 1.15, 'music-shop': 1, 'limousine': 1, 'shack-a': 1.1, 'shack-b': 1.1, 'billboard': .8, 'parking': .9, 'arches-lit': .8, 'studio-lit': .8, 'store-lit': .8})
+SOLID.add('from-his-pillow'); SIZE.update({'gifts': 2.2, 'laugh': 1.15, 'music-shop': 1, 'limousine': 1, 'shack-a': 1.1, 'shack-b': 1.1, 'billboard': .8, 'parking': .9, 'arches-lit': .8, 'studio-lit': .8, 'store-lit': .8})
 
 if __name__ == '__main__': main(NEW)
